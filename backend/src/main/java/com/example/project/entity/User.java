@@ -58,6 +58,19 @@ public class User {
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
+    // Set when the landlord's CCCD + selfie check is approved; shown as the "Đã xác minh" badge.
+    private Instant identityVerifiedAt;
+
+    // Where tenants transfer rent to, through VietQR. bankBin is the 6-digit NAPAS code (970436 = Vietcombank).
+    @Column(length = 6)
+    private String bankBin;
+
+    @Column(length = 30)
+    private String bankAccountNumber;
+
+    @Column(length = 100)
+    private String bankAccountName;
+
     @PrePersist
     protected void onCreate() {
         this.createdAt = Instant.now();

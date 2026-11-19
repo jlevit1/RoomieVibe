@@ -41,3 +41,6 @@ frontend/.env.local
 
 ### Backend secrets ###
 backend/src/main/resources/application-local.properties
+
+# Anh xac minh danh tinh luu tam
+**/data/identity/

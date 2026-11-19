@@ -18,3 +18,13 @@ goong.api-key=your-goong-rest-api-key
 
 # Tat DataSeeder (mac dinh bat) neu khong muon tu dong them du lieu test khi chay backend
 app.seed.enabled=true
+
+# VNPT eKYC (ekyc.vnpt.vn > Quan ly token) - doc CCCD + so khop khuon mat cho xac minh chu nha.
+# De trong = moi yeu cau chuyen cho admin duyet tay.
+vnpt.ekyc.token-id=
+vnpt.ekyc.token-key=
+vnpt.ekyc.access-token=
+app.identity.hash-secret=
+
+# Dong ho test hoa don tien phong (/billing): tua sang thang sau de test lap hoa don, nhac han, qua han.
+app.billing.test-clock=true

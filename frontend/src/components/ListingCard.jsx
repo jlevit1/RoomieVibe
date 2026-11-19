@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, MapPin, Zap } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MapPin, ShieldCheck, Zap } from 'lucide-react';
 import { AMENITY_LABELS } from '../constants/amenities';
 import StarRating from './StarRating';
 import FavoriteButton from './FavoriteButton';
+import { formatArea } from '../data/adminUnits';
 
 function formatPrice(price) {
   return new Intl.NumberFormat('vi-VN').format(price);
@@ -49,6 +50,11 @@ export default function ListingCard({ listing, favorited, onToggleFavorite }) {
           )}
           {isNew(listing.createdAt) && (
             <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-gray-900">Mới</span>
+          )}
+          {listing.landlordVerified && (
+            <span className="flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold text-white">
+              <ShieldCheck size={11} /> Đã xác minh
+            </span>
           )}
         </div>
         {listing.status === 'DA_CHO_THUE' && (
@@ -109,7 +115,7 @@ export default function ListingCard({ listing, favorited, onToggleFavorite }) {
         <p className="mt-1.5 flex items-center gap-1 text-sm text-gray-500">
           <MapPin size={14} className="flex-shrink-0 text-gray-400" />
           <span className="truncate">
-            {listing.district}, {listing.city}
+            {formatArea(listing)}
           </span>
         </p>
 

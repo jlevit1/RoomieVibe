@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, Zap } from 'lucide-react';
+import { Eye, ShieldCheck, Zap } from 'lucide-react';
 import { deleteListing, getMyListings, markListingAvailable } from '../services/listingService';
 import BoostListingModal from '../components/BoostListingModal';
 import MarkRentedModal from '../components/MarkRentedModal';
 import ConfirmModal from '../components/ConfirmModal';
 import { useHistoryState } from '../hooks/useHistoryState';
+import { formatArea } from '../data/adminUnits';
+import { getMyIdentityVerification } from '../services/identityService';
 
 const STATUS_META = {
   HIEN_THI: { text: 'Đang hiển thị', className: 'bg-emerald-50 text-emerald-800' },
@@ -41,8 +43,13 @@ export default function MyListings() {
   const [deleting, setDeleting] = useState(null);
   const [actionError, setActionError] = useState('');
 
+  const [identity, setIdentity] = useState(undefined);
+
   useEffect(() => {
     load();
+    getMyIdentityVerification()
+      .then(setIdentity)
+      .catch(() => setIdentity(undefined));
   }, []);
 
   function load() {
@@ -96,6 +103,32 @@ export default function MyListings() {
           Đăng tin mới
         </Link>
       </div>
+
+      {identity !== undefined && identity?.status !== 'APPROVED' && (
+        <div className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 sm:p-5">
+          <ShieldCheck size={26} className="flex-shrink-0 text-emerald-700" />
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-gray-900">
+              {identity?.status === 'PENDING_REVIEW' ? 'Yêu cầu xác minh đang chờ duyệt' : 'Xác minh danh tính để tin đăng đáng tin hơn'}
+            </p>
+            <p className="mt-0.5 text-sm text-gray-700">
+              {identity?.status === 'PENDING_REVIEW'
+                ? 'Bạn sẽ nhận kết quả qua thông báo và email.'
+                : 'Chụp CCCD và một ảnh chân dung, tin của bạn sẽ có huy hiệu “Đã xác minh”.'}
+            </p>
+          </div>
+          {identity?.status !== 'PENDING_REVIEW' && (
+            <Link to="/account/verify" className="btn-primary flex-shrink-0">
+              {identity?.status === 'REJECTED' ? 'Gửi lại' : 'Xác minh ngay'}
+            </Link>
+          )}
+        </div>
+      )}
+      {identity?.status === 'APPROVED' && (
+        <p className="mt-3 flex items-center gap-1.5 text-sm font-medium text-emerald-700">
+          <ShieldCheck size={16} /> Bạn đã xác minh danh tính, tin đăng hiện huy hiệu “Đã xác minh”.
+        </p>
+      )}
 
       {!loading && listings.length > 0 && (
         <div className="scrollbar-hide mt-6 flex gap-6 overflow-x-auto border-b border-gray-200" role="tablist">
@@ -186,7 +219,7 @@ export default function MyListings() {
                     </Link>
                     <p className="mt-0.5 text-sm text-gray-600">
                       <span className="font-semibold text-orange-600">{formatPrice(listing.price)}đ</span>/tháng ·{' '}
-                      {listing.district}, {listing.city}
+                      {formatArea(listing)}
                     </p>
                     <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-gray-500">
                       <span className="flex items-center gap-1">
