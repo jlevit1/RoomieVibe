@@ -37,8 +37,9 @@ public class Notification {
     @JoinColumn(name = "recipient_id", nullable = false)
     private User recipient;
 
+    // varchar, not a MySQL enum, so a new type never needs an ALTER TABLE.
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "varchar(40)")
     private NotificationType type;
 
     @Column(nullable = false)

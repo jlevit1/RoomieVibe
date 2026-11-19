@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Phone, MessageCircle, Zap, ShieldCheck } from 'lucide-react';
+import { Flag, Phone, MessageCircle, Zap, ShieldCheck } from 'lucide-react';
 import { getListing, recordListingView } from '../services/listingService';
 import { getOrCreateConversation } from '../services/chatService';
 import { AMENITY_LABELS } from '../constants/amenities';
@@ -8,9 +8,13 @@ import { AMENITY_ICONS } from '../constants/amenityIcons';
 import FavoriteButton from '../components/FavoriteButton';
 import ReviewSection from '../components/ReviewSection';
 import ListingLocation from '../components/ListingLocation';
+import CostBreakdown from '../components/CostBreakdown';
+import ReportListingModal from '../components/ReportListingModal';
 import StarRating from '../components/StarRating';
 import { useFavorites } from '../hooks/useFavorites';
 import { useAuth } from '../context/AuthContext';
+import { DEFAULT_KWH_PER_PERSON, estimateMonthly, formatMoney, hasCostInfo } from '../constants/utilityCosts';
+import { formatAddress, formatLegacyArea } from '../data/adminUnits';
 
 function formatPrice(price) {
   return new Intl.NumberFormat('vi-VN').format(price);
@@ -26,6 +30,7 @@ export default function ListingDetail() {
   const [activeImage, setActiveImage] = useState(0);
   const [messaging, setMessaging] = useState(false);
   const [messageError, setMessageError] = useState('');
+  const [reporting, setReporting] = useState(false);
 
   useEffect(() => {
     getListing(id)
@@ -68,6 +73,10 @@ export default function ListingDetail() {
   }
 
   const images = listing.imageUrls?.length > 0 ? listing.imageUrls : [];
+  // New ward when known, else the old district (listings the 2025 conversion could not place in a ward).
+  const areaName = listing.ward || listing.district;
+  const areaSearch = `/search?city=${encodeURIComponent(listing.city)}&${listing.ward ? 'ward' : 'district'}=${encodeURIComponent(areaName)}`;
+  const legacyArea = formatLegacyArea(listing);
   const isOwnListing = user?.userId === listing.landlordId;
   const isRented = listing.status === 'DA_CHO_THUE';
   const facts = [
@@ -76,6 +85,22 @@ export default function ListingDetail() {
     `Mã tin #${listing.id}`,
     `${listing.viewCount} lượt xem`,
   ].filter(Boolean);
+
+  const monthlyEstimate = hasCostInfo(listing)
+    ? estimateMonthly(listing, {
+        people: 1,
+        kwh: DEFAULT_KWH_PER_PERSON,
+        vehicles: 1,
+      }).total
+    : null;
+
+  function handleReport() {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    setReporting(true);
+  }
 
   async function handleMessage() {
     if (!user) {
@@ -105,22 +130,16 @@ export default function ListingDetail() {
           {listing.city}
         </Link>
         <span aria-hidden="true">/</span>
-        <Link
-          to={`/search?city=${encodeURIComponent(listing.city)}&district=${encodeURIComponent(listing.district)}`}
-          className="hover:text-gray-900"
-        >
-          {listing.district}
+        <Link to={areaSearch} className="hover:text-gray-900">
+          {areaName}
         </Link>
       </nav>
 
       {isRented && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-gray-50 px-5 py-4">
           <p className="font-medium text-gray-900">Phòng này đã được cho thuê.</p>
-          <Link
-            to={`/search?city=${encodeURIComponent(listing.city)}&district=${encodeURIComponent(listing.district)}`}
-            className="text-sm link-accent"
-          >
-            Xem phòng khác ở {listing.district}
+          <Link to={areaSearch} className="text-sm link-accent">
+            Xem phòng khác ở {areaName}
           </Link>
         </div>
       )}
@@ -182,9 +201,12 @@ export default function ListingDetail() {
             <h1 className="mt-2 text-2xl font-bold leading-tight tracking-tight text-gray-900 sm:text-3xl">
               {listing.title}
             </h1>
-            <p className="mt-2 text-gray-600">
-              {[listing.address, listing.ward, listing.district, listing.city].filter(Boolean).join(', ')}
-            </p>
+            <p className="mt-2 text-gray-600">{formatAddress(listing)}</p>
+            {legacyArea && (
+              <p className="mt-1 text-sm text-gray-500">
+                Địa chỉ cũ (trước 01/07/2025): {legacyArea}
+              </p>
+            )}
             <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-gray-600">
               {facts.map((fact) => (
                 <span key={fact}>{fact}</span>
@@ -198,6 +220,10 @@ export default function ListingDetail() {
             <p className="mt-3 whitespace-pre-line leading-relaxed text-gray-700">
               {listing.description || 'Chủ nhà chưa thêm mô tả.'}
             </p>
+          </section>
+
+          <section id="chi-phi" className="scroll-mt-24 border-b border-gray-200 py-8">
+            <CostBreakdown listing={listing} />
           </section>
 
           {/* Amenities */}
@@ -229,49 +255,82 @@ export default function ListingDetail() {
 
         {/* Contact card */}
         <aside className="lg:col-span-4">
-          <div className="surface p-6 shadow-[0_24px_48px_-32px_rgba(20,79,112,0.4)] lg:sticky lg:top-24">
-            <p className="text-orange-600">
-              <span className="text-2xl font-bold">{formatPrice(listing.price)}đ</span>
-              <span className="font-medium text-orange-500">/tháng</span>
-            </p>
-
-            <div className="mt-5 flex items-center gap-3 border-t border-gray-100 pt-5">
-              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-blue-700 font-semibold text-white">
-                {listing.landlordName?.charAt(0)?.toUpperCase()}
-              </span>
-              <div className="min-w-0">
-                <p className="text-sm text-gray-500">Chủ nhà</p>
-                <p className="truncate font-semibold text-gray-900">{listing.landlordName}</p>
-              </div>
-            </div>
-
-            {isRented ? (
-              <p className="mt-5 rounded-xl bg-gray-50 p-4 text-sm leading-relaxed text-gray-600">
-                Phòng đã có người thuê nên chủ nhà tạm ngừng nhận liên hệ mới cho tin này.
+          <div className="lg:sticky lg:top-24">
+            <div className="surface p-6 shadow-[0_24px_48px_-32px_rgba(20,79,112,0.4)]">
+              <p className="text-orange-600">
+                <span className="text-2xl font-bold">{formatPrice(listing.price)}đ</span>
+                <span className="font-medium text-orange-500">/tháng</span>
               </p>
-            ) : (
-              <div className="mt-5 space-y-2.5">
-                {!isOwnListing && (
-                  <button type="button" onClick={handleMessage} disabled={messaging} className="btn-primary w-full py-3">
-                    <MessageCircle size={17} /> {messaging ? 'Đang mở...' : 'Nhắn tin cho chủ nhà'}
-                  </button>
-                )}
-                <a href={`tel:${listing.contactPhone}`} className="btn-secondary w-full py-3">
-                  <Phone size={16} /> {listing.contactPhone}
+              {monthlyEstimate != null && (
+                <a href="#chi-phi" className="mt-1 block text-sm text-gray-600 hover:text-gray-900">
+                  Gồm điện nước, dịch vụ ≈{' '}
+                  <span className="font-semibold text-gray-900">{formatMoney(monthlyEstimate)}</span>
+                  /tháng cho 1 người
                 </a>
-                {messageError && <p className="text-sm text-red-600">{messageError}</p>}
-              </div>
-            )}
+              )}
 
-            {!isRented && !isOwnListing && (
-              <p className="mt-5 flex gap-2.5 border-t border-gray-100 pt-5 text-sm leading-relaxed text-gray-600">
-                <ShieldCheck size={18} className="mt-0.5 flex-shrink-0 text-blue-700" />
-                Đặt cọc xem phòng qua ví RoomieVibe: tiền được giữ hộ cho tới khi bạn xác nhận đã xem phòng.
-              </p>
+              <div className="mt-5 flex items-center gap-3 border-t border-gray-100 pt-5">
+                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-blue-700 font-semibold text-white">
+                  {listing.landlordName?.charAt(0)?.toUpperCase()}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm text-gray-500">Chủ nhà</p>
+                  <p className="truncate font-semibold text-gray-900">{listing.landlordName}</p>
+                  {listing.landlordVerified && (
+                    <p
+                      className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-emerald-700"
+                      title="Chủ nhà đã xác minh CCCD và khuôn mặt với RoomieVibe"
+                    >
+                      <ShieldCheck size={13} /> Đã xác minh danh tính
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {isRented ? (
+                <p className="mt-5 rounded-xl bg-gray-50 p-4 text-sm leading-relaxed text-gray-600">
+                  Phòng đã có người thuê nên chủ nhà tạm ngừng nhận liên hệ mới cho tin này.
+                </p>
+              ) : (
+                <div className="mt-5 space-y-2.5">
+                  {!isOwnListing && (
+                    <button
+                      type="button"
+                      onClick={handleMessage}
+                      disabled={messaging}
+                      className="btn-primary w-full py-3"
+                    >
+                      <MessageCircle size={17} /> {messaging ? 'Đang mở...' : 'Nhắn tin cho chủ nhà'}
+                    </button>
+                  )}
+                  <a href={`tel:${listing.contactPhone}`} className="btn-secondary w-full py-3">
+                    <Phone size={16} /> {listing.contactPhone}
+                  </a>
+                  {messageError && <p className="text-sm text-red-600">{messageError}</p>}
+                </div>
+              )}
+
+              {!isRented && !isOwnListing && (
+                <p className="mt-5 flex gap-2.5 border-t border-gray-100 pt-5 text-sm leading-relaxed text-gray-600">
+                  <ShieldCheck size={18} className="mt-0.5 flex-shrink-0 text-blue-700" />
+                  Đặt cọc xem phòng qua ví RoomieVibe: tiền được giữ hộ cho tới khi bạn xác nhận đã xem phòng.
+                </p>
+              )}
+            </div>
+            {!isOwnListing && (
+              <button
+                type="button"
+                onClick={handleReport}
+                className="mx-auto mt-4 flex items-center gap-1.5 text-sm text-gray-500 underline-offset-4 hover:text-red-600 hover:underline"
+              >
+                <Flag size={14} /> Báo cáo tin đăng này
+              </button>
             )}
           </div>
         </aside>
       </div>
+
+      {reporting && <ReportListingModal listingId={listing.id} onClose={() => setReporting(false)} />}
     </div>
   );
 }

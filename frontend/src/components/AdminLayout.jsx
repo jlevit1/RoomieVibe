@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { LayoutDashboard, ListChecks, Users, Scale } from 'lucide-react';
+import { Flag, LayoutDashboard, ListChecks, Users, Scale, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getStats } from '../services/adminService';
 import { getDisputedDeposits } from '../services/depositService';
+import { getPendingIdentityCount } from '../services/identityService';
+import { getOpenReportCount } from '../services/reportService';
 
 const NAV_ITEMS = [
   { to: '/admin', label: 'Tổng quan', Icon: LayoutDashboard, end: true },
   { to: '/admin/pending', label: 'Duyệt tin', Icon: ListChecks, countKey: 'pending' },
+  { to: '/admin/reports', label: 'Báo cáo tin', Icon: Flag, countKey: 'reports' },
   { to: '/admin/disputes', label: 'Tranh chấp cọc', Icon: Scale, countKey: 'disputes' },
+  { to: '/admin/identity', label: 'Xác minh chủ nhà', Icon: ShieldCheck, countKey: 'identity' },
   { to: '/admin/users', label: 'Người dùng', Icon: Users },
 ];
 
@@ -40,11 +44,13 @@ function CountBadge({ value, inverted }) {
 export default function AdminLayout() {
   const { user } = useAuth();
   const { pathname } = useLocation();
-  const [counts, setCounts] = useState({ pending: 0, disputes: 0 });
+  const [counts, setCounts] = useState({ pending: 0, reports: 0, disputes: 0, identity: 0 });
 
   const refreshCounts = useCallback(() => {
-    Promise.all([getStats(), getDisputedDeposits()])
-      .then(([stats, disputes]) => setCounts({ pending: stats.pendingListings, disputes: disputes.length }))
+    Promise.all([getStats(), getDisputedDeposits(), getPendingIdentityCount(), getOpenReportCount()])
+      .then(([stats, disputes, identity, reports]) =>
+        setCounts({ pending: stats.pendingListings, reports, disputes: disputes.length, identity })
+      )
       .catch(() => {});
   }, []);
 
