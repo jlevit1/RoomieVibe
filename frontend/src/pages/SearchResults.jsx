@@ -11,7 +11,8 @@ import ListingsMapPreview from '../components/ListingsMapPreview';
 import FilterModal, { BandPills } from '../components/FilterModal';
 import { PRICE_BANDS, filterPillClass, priceRangeLabel } from '../constants/filters';
 import { AMENITY_LABELS } from '../constants/amenities';
-import { PROVINCE_NAMES, getDistrictNamesForProvince } from '../data/vnLocations';
+import { PROVINCE_NAMES, stripUnitPrefix, useAdminUnits } from '../data/adminUnits';
+import AreaSelect from '../components/AreaSelect';
 import { useFavorites } from '../hooks/useFavorites';
 
 const SORT_OPTIONS = [
@@ -63,11 +64,12 @@ export default function SearchResults() {
   const amenities = (params.amenities || '').split(',').filter(Boolean);
   const sort = params.sort || 'createdAt,desc';
 
-  const [areaDraft, setAreaDraft] = useState({ city, district });
+  const [areaDraft, setAreaDraft] = useState({ city, district, ward });
+  const units = useAdminUnits();
   const [priceDraft, setPriceDraft] = useState({ minPrice, maxPrice });
 
   useEffect(() => {
-    setAreaDraft({ city, district });
+    setAreaDraft({ city, district, ward });
     setPriceDraft({ minPrice, maxPrice });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
@@ -120,9 +122,15 @@ export default function SearchResults() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  const areaName = stripUnitPrefix(ward || district);
+  // "Bình Dương" from an old link or the AI search: still works (matched on the listing's old province).
+  const mergedInto =
+    city && !PROVINCE_NAMES.includes(city)
+      ? [...(units?.provinces.values() || [])].find((p) => p.oldProvinces.includes(city))?.name
+      : null;
+
   const activeChips = [
-    city && { key: 'city', label: district ? `${district}, ${city}` : city, clear: { city: '', district: '', ward: '' } },
-    ward && { key: 'ward', label: ward, clear: { ward: '' } },
+    city && { key: 'city', label: areaName ? `${areaName}, ${city}` : city, clear: { city: '', district: '', ward: '' } },
     (minPrice || maxPrice) && { key: 'price', label: priceRangeLabel(minPrice, maxPrice), clear: { minPrice: '', maxPrice: '' } },
     (minArea || maxArea) && { key: 'area', label: areaLabel(minArea, maxArea), clear: { minArea: '', maxArea: '' } },
     ...amenities.map((a) => ({
@@ -132,11 +140,11 @@ export default function SearchResults() {
     })),
   ].filter(Boolean);
 
-  const moreCount = [ward, minArea || maxArea].filter(Boolean).length + amenities.length;
+  const moreCount = [minArea || maxArea].filter(Boolean).length + amenities.length;
   const hasFilters = FILTER_KEYS.some((key) => params[key]);
 
   let heading = 'Phòng trọ cho thuê';
-  if (district && city) heading = `Phòng trọ ${district}, ${city}`;
+  if (areaName && city) heading = `Phòng trọ ${areaName}, ${city}`;
   else if (city) heading = `Phòng trọ tại ${city}`;
 
   const showMap = view === 'map';
@@ -162,6 +170,15 @@ export default function SearchResults() {
         <h1 className="page-title mt-3">{heading}</h1>
         <p className="mt-1 text-gray-600">
           {loading ? 'Đang tìm phòng...' : `${data.totalElements} phòng đang cho thuê`}
+          {mergedInto && (
+            <span className="text-gray-500">
+              {' '}
+              · {city} cũ, từ 01/07/2025 thuộc{' '}
+              <Link to={`/search?city=${encodeURIComponent(mergedInto)}`} className="link-accent">
+                {mergedInto}
+              </Link>
+            </span>
+          )}
         </p>
       </div>
 
@@ -170,7 +187,7 @@ export default function SearchResults() {
         <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:px-6">
           <div className="scrollbar-hide -mx-4 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
             <FilterPopover
-              label={city ? (district || city) : 'Khu vực'}
+              label={city ? areaName || city : 'Khu vực'}
               title="Khu vực"
               active={Boolean(city)}
               open={openPopover === 'area'}
@@ -187,23 +204,21 @@ export default function SearchResults() {
                     name="city"
                     placeholder="Toàn quốc"
                     value={areaDraft.city}
-                    onChange={(e) => setAreaDraft({ city: e.target.value, district: '' })}
+                    onChange={(e) => setAreaDraft({ city: e.target.value, district: '', ward: '' })}
                     options={PROVINCE_NAMES}
                     className="field-input"
                   />
                 </div>
                 <div>
-                  <label htmlFor="pop-district" className="field-label">
-                    Quận/huyện
+                  <label htmlFor="pop-area" className="field-label">
+                    Phường/xã hoặc quận cũ
                   </label>
-                  <SearchableSelect
-                    id="pop-district"
-                    name="district"
-                    placeholder={areaDraft.city ? 'Tất cả' : 'Chọn tỉnh/thành trước'}
-                    value={areaDraft.district}
-                    onChange={(e) => setAreaDraft({ ...areaDraft, district: e.target.value })}
-                    options={getDistrictNamesForProvince(areaDraft.city)}
-                    disabled={!areaDraft.city}
+                  <AreaSelect
+                    id="pop-area"
+                    city={areaDraft.city}
+                    ward={areaDraft.ward}
+                    district={areaDraft.district}
+                    onChange={(area) => setAreaDraft({ ...areaDraft, ...area })}
                     className="field-input"
                   />
                 </div>
@@ -218,7 +233,7 @@ export default function SearchResults() {
                   <button
                     type="button"
                     className="btn-primary flex-1"
-                    onClick={() => updateParams({ city: areaDraft.city, district: areaDraft.district, ward: '' })}
+                    onClick={() => updateParams({ city: areaDraft.city, district: areaDraft.district, ward: areaDraft.ward })}
                   >
                     Áp dụng
                   </button>

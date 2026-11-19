@@ -23,7 +23,8 @@ import RoommateCard from '../components/RoommateCard';
 import CurrencyInput from '../components/CurrencyInput';
 import SearchableSelect from '../components/SearchableSelect';
 import FilterModal from '../components/FilterModal';
-import { PROVINCE_NAMES, getDistrictNamesForProvince } from '../data/vnLocations';
+import { PROVINCE_NAMES } from '../data/adminUnits';
+import AreaSelect from '../components/AreaSelect';
 import { useAuth } from '../context/AuthContext';
 import { useFavorites } from '../hooks/useFavorites';
 import ListingsMapPreview from '../components/ListingsMapPreview';
@@ -59,7 +60,10 @@ const CITY_TILES = [
     className: '',
   },
   {
+    // Part of TP. Hồ Chí Minh since 01/07/2025; the search still finds it by the old province name.
     city: 'Bình Dương',
+    note: 'Nay thuộc TP. Hồ Chí Minh',
+    legacy: true,
     image: '/images/home/city-binhduong.webp',
     alt: 'Hồ nước giữa cây xanh ở Bình Dương',
     className: 'col-span-2',
@@ -109,7 +113,7 @@ const LANDLORD_POINTS = [
   'Muốn nhiều người thấy hơn thì đẩy tin lên đầu, từ 15.000đ',
 ];
 
-const PREVIEW_CITIES = ['Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Cần Thơ', 'Hải Phòng', 'Bình Dương'];
+const PREVIEW_CITIES = ['Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Cần Thơ', 'Hải Phòng'];
 
 const HERO_TABS = [
   { value: 'room', label: 'Phòng trọ', Icon: HomeIcon },
@@ -254,6 +258,10 @@ export default function Home() {
   const mapPoints = previewCity ? allMapPoints.filter((p) => p.city === previewCity) : allMapPoints;
 
   const cityCounts = allMapPoints.reduce((counts, p) => ({ ...counts, [p.city]: (counts[p.city] || 0) + 1 }), {});
+  const legacyCityCounts = allMapPoints.reduce(
+    (counts, p) => (p.legacyCity ? { ...counts, [p.legacyCity]: (counts[p.legacyCity] || 0) + 1 } : counts),
+    {}
+  );
   const cityCount = Object.keys(cityCounts).length;
   const heroSubtitle =
     totalListings != null && cityCount > 0
@@ -287,7 +295,7 @@ export default function Home() {
   }
 
   function handleCityFilterChange(e) {
-    setFilters({ ...filters, city: e.target.value, district: '' });
+    setFilters({ ...filters, city: e.target.value, district: '', ward: '' });
   }
 
   function navigateToSearch(values) {
@@ -356,15 +364,14 @@ export default function Home() {
                       className={HERO_INPUT_CLASS}
                     />
                   </HeroField>
-                  <HeroField label="Quận/huyện" htmlFor="hero-district">
-                    <SearchableSelect
-                      id="hero-district"
-                      name="district"
-                      placeholder={filters.city ? 'Tất cả quận/huyện' : 'Chọn tỉnh/thành trước'}
-                      value={filters.district}
-                      onChange={handleFilterChange}
-                      options={getDistrictNamesForProvince(filters.city)}
-                      disabled={!filters.city}
+                  <HeroField label="Phường/xã hoặc quận cũ" htmlFor="hero-area">
+                    <AreaSelect
+                      id="hero-area"
+                      city={filters.city}
+                      ward={filters.ward}
+                      district={filters.district}
+                      onChange={(area) => setFilters({ ...filters, ...area })}
+                      placeholder="Tất cả khu vực"
                       className={`${HERO_INPUT_CLASS} disabled:cursor-not-allowed disabled:bg-transparent`}
                     />
                   </HeroField>
@@ -491,7 +498,9 @@ export default function Home() {
             delay={80}
             className="grid auto-rows-[150px] grid-cols-2 gap-3 sm:auto-rows-[190px] lg:h-[460px] lg:grid-cols-6 lg:grid-rows-2 lg:gap-4"
           >
-            {CITY_TILES.map(({ city, image, alt, className, large }) => (
+            {CITY_TILES.map(({ city, note, legacy, image, alt, className, large }) => {
+              const count = legacy ? legacyCityCounts[city] : cityCounts[city];
+              return (
               <Link
                 key={city}
                 to={`/search?city=${encodeURIComponent(city)}`}
@@ -506,12 +515,15 @@ export default function Home() {
                 <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-gray-950/75 via-gray-950/25 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
                   <p className={`font-semibold text-white ${large ? 'text-2xl sm:text-3xl' : 'text-lg'}`}>{city}</p>
-                  {cityCounts[city] > 0 && (
-                    <p className="mt-0.5 text-sm text-white/85">{cityCounts[city]} phòng</p>
+                  {(count > 0 || note) && (
+                    <p className="mt-0.5 text-sm text-white/85">
+                      {[count > 0 && `${count} phòng`, note].filter(Boolean).join(' · ')}
+                    </p>
                   )}
                 </div>
               </Link>
-            ))}
+              );
+            })}
           </Reveal>
         </div>
       </section>

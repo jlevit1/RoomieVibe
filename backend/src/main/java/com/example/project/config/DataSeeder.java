@@ -11,6 +11,7 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -63,7 +64,9 @@ import lombok.RequiredArgsConstructor;
  * 1 tai khoan admin, ho so tim ban o ghep, yeu thich, danh gia, so du vi + lich su
  * giao dich, hoi thoai + tin nhan, dat coc o du 4 trang thai, va thong bao.
  */
+// Seed addresses use the pre-2025 province/district names; AdministrativeReformMigration (order 2) converts them.
 @Component
+@Order(1)
 @RequiredArgsConstructor
 @ConditionalOnProperty(prefix = "app.seed", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class DataSeeder implements CommandLineRunner {

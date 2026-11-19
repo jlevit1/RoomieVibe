@@ -50,7 +50,8 @@ public interface RoomListingRepository extends JpaRepository<RoomListing, Long> 
 
     // The pageable's sort is appended after this ORDER BY: boosted listings first, then the requested order.
     @Query("SELECT r FROM RoomListing r WHERE r.status = :status "
-            + "AND (:city IS NULL OR r.city = :city) "
+            // An old province name ("Bình Dương") finds what used to be in it.
+            + "AND (:city IS NULL OR r.city = :city OR r.legacyCity = :city) "
             + "AND (:district IS NULL OR r.district = :district OR r.district = :districtBare "
             + "     OR r.district LIKE :districtSuffix) "
             + "AND (:ward IS NULL OR r.ward = :ward) "

@@ -4,7 +4,7 @@ import { getMyProfile, saveMyProfile } from '../services/roommateService';
 import ImageUploader from '../components/ImageUploader';
 import CurrencyInput from '../components/CurrencyInput';
 import SearchableSelect from '../components/SearchableSelect';
-import { PROVINCE_NAMES } from '../data/vnLocations';
+import { PROVINCE_NAMES } from '../data/adminUnits';
 import {
   STATUS_LABELS,
   GENDER_LABELS,

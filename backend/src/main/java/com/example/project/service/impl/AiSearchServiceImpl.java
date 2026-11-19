@@ -50,8 +50,16 @@ public class AiSearchServiceImpl implements AiSearchService {
             "ban kinh|(?<!pho |duong |cau )di bo|sat vach|sat ben|ngay canh"
                     + "|(?<![\\d.,])\\d++(?:[.,]\\d++)?+\\s*+(?:km|m(?![a-z²2])|met(?! vuong)|cay so)");
 
-    private static final List<String> KNOWN_CITIES = List.of(
-            "Hà Nội", "TP. Hồ Chí Minh", "Đà Nẵng", "Cần Thơ", "Hải Phòng", "Bình Dương");
+    private static final List<String> SUPPORTED_CITIES = List.of(
+            "Hà Nội", "TP. Hồ Chí Minh", "Đà Nẵng", "Cần Thơ", "Hải Phòng");
+
+    // Since 2025-07-01 these old provinces are part of a supported city. The search matches them against the
+    // listing's legacy_city, so "phòng ở Bình Dương" still finds rooms in what used to be Bình Dương.
+    private static final List<String> MERGED_INTO_SUPPORTED = List.of(
+            "Bình Dương", "Bà Rịa - Vũng Tàu", "Hải Dương", "Quảng Nam", "Hậu Giang", "Sóc Trăng");
+
+    private static final List<String> KNOWN_CITIES =
+            java.util.stream.Stream.concat(SUPPORTED_CITIES.stream(), MERGED_INTO_SUPPORTED.stream()).toList();
 
     // Every other Vietnamese province/city name we do NOT have listings for, plus a few
     // well-known city aliases (Nha Trang, Vung Tau, ...) people actually type instead of
@@ -59,14 +67,14 @@ public class AiSearchServiceImpl implements AiSearchService {
     private static final List<String> UNSUPPORTED_LOCATIONS = List.of(
             "ha giang", "cao bang", "bac kan", "tuyen quang", "lao cai", "dien bien", "lai chau",
             "son la", "yen bai", "hoa binh", "thai nguyen", "lang son", "quang ninh", "ha long",
-            "bac giang", "phu tho", "vinh phuc", "bac ninh", "hai duong", "hung yen", "thai binh",
+            "bac giang", "phu tho", "vinh phuc", "bac ninh", "hung yen", "thai binh",
             "ha nam", "nam dinh", "ninh binh", "thanh hoa", "nghe an", "vinh", "ha tinh",
-            "quang binh", "quang tri", "hue", "quang nam", "hoi an", "quang ngai", "binh dinh",
+            "quang binh", "quang tri", "hue", "quang ngai", "binh dinh",
             "quy nhon", "phu yen", "khanh hoa", "nha trang", "ninh thuan", "binh thuan", "phan thiet",
             "kon tum", "gia lai", "pleiku", "dak lak", "buon ma thuot", "dak nong", "lam dong",
-            "da lat", "binh phuoc", "tay ninh", "dong nai", "bien hoa", "ba ria", "vung tau",
+            "da lat", "binh phuoc", "tay ninh", "dong nai", "bien hoa",
             "long an", "tien giang", "ben tre", "tra vinh", "vinh long", "dong thap", "an giang",
-            "chau doc", "kien giang", "phu quoc", "hau giang", "soc trang", "bac lieu", "ca mau",
+            "chau doc", "kien giang", "phu quoc", "bac lieu", "ca mau",
             "sa pa", "sapa");
 
     private final RoomListingService roomListingService;
@@ -138,7 +146,7 @@ public class AiSearchServiceImpl implements AiSearchService {
             return AiSearchResponse.builder()
                     .reply("Hiện hệ thống chưa có dữ liệu phòng trọ ở khu vực " + unsupportedLocation
                             + ". Bạn có thể tham khảo các thành phố đang hỗ trợ: "
-                            + String.join(", ", KNOWN_CITIES) + ".")
+                            + String.join(", ", SUPPORTED_CITIES) + ".")
                     .listings(List.of())
                     .build();
         }
@@ -466,7 +474,13 @@ public class AiSearchServiceImpl implements AiSearchService {
                 "city"). Neu nguoi dung nhac den mot tinh/thanh khac KHONG co trong danh sach nay (vi du Nha \
                 Trang, Vung Tau, Hue...), PHAI de city la null VA trong "reply" phai noi ro la he thong hien \
                 chua co du lieu phong o khu vuc do, chi goi y cac thanh pho dang co:
-                """ + String.join(", ", KNOWN_CITIES) + """
+                """ + String.join(", ", SUPPORTED_CITIES) + """
+
+                Tu 1/7/2025 Viet Nam con 34 tinh/thanh va bo cap quan/huyen: Binh Duong va Ba Ria - Vung Tau \
+                nay thuoc TP. Ho Chi Minh, Hai Duong thuoc Hai Phong, Quang Nam thuoc Da Nang, Hau Giang va \
+                Soc Trang thuoc Can Tho. Neu nguoi dung goi dung ten mot tinh cu nay thi dien CHINH ten tinh cu \
+                do vao "city", he thong se tim trong khu vuc cu do. Cac ten tinh cu duoc phep:
+                """ + String.join(", ", MERGED_INTO_SUPPORTED) + """
 
 
                 Danh sach ma tien ich hop le cho truong "amenities" (chi dien khi nguoi dung nhac ro rang \
@@ -500,8 +514,9 @@ public class AiSearchServiceImpl implements AiSearchService {
                 gia do, khong phai mot khoang dao dong.
                 - Neu khong nhac gia thi de ca ba truong la null.
 
-                Truong "district" la ten quan/huyen viet thuong nhu nguoi Viet hay goi (vi du "Cau Giay", \
-                khong can them chu "Quan"), de null neu khong nhac den.
+                Truong "district" la ten quan/huyen CU (truoc 2025) viet thuong nhu nguoi Viet hay goi (vi du \
+                "Cau Giay", "Thu Dau Mot", khong can them chu "Quan"). Neu nguoi dung noi ten phuong moi (vi du \
+                "phuong Cau Giay") thi cung dien ten do vao "district". De null neu khong nhac den.
 
                 Truong "landmark": CHI dien khi nguoi dung muon tim phong GAN / QUANH / CANH / GAN KHU mot \
                 DIA DIEM CU THE (dia danh, truong hoc, benh vien, cho, cong vien, ho, toa nha, khu do thi, ga, \

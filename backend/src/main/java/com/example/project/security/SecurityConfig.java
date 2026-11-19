@@ -70,6 +70,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/roommate-profiles/browse", "/api/roommate-profiles/*")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/reviews/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/locations/**").permitAll()
                         .requestMatchers("/api/wallet/topup/ipn").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/ai/search").permitAll()
                         .requestMatchers("/ws/**").permitAll()

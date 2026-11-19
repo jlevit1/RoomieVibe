@@ -3,6 +3,7 @@ import { MapPin, Zap } from 'lucide-react';
 import { AMENITY_LABELS } from '../constants/amenities';
 import StarRating from './StarRating';
 import FavoriteButton from './FavoriteButton';
+import { formatArea } from '../data/adminUnits';
 
 function formatPrice(price) {
   return new Intl.NumberFormat('vi-VN').format(price);
@@ -42,7 +43,7 @@ export default function ListingListItem({ listing, featured = false, favorited, 
               <MapPin size={14} className="flex-shrink-0 text-gray-400" />
               <span className="truncate">
                 {listing.address ? `${listing.address}, ` : ''}
-                {listing.district}, {listing.city}
+                {formatArea(listing)}
               </span>
             </p>
           </div>

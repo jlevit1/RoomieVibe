@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigation, ExternalLink, LoaderCircle, Motorbike } from 'lucide-react';
 import ListingMap from './ListingMap';
 import { getDirections } from '../services/goongService';
+import { formatAddress } from '../data/adminUnits';
 
 function formatDistance(meters) {
   if (meters < 1000) return `${Math.round(meters)} m`;
@@ -20,7 +21,7 @@ function googleMapsDirectionsUrl(listing) {
   const destination =
     listing.latitude != null && listing.longitude != null
       ? `${listing.latitude},${listing.longitude}`
-      : [listing.address, listing.ward, listing.district, listing.city].filter(Boolean).join(', ');
+      : formatAddress(listing);
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}&travelmode=two-wheeler`;
 }
 

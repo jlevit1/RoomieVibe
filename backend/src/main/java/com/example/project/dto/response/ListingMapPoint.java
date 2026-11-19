@@ -14,6 +14,8 @@ public class ListingMapPoint {
     private String title;
     private String thumbnailUrl;
     private String district;
+    private String ward;
+    private String legacyCity;
     private String city;
     private Double latitude;
     private Double longitude;

@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 import { Check, X } from 'lucide-react';
 import SearchableSelect from './SearchableSelect';
 import { AMENITY_LABELS, AMENITY_OPTIONS } from '../constants/amenities';
-import { PROVINCE_NAMES, getDistrictNamesForProvince, getWardsForDistrict } from '../data/vnLocations';
+import { PROVINCE_NAMES } from '../data/adminUnits';
+import AreaSelect from './AreaSelect';
 import { PRICE_BANDS, AREA_BANDS } from '../constants/filters';
 
 const EMPTY_FILTERS = {
@@ -45,7 +46,6 @@ export function BandPills({ bands, isActive, onSelect }) {
 
 export default function FilterModal({ isOpen, onClose, initialFilters, onApply }) {
   const [draft, setDraft] = useState({ ...EMPTY_FILTERS, ...initialFilters });
-  const [wardOptions, setWardOptions] = useState([]);
 
   useEffect(() => {
     if (isOpen) setDraft({ ...EMPTY_FILTERS, ...initialFilters });
@@ -60,20 +60,6 @@ export default function FilterModal({ isOpen, onClose, initialFilters, onApply }
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
   }, [isOpen, onClose]);
-
-  useEffect(() => {
-    if (!draft.city || !draft.district) {
-      setWardOptions([]);
-      return;
-    }
-    let cancelled = false;
-    getWardsForDistrict(draft.city, draft.district).then((wards) => {
-      if (!cancelled) setWardOptions(wards);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [draft.city, draft.district]);
 
   if (!isOpen) return null;
 
@@ -129,7 +115,7 @@ export default function FilterModal({ isOpen, onClose, initialFilters, onApply }
         <div className="flex-1 space-y-8 overflow-y-auto px-6 py-6">
           <div>
             <SectionHeader title="Khu vực" />
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
               <div>
                 <label className="field-label">Tỉnh thành</label>
                 <SearchableSelect
@@ -141,24 +127,15 @@ export default function FilterModal({ isOpen, onClose, initialFilters, onApply }
                 />
               </div>
               <div>
-                <label className="field-label">Quận huyện</label>
-                <SearchableSelect
-                  value={draft.district}
-                  onChange={(e) => setDraft({ ...draft, district: e.target.value, ward: '' })}
-                  options={getDistrictNamesForProvince(draft.city)}
-                  placeholder="Tất cả"
-                  disabled={!draft.city}
-                  className="field-input"
-                />
-              </div>
-              <div>
-                <label className="field-label">Phường xã</label>
-                <SearchableSelect
-                  value={draft.ward}
-                  onChange={(e) => setDraft({ ...draft, ward: e.target.value })}
-                  options={wardOptions}
-                  placeholder="Tất cả"
-                  disabled={!draft.district}
+                <label htmlFor="modal-area" className="field-label">
+                  Phường/xã hoặc quận cũ
+                </label>
+                <AreaSelect
+                  id="modal-area"
+                  city={draft.city}
+                  ward={draft.ward}
+                  district={draft.district}
+                  onChange={(area) => setDraft({ ...draft, ...area })}
                   className="field-input"
                 />
               </div>

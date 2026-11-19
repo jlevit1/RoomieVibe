@@ -4,6 +4,7 @@ import { MapPin } from 'lucide-react';
 import { approveListing, getPendingListings, rejectListing } from '../../services/listingService';
 import { AMENITY_LABELS } from '../../constants/amenities';
 import ConfirmModal from '../../components/ConfirmModal';
+import { formatAddress, formatLegacyArea } from '../../data/adminUnits';
 
 function formatPrice(price) {
   return new Intl.NumberFormat('vi-VN').format(price);
@@ -13,12 +14,6 @@ function formatDateTime(iso) {
   const d = new Date(iso);
   const pad = (n) => String(n).padStart(2, '0');
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} lúc ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
-function fullAddress(listing) {
-  const parts = [listing.address, listing.ward, listing.district, listing.city].filter(Boolean);
-  // Addresses picked from autocomplete often already contain the district and city.
-  return parts.filter((part, i) => i === 0 || !parts[0].includes(part)).join(', ');
 }
 
 export default function AdminPending() {
@@ -122,7 +117,10 @@ export default function AdminPending() {
                       <h2 className="font-semibold text-gray-900">{listing.title}</h2>
                       <p className="mt-1 flex items-center gap-1 text-sm text-gray-600">
                         <MapPin size={14} className="flex-shrink-0 text-gray-400" />
-                        {fullAddress(listing)}
+                        {formatAddress(listing)}
+                        {formatLegacyArea(listing) && (
+                          <span className="text-gray-400"> · trước đây {formatLegacyArea(listing)}</span>
+                        )}
                       </p>
                     </div>
                     <p className="text-lg font-bold text-orange-600">
