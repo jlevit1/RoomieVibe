@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { CheckCircle2, Circle, MapPin } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Circle, MapPin } from 'lucide-react';
 import { createListing, getMyListings, updateListing } from '../services/listingService';
 import { AMENITY_LABELS, AMENITY_OPTIONS } from '../constants/amenities';
 import ImageUploader from '../components/ImageUploader';
@@ -8,7 +8,8 @@ import CurrencyInput from '../components/CurrencyInput';
 import AddressAutocomplete from '../components/AddressAutocomplete';
 import ListingMap from '../components/ListingMap';
 import SearchableSelect from '../components/SearchableSelect';
-import { PROVINCE_NAMES, getDistrictNamesForProvince, getWardsForDistrict } from '../data/vnLocations';
+import { PROVINCE_NAMES, formatArea, useAdminUnits, wardOptions as buildWardOptions } from '../data/adminUnits';
+import { WATER_UNIT_LABELS, waterPriceWarning } from '../constants/utilityCosts';
 
 const EMPTY_FORM = {
   title: '',
@@ -23,11 +24,30 @@ const EMPTY_FORM = {
   longitude: null,
   contactPhone: '',
   maxOccupants: '',
+  electricityPrice: '',
+  waterPrice: '',
+  waterPriceUnit: 'PER_M3',
+  internetFee: '',
+  serviceFee: '',
+  parkingFee: '',
+  depositMonths: '',
   amenities: [],
   imageUrls: [],
 };
 
 const MAX_IMAGES = 6;
+
+const COST_FIELDS = [
+  { name: 'internetFee', label: 'Internet', suffix: 'đ/tháng', placeholder: '100.000' },
+  { name: 'serviceFee', label: 'Phí dịch vụ', suffix: 'đ/tháng', placeholder: '50.000', hint: 'Rác, vệ sinh, thang máy...' },
+  { name: 'parkingFee', label: 'Gửi xe máy', suffix: 'đ/xe', placeholder: '100.000' },
+];
+
+
+/** '' (not filled in) goes to the API as null so "chưa ghi" and "miễn phí" (0) stay different. */
+function optionalNumber(value) {
+  return value === '' || value == null ? null : Number(value);
+}
 
 function Optional() {
   return <span className="font-normal text-gray-500"> (không bắt buộc)</span>;
@@ -59,8 +79,7 @@ export default function PostListing() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [wardOptions, setWardOptions] = useState([]);
-  const [loadingWards, setLoadingWards] = useState(false);
+  const units = useAdminUnits();
 
   useEffect(() => {
     if (!isEdit) return;
@@ -71,30 +90,14 @@ export default function PostListing() {
           ...EMPTY_FORM,
           ...listing,
           description: listing.description || '',
+          waterPriceUnit: listing.waterPriceUnit || 'PER_M3',
+          depositMonths: listing.depositMonths ?? '',
           amenities: [...(listing.amenities || [])],
           imageUrls: [...(listing.imageUrls || [])],
         });
       }
     });
   }, [id, isEdit]);
-
-  useEffect(() => {
-    if (!form.city || !form.district) {
-      setWardOptions([]);
-      return;
-    }
-    let cancelled = false;
-    setLoadingWards(true);
-    getWardsForDistrict(form.city, form.district).then((wards) => {
-      if (!cancelled) {
-        setWardOptions(wards);
-        setLoadingWards(false);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [form.city, form.district]);
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -104,11 +107,21 @@ export default function PostListing() {
     setForm((prev) => ({ ...prev, latitude, longitude }));
   }
 
-  let wardPlaceholder = 'Chọn phường/xã';
-  if (!form.district) {
-    wardPlaceholder = 'Chọn quận/huyện trước';
-  } else if (loadingWards) {
+  const wardOptions = buildWardOptions(units, form.city);
+  const selectedWard = units?.provinces.get(form.city)?.wardByName.get(form.ward);
+  const legacyDistricts = selectedWard?.legacyDistricts ?? [];
+
+  let wardPlaceholder = 'Gõ tên phường/xã mới hoặc cũ';
+  if (!form.city) {
+    wardPlaceholder = 'Chọn tỉnh/thành trước';
+  } else if (!units) {
     wardPlaceholder = 'Đang tải...';
+  }
+
+  function handleWardChange(e) {
+    const ward = units?.provinces.get(form.city)?.wardByName.get(e.target.value);
+    // The old district is derived, not asked for; the landlord only picks when the ward spans two.
+    setForm((prev) => ({ ...prev, ward: e.target.value, district: ward?.legacyDistricts[0]?.name ?? '' }));
   }
 
   function toggleAmenity(amenity) {
@@ -131,6 +144,12 @@ export default function PostListing() {
         price: Number(form.price),
         area: form.area ? Number(form.area) : null,
         maxOccupants: form.maxOccupants ? Number(form.maxOccupants) : null,
+        electricityPrice: optionalNumber(form.electricityPrice),
+        waterPrice: optionalNumber(form.waterPrice),
+        internetFee: optionalNumber(form.internetFee),
+        serviceFee: optionalNumber(form.serviceFee),
+        parkingFee: optionalNumber(form.parkingFee),
+        depositMonths: optionalNumber(form.depositMonths),
       };
       if (isEdit) {
         await updateListing(id, payload);
@@ -147,14 +166,16 @@ export default function PostListing() {
   }
 
   const previewThumbnail = form.imageUrls?.[0];
-  const previewLocation = [form.district, form.city].filter(Boolean).join(', ');
+  const previewLocation = formatArea(form);
   const checks = [
     { label: 'Tiêu đề và giá thuê', done: form.title.trim().length >= 10 && Number(form.price) > 0 },
     { label: 'Ghim vị trí trên bản đồ', done: form.latitude != null && form.longitude != null },
     { label: 'Ít nhất 3 ảnh thật của phòng', done: form.imageUrls.length >= 3 },
     { label: 'Mô tả từ 100 ký tự', done: form.description.trim().length >= 100 },
+    { label: 'Ghi rõ giá điện, nước', done: optionalNumber(form.electricityPrice) != null && optionalNumber(form.waterPrice) != null },
     { label: 'Chọn tiện ích có sẵn', done: form.amenities.length > 0 },
   ];
+  const waterWarning = waterPriceWarning(optionalNumber(form.waterPrice), form.waterPriceUnit);
   const doneCount = checks.filter((c) => c.done).length;
 
   let submitLabel = isEdit ? 'Lưu thay đổi' : 'Gửi tin để duyệt';
@@ -270,8 +291,102 @@ export default function PostListing() {
               </div>
             </Section>
 
+            <Section
+              title="Chi phí hàng tháng"
+              desc="Để trống nếu chưa rõ, nhập 0 nếu miễn phí hoặc đã gồm trong tiền phòng. Người thuê thấy bảng chi phí và tổng ước tính ngay trên tin."
+            >
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="electricityPrice" className="field-label">
+                    Giá điện
+                  </label>
+                  <SuffixInput suffix="đ/kWh">
+                    <CurrencyInput
+                      id="electricityPrice"
+                      name="electricityPrice"
+                      value={form.electricityPrice}
+                      onChange={handleChange}
+                      placeholder="3.500"
+                      className="field-input pr-16"
+                    />
+                  </SuffixInput>
+                </div>
+                <div>
+                  <label htmlFor="waterPrice" className="field-label">
+                    Giá nước
+                  </label>
+                  <div className="flex gap-2">
+                    <CurrencyInput
+                      id="waterPrice"
+                      name="waterPrice"
+                      value={form.waterPrice}
+                      onChange={handleChange}
+                      placeholder={form.waterPriceUnit === 'PER_PERSON' ? '100.000' : '25.000'}
+                      className="field-input min-w-0 flex-1"
+                    />
+                    <select
+                      name="waterPriceUnit"
+                      aria-label="Cách tính tiền nước"
+                      value={form.waterPriceUnit}
+                      onChange={handleChange}
+                      className="field-input w-auto flex-shrink-0"
+                    >
+                      {Object.entries(WATER_UNIT_LABELS).map(([value, label]) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {waterWarning && (
+                    <p className="mt-1.5 flex items-start gap-1 text-xs text-amber-700">
+                      <AlertTriangle size={13} className="mt-px flex-shrink-0" /> {waterWarning}
+                    </p>
+                  )}
+                </div>
+                {COST_FIELDS.map((f) => (
+                  <div key={f.name}>
+                    <label htmlFor={f.name} className="field-label">
+                      {f.label}
+                      {f.hint && <span className="font-normal text-gray-500"> ({f.hint})</span>}
+                    </label>
+                    <SuffixInput suffix={f.suffix}>
+                      <CurrencyInput
+                        id={f.name}
+                        name={f.name}
+                        value={form[f.name]}
+                        onChange={handleChange}
+                        placeholder={f.placeholder}
+                        className="field-input pr-20"
+                      />
+                    </SuffixInput>
+                  </div>
+                ))}
+                <div>
+                  <label htmlFor="depositMonths" className="field-label">
+                    Tiền cọc
+                  </label>
+                  <select
+                    id="depositMonths"
+                    name="depositMonths"
+                    value={form.depositMonths}
+                    onChange={handleChange}
+                    className="field-input"
+                  >
+                    <option value="">Chưa ghi</option>
+                    <option value="0">Không cần cọc</option>
+                    {[1, 2, 3, 6].map((m) => (
+                      <option key={m} value={m}>
+                        {m} tháng tiền phòng
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </Section>
+
             <Section title="Vị trí" desc="Chọn gợi ý địa chỉ để ghim phòng lên bản đồ. Người thuê tìm theo khoảng cách sẽ thấy tin của bạn.">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
                 <div>
                   <label htmlFor="city" className="field-label">
                     Tỉnh/thành phố
@@ -288,38 +403,46 @@ export default function PostListing() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="district" className="field-label">
-                    Quận/huyện
-                  </label>
-                  <SearchableSelect
-                    id="district"
-                    name="district"
-                    value={form.district}
-                    onChange={(e) => setForm((prev) => ({ ...prev, district: e.target.value, ward: '' }))}
-                    options={getDistrictNamesForProvince(form.city)}
-                    placeholder={form.city ? 'Chọn quận/huyện' : 'Chọn tỉnh/thành trước'}
-                    disabled={!form.city}
-                    required
-                    className="field-input"
-                  />
-                </div>
-                <div>
                   <label htmlFor="ward" className="field-label">
                     Phường/xã
-                    <Optional />
                   </label>
                   <SearchableSelect
                     id="ward"
                     name="ward"
                     value={form.ward}
-                    onChange={handleChange}
+                    onChange={handleWardChange}
                     options={wardOptions}
                     placeholder={wardPlaceholder}
-                    disabled={!form.district || loadingWards}
+                    disabled={!form.city || !units}
+                    required
                     className="field-input"
                   />
+                  {legacyDistricts.length > 1 ? (
+                    <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-600">
+                      <span>Trước 01/07/2025 thuộc</span>
+                      <select
+                        aria-label="Quận/huyện cũ"
+                        value={form.district}
+                        onChange={(e) => setForm((prev) => ({ ...prev, district: e.target.value }))}
+                        className="rounded-lg border border-gray-300 bg-white px-2 py-1 text-xs text-gray-900"
+                      >
+                        {legacyDistricts.map((d) => (
+                          <option key={d.name} value={d.name}>
+                            {d.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : (
+                    legacyDistricts.length === 1 && (
+                      <p className="mt-1.5 text-xs text-gray-600">Trước 01/07/2025 thuộc {legacyDistricts[0].label}</p>
+                    )
+                  )}
                 </div>
               </div>
+              <p className="-mt-2 text-xs text-gray-500">
+                Theo địa giới mới từ 01/07/2025 (34 tỉnh, bỏ cấp quận/huyện). Gõ tên phường cũ cũng tìm được phường mới.
+              </p>
 
               <div>
                 <label htmlFor="address" className="field-label">

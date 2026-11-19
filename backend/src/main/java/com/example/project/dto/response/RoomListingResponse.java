@@ -6,6 +6,7 @@ import java.util.Set;
 
 import com.example.project.entity.Amenity;
 import com.example.project.entity.ListingStatus;
+import com.example.project.entity.WaterPriceUnit;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -18,6 +19,7 @@ public class RoomListingResponse {
     private Long id;
     private Long landlordId;
     private String landlordName;
+    private boolean landlordVerified;
     private String title;
     private String description;
     private BigDecimal price;
@@ -25,11 +27,19 @@ public class RoomListingResponse {
     private String city;
     private String district;
     private String ward;
+    private String legacyCity;
     private String address;
     private Double latitude;
     private Double longitude;
     private String contactPhone;
     private Integer maxOccupants;
+    private BigDecimal electricityPrice;
+    private BigDecimal waterPrice;
+    private WaterPriceUnit waterPriceUnit;
+    private BigDecimal internetFee;
+    private BigDecimal serviceFee;
+    private BigDecimal parkingFee;
+    private Integer depositMonths;
     private Set<Amenity> amenities;
     private Set<String> imageUrls;
     private ListingStatus status;

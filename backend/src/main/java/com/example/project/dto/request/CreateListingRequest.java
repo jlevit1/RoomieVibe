@@ -4,8 +4,12 @@ import java.math.BigDecimal;
 import java.util.Set;
 
 import com.example.project.entity.Amenity;
+import com.example.project.entity.WaterPriceUnit;
 
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -32,9 +36,10 @@ public class CreateListingRequest {
     @NotBlank(message = "Tinh/thanh pho khong duoc de trong")
     private String city;
 
-    @NotBlank(message = "Quan/huyen khong duoc de trong")
+    /** Optional: the old quận/huyện, only used to choose when the ward spans two of them. */
     private String district;
 
+    @NotBlank(message = "Phuong/xa khong duoc de trong")
     private String ward;
 
     @NotBlank(message = "Dia chi khong duoc de trong")
@@ -48,6 +53,32 @@ public class CreateListingRequest {
     private String contactPhone;
 
     private Integer maxOccupants;
+
+    @DecimalMin(value = "0", message = "Gia dien khong hop le")
+    @DecimalMax(value = "10000", message = "Gia dien toi da 10.000d/kWh")
+    private BigDecimal electricityPrice;
+
+    @DecimalMin(value = "0", message = "Gia nuoc khong hop le")
+    @DecimalMax(value = "500000", message = "Gia nuoc khong hop le")
+    private BigDecimal waterPrice;
+
+    private WaterPriceUnit waterPriceUnit;
+
+    @DecimalMin(value = "0", message = "Phi internet khong hop le")
+    @DecimalMax(value = "1000000", message = "Phi internet khong hop le")
+    private BigDecimal internetFee;
+
+    @DecimalMin(value = "0", message = "Phi dich vu khong hop le")
+    @DecimalMax(value = "5000000", message = "Phi dich vu khong hop le")
+    private BigDecimal serviceFee;
+
+    @DecimalMin(value = "0", message = "Phi gui xe khong hop le")
+    @DecimalMax(value = "2000000", message = "Phi gui xe khong hop le")
+    private BigDecimal parkingFee;
+
+    @Min(value = 0, message = "So thang coc khong hop le")
+    @Max(value = 12, message = "Coc toi da 12 thang")
+    private Integer depositMonths;
 
     private Set<Amenity> amenities;
 

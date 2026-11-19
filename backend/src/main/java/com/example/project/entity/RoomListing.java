@@ -59,10 +59,15 @@ public class RoomListing {
     @Column(nullable = false)
     private String city;
 
+    // Since the 2025 reform an address is ward + province. `district` keeps the pre-2025 quận/huyện and
+    // `legacyCity` the pre-2025 province (e.g. "Bình Dương", now part of TP. Hồ Chí Minh): people still
+    // search by them, and they are derived from the ward, never typed in.
     @Column(nullable = false)
     private String district;
 
     private String ward;
+
+    private String legacyCity;
 
     @Column(nullable = false)
     private String address;
@@ -75,6 +80,23 @@ public class RoomListing {
     private String contactPhone;
 
     private Integer maxOccupants;
+
+    // Running costs on top of the rent. Null = the landlord didn't say; 0 = included in the rent.
+    private BigDecimal electricityPrice;
+
+    private BigDecimal waterPrice;
+
+    @Enumerated(EnumType.STRING)
+    @Column(columnDefinition = "varchar(20)")
+    private WaterPriceUnit waterPriceUnit;
+
+    private BigDecimal internetFee;
+
+    private BigDecimal serviceFee;
+
+    private BigDecimal parkingFee;
+
+    private Integer depositMonths;
 
     @ElementCollection(targetClass = Amenity.class)
     @CollectionTable(name = "room_listing_amenities", joinColumns = @JoinColumn(name = "listing_id"))

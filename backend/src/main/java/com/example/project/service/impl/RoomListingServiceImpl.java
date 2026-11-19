@@ -34,15 +34,17 @@ import com.example.project.entity.NotificationType;
 import com.example.project.entity.Role;
 import com.example.project.entity.RoomListing;
 import com.example.project.entity.User;
+import com.example.project.entity.WaterPriceUnit;
 import com.example.project.entity.WalletTransactionType;
 import com.example.project.exception.BadRequestException;
 import com.example.project.exception.ResourceNotFoundException;
-import com.example.project.exception.UnauthorizedException;
+import com.example.project.exception.ForbiddenException;
 import com.example.project.repository.ConversationRepository;
 import com.example.project.repository.FavoriteListingRepository;
 import com.example.project.repository.ListingRentalRepository;
 import com.example.project.repository.RoomListingRepository;
 import com.example.project.repository.UserRepository;
+import com.example.project.service.AdministrativeUnits;
 import com.example.project.service.NotificationService;
 import com.example.project.service.NotificationService.Mail;
 import com.example.project.service.RoomListingService;
@@ -65,6 +67,7 @@ public class RoomListingServiceImpl implements RoomListingService {
     private final ConversationRepository conversationRepository;
     private final ListingRentalRepository listingRentalRepository;
     private final WalletService walletService;
+    private final AdministrativeUnits administrativeUnits;
 
     @Override
     public RoomListingResponse create(String landlordEmail, CreateListingRequest request) {
@@ -89,7 +92,7 @@ public class RoomListingServiceImpl implements RoomListingService {
                 .orElseThrow(() -> new ResourceNotFoundException(LISTING_NOT_FOUND));
 
         if (!listing.getLandlord().getEmail().equals(landlordEmail)) {
-            throw new UnauthorizedException("Ban khong co quyen sua tin dang nay");
+            throw new ForbiddenException("Ban khong co quyen sua tin dang nay");
         }
 
         applyRequest(listing, request);
@@ -119,14 +122,26 @@ public class RoomListingServiceImpl implements RoomListingService {
         listing.setDescription(request.getDescription());
         listing.setPrice(request.getPrice());
         listing.setArea(request.getArea());
-        listing.setCity(request.getCity());
-        listing.setDistrict(request.getDistrict());
-        listing.setWard(request.getWard());
+        AdministrativeUnits.Location location = administrativeUnits
+                .locate(request.getCity(), request.getWard(), request.getDistrict())
+                .orElseThrow(() -> new BadRequestException("Phuong/xa khong thuoc tinh/thanh pho da chon"));
+        listing.setCity(location.city());
+        listing.setWard(location.ward());
+        listing.setDistrict(location.legacyDistrict());
+        listing.setLegacyCity(location.legacyCity());
         listing.setAddress(request.getAddress());
         listing.setLatitude(request.getLatitude());
         listing.setLongitude(request.getLongitude());
         listing.setContactPhone(request.getContactPhone());
         listing.setMaxOccupants(request.getMaxOccupants());
+        listing.setElectricityPrice(request.getElectricityPrice());
+        listing.setWaterPrice(request.getWaterPrice());
+        listing.setWaterPriceUnit(request.getWaterPrice() == null ? null
+                : request.getWaterPriceUnit() == null ? WaterPriceUnit.PER_M3 : request.getWaterPriceUnit());
+        listing.setInternetFee(request.getInternetFee());
+        listing.setServiceFee(request.getServiceFee());
+        listing.setParkingFee(request.getParkingFee());
+        listing.setDepositMonths(request.getDepositMonths());
         if (request.getAmenities() != null) {
             listing.setAmenities(request.getAmenities());
         }
@@ -141,7 +156,7 @@ public class RoomListingServiceImpl implements RoomListingService {
                 .orElseThrow(() -> new ResourceNotFoundException(LISTING_NOT_FOUND));
 
         if (!listing.getLandlord().getEmail().equals(landlordEmail)) {
-            throw new UnauthorizedException("Ban khong co quyen xoa tin dang nay");
+            throw new ForbiddenException("Ban khong co quyen xoa tin dang nay");
         }
 
         roomListingRepository.delete(listing);
@@ -284,6 +299,8 @@ public class RoomListingServiceImpl implements RoomListingService {
                         .title(listing.getTitle())
                         .thumbnailUrl(listing.getImageUrls().stream().findFirst().orElse(null))
                         .district(listing.getDistrict())
+                        .ward(listing.getWard())
+                        .legacyCity(listing.getLegacyCity())
                         .city(listing.getCity())
                         .latitude(listing.getLatitude())
                         .longitude(listing.getLongitude())
@@ -478,11 +495,10 @@ public class RoomListingServiceImpl implements RoomListingService {
         return toResponse(listing);
     }
 
-    // 400 rather than UnauthorizedException: the frontend treats any 401 as an expired session and logs out.
     private RoomListing findOwnedListing(String landlordEmail, Optional<RoomListing> found) {
         RoomListing listing = found.orElseThrow(() -> new ResourceNotFoundException(LISTING_NOT_FOUND));
         if (!listing.getLandlord().getEmail().equals(landlordEmail)) {
-            throw new BadRequestException("Ban khong co quyen thao tac tren tin dang nay");
+            throw new ForbiddenException("Ban khong co quyen thao tac tren tin dang nay");
         }
         return listing;
     }
@@ -497,6 +513,7 @@ public class RoomListingServiceImpl implements RoomListingService {
                 .id(listing.getId())
                 .landlordId(listing.getLandlord().getId())
                 .landlordName(listing.getLandlord().getFullName())
+                .landlordVerified(listing.getLandlord().getIdentityVerifiedAt() != null)
                 .title(listing.getTitle())
                 .description(listing.getDescription())
                 .price(listing.getPrice())
@@ -504,11 +521,19 @@ public class RoomListingServiceImpl implements RoomListingService {
                 .city(listing.getCity())
                 .district(listing.getDistrict())
                 .ward(listing.getWard())
+                .legacyCity(listing.getLegacyCity())
                 .address(listing.getAddress())
                 .latitude(listing.getLatitude())
                 .longitude(listing.getLongitude())
                 .contactPhone(listing.getContactPhone())
                 .maxOccupants(listing.getMaxOccupants())
+                .electricityPrice(listing.getElectricityPrice())
+                .waterPrice(listing.getWaterPrice())
+                .waterPriceUnit(listing.getWaterPriceUnit())
+                .internetFee(listing.getInternetFee())
+                .serviceFee(listing.getServiceFee())
+                .parkingFee(listing.getParkingFee())
+                .depositMonths(listing.getDepositMonths())
                 .amenities(listing.getAmenities())
                 .imageUrls(listing.getImageUrls())
                 .status(listing.getStatus())
