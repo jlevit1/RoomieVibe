@@ -12,7 +12,7 @@ import com.example.project.entity.Notification;
 import com.example.project.entity.NotificationType;
 import com.example.project.entity.User;
 import com.example.project.exception.ResourceNotFoundException;
-import com.example.project.exception.UnauthorizedException;
+import com.example.project.exception.ForbiddenException;
 import com.example.project.repository.NotificationRepository;
 import com.example.project.repository.UserRepository;
 import com.example.project.service.MailService;
@@ -91,7 +91,7 @@ public class NotificationServiceImpl implements NotificationService {
                 .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay thong bao"));
 
         if (!notification.getRecipient().getId().equals(user.getId())) {
-            throw new UnauthorizedException("Ban khong co quyen thao tac tren thong bao nay");
+            throw new ForbiddenException("Ban khong co quyen thao tac tren thong bao nay");
         }
 
         notification.setRead(true);
