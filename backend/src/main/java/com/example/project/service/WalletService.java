@@ -14,6 +14,8 @@ public interface WalletService {
 
     void debit(User user, BigDecimal amount, WalletTransactionType type);
 
+    void credit(User user, BigDecimal amount, WalletTransactionType type);
+
     PaymentUrlResponse createTopUp(String email, BigDecimal amount, String ipAddr);
 
     Map<String, String> handleIpn(Map<String, String> params);

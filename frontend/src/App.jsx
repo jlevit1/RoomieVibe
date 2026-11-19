@@ -14,6 +14,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import ChangePassword from './pages/ChangePassword';
+import VerifyIdentity from './pages/VerifyIdentity';
 import ListingDetail from './pages/ListingDetail';
 import PostListing from './pages/PostListing';
 import MyListings from './pages/MyListings';
@@ -22,6 +23,9 @@ import RoommateDetail from './pages/RoommateDetail';
 import RoommateProfileForm from './pages/RoommateProfileForm';
 import Favorites from './pages/Favorites';
 import Wallet from './pages/Wallet';
+import LandlordBilling from './pages/LandlordBilling';
+import MyBills from './pages/MyBills';
+import RentBillDetail from './pages/RentBillDetail';
 import TopUpResult from './pages/TopUpResult';
 import Messages from './pages/Messages';
 import ChatThread from './pages/ChatThread';
@@ -29,6 +33,8 @@ import Dashboard from './pages/admin/Dashboard';
 import AdminPending from './pages/admin/AdminPending';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminDisputes from './pages/admin/AdminDisputes';
+import AdminIdentity from './pages/admin/AdminIdentity';
+import AdminReports from './pages/admin/AdminReports';
 
 function AppShell() {
   const location = useLocation();
@@ -49,6 +55,14 @@ function AppShell() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route
+          path="/account/verify"
+          element={
+            <ProtectedRoute roles={['LANDLORD']}>
+              <VerifyIdentity />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/account/password"
           element={
@@ -113,6 +127,30 @@ function AppShell() {
           }
         />
         <Route
+          path="/billing"
+          element={
+            <ProtectedRoute roles={['LANDLORD']}>
+              <LandlordBilling />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/bills"
+          element={
+            <ProtectedRoute>
+              <MyBills />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/bills/:id"
+          element={
+            <ProtectedRoute>
+              <RentBillDetail />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/wallet/topup-result"
           element={
             <ProtectedRoute>
@@ -150,6 +188,8 @@ function AppShell() {
           <Route path="pending" element={<AdminPending />} />
           <Route path="users" element={<AdminUsers />} />
           <Route path="disputes" element={<AdminDisputes />} />
+          <Route path="identity" element={<AdminIdentity />} />
+          <Route path="reports" element={<AdminReports />} />
         </Route>
       </Routes>
       </main>

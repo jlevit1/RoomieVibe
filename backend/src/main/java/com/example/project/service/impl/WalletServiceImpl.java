@@ -66,6 +66,17 @@ public class WalletServiceImpl implements WalletService {
     }
 
     @Override
+    public void credit(User user, BigDecimal amount, WalletTransactionType type) {
+        userRepository.adjustBalanceAtomic(user.getId(), amount);
+        walletTransactionRepository.save(WalletTransaction.builder()
+                .user(user)
+                .type(type)
+                .amount(amount)
+                .balanceAfter(userRepository.getBalance(user.getId()))
+                .build());
+    }
+
+    @Override
     public PaymentUrlResponse createTopUp(String email, BigDecimal amount, String ipAddr) {
         User user = findUser(email);
         String txnRef = String.valueOf(System.currentTimeMillis());

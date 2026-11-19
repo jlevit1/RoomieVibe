@@ -38,8 +38,9 @@ public class WalletTransaction {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    // varchar, not a MySQL enum, so a new type never needs an ALTER TABLE.
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "varchar(40)")
     private WalletTransactionType type;
 
     @Column(nullable = false)

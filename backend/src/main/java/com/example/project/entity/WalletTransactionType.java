@@ -5,5 +5,7 @@ public enum WalletTransactionType {
     GIU_COC,
     HOAN_COC,
     NHAN_COC,
-    DAY_TIN
+    DAY_TIN,
+    THANH_TOAN_TIEN_PHONG,
+    NHAN_TIEN_PHONG
 }

@@ -10,6 +10,8 @@ const TYPE_META = {
   HOAN_COC: { label: 'Hoàn tiền đặt cọc', credit: true },
   NHAN_COC: { label: 'Nhận tiền đặt cọc', credit: true },
   DAY_TIN: { label: 'Phí đẩy tin', credit: false },
+  THANH_TOAN_TIEN_PHONG: { label: 'Trả tiền phòng', credit: false },
+  NHAN_TIEN_PHONG: { label: 'Nhận tiền phòng', credit: true },
 };
 
 function formatCurrency(value) {
