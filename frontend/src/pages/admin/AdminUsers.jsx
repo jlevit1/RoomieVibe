@@ -118,7 +118,7 @@ export default function AdminUsers() {
             ))}
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[44rem] text-left text-sm">
               <thead className="border-b border-gray-200 text-gray-500">
                 <tr>

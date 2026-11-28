@@ -59,7 +59,6 @@ function accountGroups(user) {
 
 const VERIFY_PILLS = {
   APPROVED: { text: 'Đã xác minh', className: 'bg-emerald-50 text-emerald-700' },
-  PENDING_REVIEW: { text: 'Đang duyệt', className: 'bg-amber-50 text-amber-700' },
   NONE: { text: 'Chưa xác minh', className: 'bg-amber-50 text-amber-700' },
 };
 
@@ -128,7 +127,7 @@ export default function Navbar() {
     let cancelled = false;
     getMyIdentityVerification()
       .then((v) => {
-        if (!cancelled) setVerifyStatus(v?.status === 'APPROVED' || v?.status === 'PENDING_REVIEW' ? v.status : 'NONE');
+        if (!cancelled) setVerifyStatus(v?.status === 'APPROVED' ? 'APPROVED' : 'NONE');
       })
       .catch(() => {});
     return () => {
@@ -147,7 +146,7 @@ export default function Navbar() {
   const isLandlord = user?.role === 'LANDLORD';
 
   return (
-    <nav className="sticky top-0 z-30 border-b border-gray-200 bg-white/95 backdrop-blur-sm">
+    <nav className={`sticky top-0 ${mobileOpen ? 'z-50' : 'z-30'} border-b border-gray-200 bg-white/95 backdrop-blur-sm`}>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6">
         <div className="flex items-center gap-10">
           <Link to="/" className="text-xl font-bold tracking-tight text-blue-600">
@@ -272,7 +271,7 @@ export default function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-gray-200 bg-white px-4 pb-5 pt-2 md:hidden">
+        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-gray-200 bg-white px-4 pb-5 pt-2 md:hidden">
           <div className="divide-y divide-gray-100">
             {PRIMARY_LINKS.map(({ to, label, isActive }) => (
               <Link

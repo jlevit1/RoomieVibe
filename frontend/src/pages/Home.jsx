@@ -324,7 +324,7 @@ export default function Home() {
     <div>
       {/* Hero */}
       <section className="bg-white">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-8 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:pb-20 lg:pt-14">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 pb-14 pt-8 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:pb-20 lg:pt-14">
           <div className="lg:col-span-6">
             <h1 className="motion-safe:animate-fade-up text-[2rem] font-bold leading-[1.15] tracking-tight text-gray-900 sm:text-5xl lg:text-[3.4rem]">
               Tìm phòng trọ ưng ý, <span className="block text-balance text-blue-700">ở cùng người hợp tính.</span>
@@ -642,7 +642,7 @@ export default function Home() {
 
       {/* Deposit escrow - the main reason to rent through RoomieVibe */}
       <section className="bg-gray-50 px-4 py-16 sm:px-6 sm:py-24">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-12 lg:gap-16">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
           <Reveal className="lg:col-span-5">
             <img
               src="/images/home/deposit-keys.webp"
@@ -681,7 +681,7 @@ export default function Home() {
 
       {/* Other trust features */}
       <section className="px-4 py-16 sm:px-6 sm:py-20">
-        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-12 lg:gap-16">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
           <Reveal className="lg:col-span-4">
             <h2 className={`${SECTION_TITLE_CLASS} max-w-[16ch]`}>Những thứ giúp bạn chọn đúng phòng</h2>
           </Reveal>
@@ -707,7 +707,7 @@ export default function Home() {
 
       {/* Roommate profiles - intro column + horizontal rail */}
       <section className="bg-gray-50 px-4 py-16 sm:px-6 sm:py-20">
-        <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
           <Reveal className="lg:col-span-4">
             <h2 className={SECTION_TITLE_CLASS}>Tìm người ở ghép hợp tính</h2>
             <p className="mt-3 leading-relaxed text-gray-600">
@@ -786,7 +786,7 @@ export default function Home() {
 
       {/* Landlord CTA */}
       <section className="px-4 py-16 sm:px-6 sm:py-20">
-        <Reveal className="mx-auto grid max-w-7xl overflow-hidden rounded-3xl bg-blue-50 lg:grid-cols-2">
+        <Reveal className="mx-auto grid max-w-7xl grid-cols-1 overflow-hidden rounded-3xl bg-blue-50 lg:grid-cols-2">
           <div className="relative h-64 sm:h-80 lg:h-auto">
             <img
               src="/images/home/landlord-balconies.webp"
