@@ -44,3 +44,8 @@ backend/src/main/resources/application-local.properties
 
 # Anh xac minh danh tinh luu tam
 **/data/identity/
+
+### Deploy ###
+deploy.local.properties
+*.sql.gz
+db-dump*.sql

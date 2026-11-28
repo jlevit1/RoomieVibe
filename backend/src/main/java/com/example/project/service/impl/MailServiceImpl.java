@@ -1,8 +1,14 @@
 package com.example.project.service.impl;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,6 +21,7 @@ import org.springframework.web.util.HtmlUtils;
 import com.example.project.entity.Role;
 import com.example.project.entity.User;
 import com.example.project.service.MailService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +30,8 @@ import lombok.extern.slf4j.Slf4j;
  * Sends account emails through whatever SMTP server spring.mail.* points at (Gmail with an app password
  * by default). Without credentials - e.g. a fresh dev checkout - emails are written to the log instead,
  * so flows like "quen mat khau" can still be tested by copying the link from the console.
+ * With app.mail.brevo-api-key set, mail goes out through Brevo's HTTPS API instead of SMTP: Render's free
+ * plan blocks outbound SMTP ports, so this is the only way to send mail from the deployed backend.
  */
 @Slf4j
 @Service
@@ -35,17 +44,22 @@ public class MailServiceImpl implements MailService {
     private final String fromAddress;
     private final String fromName;
     private final String frontendUrl;
+    private final String brevoApiKey;
+    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+    private final ObjectMapper json = new ObjectMapper();
 
     public MailServiceImpl(ObjectProvider<JavaMailSender> mailSender,
                            @Value("${spring.mail.username:}") String username,
                            @Value("${app.mail.from:}") String fromAddress,
                            @Value("${app.mail.from-name:RoomieVibe}") String fromName,
-                           @Value("${app.frontend-url:http://localhost:5173}") String frontendUrl) {
+                           @Value("${app.frontend-url:http://localhost:5173}") String frontendUrl,
+                           @Value("${app.mail.brevo-api-key:}") String brevoApiKey) {
         this.mailSender = mailSender;
         this.username = username;
         this.fromAddress = fromAddress.isBlank() ? username : fromAddress;
         this.fromName = fromName;
         this.frontendUrl = frontendUrl.replaceAll("/+$", "");
+        this.brevoApiKey = brevoApiKey.trim();
     }
 
     @Async
@@ -149,6 +163,10 @@ public class MailServiceImpl implements MailService {
     }
 
     private void send(String toEmail, Email email) {
+        if (!brevoApiKey.isEmpty() && !fromAddress.isBlank()) {
+            sendViaBrevo(toEmail, email);
+            return;
+        }
         JavaMailSender sender = mailSender.getIfAvailable();
         if (sender == null || username.isBlank()) {
             log.info("[MAIL - chua cau hinh SMTP, chi ghi log] To: {} | {}\n{}", toEmail, email.subject, email.plainText());
@@ -167,6 +185,37 @@ public class MailServiceImpl implements MailService {
         } catch (Exception e) {
             // Emails are best-effort: a mail outage must never break registration, password reset or admin actions.
             log.error("Could not send mail '{}' to {}: {}", email.subject, toEmail, e.getMessage());
+        }
+    }
+
+    private void sendViaBrevo(String toEmail, Email email) {
+        try {
+            Map<String, Object> body = Map.of(
+                    "sender", Map.of("name", fromName, "email", fromAddress),
+                    "replyTo", Map.of("email", fromAddress),
+                    "to", List.of(Map.of("email", toEmail)),
+                    "subject", email.subject,
+                    "htmlContent", email.html(frontendUrl),
+                    "textContent", email.plainText());
+            HttpRequest request = HttpRequest.newBuilder(URI.create("https://api.brevo.com/v3/smtp/email"))
+                    .timeout(Duration.ofSeconds(15))
+                    .header("api-key", brevoApiKey)
+                    .header("Content-Type", "application/json")
+                    .header("Accept", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body)))
+                    .build();
+            HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() / 100 == 2) {
+                log.info("Sent mail '{}' to {} via Brevo", email.subject, toEmail);
+            } else {
+                log.error("Brevo refused mail '{}' to {}: HTTP {} {}", email.subject, toEmail,
+                        response.statusCode(), response.body());
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (Exception e) {
+            // Same best-effort rule as SMTP: never let a mail failure break the calling flow.
+            log.error("Could not send mail '{}' to {} via Brevo: {}", email.subject, toEmail, e.getMessage());
         }
     }
 

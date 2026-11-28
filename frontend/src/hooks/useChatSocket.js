@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { Client } from '@stomp/stompjs';
+import { API_URL } from '../services/api';
 
-const WS_URL = 'ws://localhost:8080/ws';
+// The STOMP endpoint sits next to the API: http://host/api -> ws://host/ws, https -> wss.
+const WS_URL = API_URL.replace(/^http/, 'ws').replace(/\/api$/, '') + '/ws';
 
 export function useChatSocket(conversationId, onMessage) {
   const handlerRef = useRef(onMessage);

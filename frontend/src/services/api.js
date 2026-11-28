@@ -1,7 +1,10 @@
 import axios from 'axios';
 
+// Set VITE_API_URL when building for a deployed backend, e.g. https://roomievibe-api.onrender.com/api
+export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8080/api').replace(/\/+$/, '');
+
 const api = axios.create({
-  baseURL: 'http://localhost:8080/api',
+  baseURL: API_URL,
 });
 
 api.interceptors.request.use((config) => {

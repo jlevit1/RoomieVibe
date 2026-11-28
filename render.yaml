@@ -1,0 +1,85 @@
+# Render Blueprint: New > Blueprint > pick this repo. Values marked sync: false are asked for once in the dashboard.
+services:
+  - type: web
+    name: roomievibe-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      # Database (TiDB Cloud). Example URL:
+      # jdbc:mysql://gateway01.ap-southeast-1.prod.aws.tidbcloud.com:4000/roomievibe_db?sslMode=VERIFY_IDENTITY
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: SPRING_JPA_SHOW_SQL
+        value: "false"
+      - key: APP_SEED_ENABLED
+        value: "false"
+      - key: APP_BILLING_TEST_CLOCK
+        value: "false"
+      - key: SERVER_FORWARD_HEADERS_STRATEGY
+        value: native
+      - key: JWT_SECRET
+        generateValue: true
+      # Frontend address, e.g. https://roomievibe.onrender.com
+      - key: APP_FRONTEND_URL
+        sync: false
+      - key: APP_CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: VNP_RETURNURL
+        sync: false
+      - key: VNP_TMNCODE
+        sync: false
+      - key: VNP_HASHSECRET
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GOONG_API_KEY
+        sync: false
+      # Mail through Brevo's HTTPS API (the free plan blocks SMTP ports)
+      - key: APP_MAIL_BREVO_API_KEY
+        sync: false
+      - key: APP_MAIL_FROM
+        sync: false
+      - key: VNPT_EKYC_TOKEN_ID
+        sync: false
+      - key: VNPT_EKYC_TOKEN_KEY
+        sync: false
+      - key: VNPT_EKYC_ACCESS_TOKEN
+        sync: false
+      - key: APP_IDENTITY_HASH_SECRET
+        sync: false
+
+  - type: web
+    name: roomievibe
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      # Single-page app: let React Router handle /listings/17 and other deep links.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      # Backend address + /api, e.g. https://roomievibe-api.onrender.com/api
+      - key: VITE_API_URL
+        sync: false
+      - key: VITE_GOOGLE_CLIENT_ID
+        sync: false
+      - key: VITE_GOONG_API_KEY
+        sync: false
+      - key: VITE_GOONG_MAPTILES_KEY
+        sync: false

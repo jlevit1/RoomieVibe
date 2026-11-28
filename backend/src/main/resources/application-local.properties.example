@@ -28,3 +28,7 @@ app.identity.hash-secret=
 
 # Dong ho test hoa don tien phong (/billing): tua sang thang sau de test lap hoa don, nhac han, qua han.
 app.billing.test-clock=true
+
+# Chi dung khi deploy (Render Free chan SMTP): gui mail qua API cua Brevo. De trong o may thi van dung Gmail SMTP.
+# app.mail.brevo-api-key=
+# app.mail.from=
