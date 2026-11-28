@@ -17,6 +17,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useNotifications } from '../hooks/useNotifications';
+import { t } from '../i18n';
 
 const TYPE_ICON = {
   NEW_MESSAGE: MessageCircle,
@@ -55,11 +56,11 @@ const TYPE_ICON = {
 function timeAgo(iso) {
   const diffMs = Date.now() - new Date(iso).getTime();
   const mins = Math.floor(diffMs / 60000);
-  if (mins < 1) return 'Vừa xong';
-  if (mins < 60) return `${mins} phút trước`;
+  if (mins < 1) return t('Vừa xong');
+  if (mins < 60) return t('{0} phút trước', [mins]);
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours} giờ trước`;
-  return `${Math.floor(hours / 24)} ngày trước`;
+  if (hours < 24) return t('{0} giờ trước', [hours]);
+  return t('{0} ngày trước', [Math.floor(hours / 24)]);
 }
 
 export default function NotificationBell() {
@@ -71,7 +72,7 @@ export default function NotificationBell() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        aria-label={unreadCount > 0 ? `Thông báo, ${unreadCount} chưa đọc` : 'Thông báo'}
+        aria-label={unreadCount > 0 ? t('Thông báo, {0} chưa đọc', [unreadCount]) : t('Thông báo')}
         aria-expanded={open}
         className="relative flex h-9 w-9 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-gray-100"
       >
@@ -82,27 +83,24 @@ export default function NotificationBell() {
           </span>
         )}
       </button>
-
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
           <div className="absolute right-0 top-11 z-20 w-[22rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_24px_48px_-24px_rgba(20,79,112,0.4)]">
             <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
-              <p className="font-semibold text-gray-900">Thông báo</p>
+              <p className="font-semibold text-gray-900">{t('Thông báo')}</p>
               {unreadCount > 0 && (
                 <button
                   type="button"
                   onClick={markAllRead}
                   className="text-sm link-accent"
-                >
-                  Đánh dấu đã đọc
-                </button>
+                >{t('Đánh dấu đã đọc')}</button>
               )}
             </div>
 
             <div className="max-h-96 overflow-y-auto">
               {notifications.length === 0 && (
-                <p className="px-4 py-10 text-center text-sm text-gray-500">Chưa có thông báo nào.</p>
+                <p className="px-4 py-10 text-center text-sm text-gray-500">{t('Chưa có thông báo nào.')}</p>
               )}
               {notifications.map((n) => {
                 const Icon = TYPE_ICON[n.type] || Bell;
@@ -123,7 +121,7 @@ export default function NotificationBell() {
                       </span>
                       <span className="mt-0.5 block text-xs text-gray-500">{timeAgo(n.createdAt)}</span>
                     </span>
-                    {!n.read && <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-blue-700" aria-label="Chưa đọc" />}
+                    {!n.read && <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-blue-700" aria-label={t('Chưa đọc')} />}
                   </Link>
                 );
               })}

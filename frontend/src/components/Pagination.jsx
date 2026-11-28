@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 function getPageNumbers(current, total) {
   const pages = [];
   const window = 1;
@@ -18,16 +19,13 @@ export default function Pagination({ page, totalPages, onChange }) {
   if (totalPages <= 1) return null;
 
   return (
-    <nav aria-label="Phân trang" className="mt-10 flex items-center justify-center gap-1">
+    <nav aria-label={t('Phân trang')} className="mt-10 flex items-center justify-center gap-1">
       <button
         type="button"
         disabled={page === 0}
         onClick={() => onChange(page - 1)}
         className="rounded-xl border border-gray-300 px-3.5 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-gray-400 disabled:opacity-40 disabled:hover:border-gray-300"
-      >
-        Trước
-      </button>
-
+      >{t('Trước')}</button>
       {getPageNumbers(page, totalPages).map((p, idx) =>
         p === '...' ? (
           <span key={`dots-${idx}`} className="px-2 text-sm text-gray-400">
@@ -47,7 +45,6 @@ export default function Pagination({ page, totalPages, onChange }) {
           </button>
         )
       )}
-
       <button
         type="button"
         disabled={page + 1 >= totalPages}

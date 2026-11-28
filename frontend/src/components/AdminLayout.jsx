@@ -5,13 +5,14 @@ import { useAuth } from '../context/AuthContext';
 import { getStats } from '../services/adminService';
 import { getDisputedDeposits } from '../services/depositService';
 import { getOpenReportCount } from '../services/reportService';
+import { t } from '../i18n';
 
 const NAV_ITEMS = [
-  { to: '/admin', label: 'Tổng quan', Icon: LayoutDashboard, end: true },
-  { to: '/admin/pending', label: 'Duyệt tin', Icon: ListChecks, countKey: 'pending' },
-  { to: '/admin/reports', label: 'Báo cáo tin', Icon: Flag, countKey: 'reports' },
-  { to: '/admin/disputes', label: 'Tranh chấp cọc', Icon: Scale, countKey: 'disputes' },
-  { to: '/admin/users', label: 'Người dùng', Icon: Users },
+  { to: '/admin', label: t('Tổng quan'), Icon: LayoutDashboard, end: true },
+  { to: '/admin/pending', label: t('Duyệt tin'), Icon: ListChecks, countKey: 'pending' },
+  { to: '/admin/reports', label: t('Báo cáo tin'), Icon: Flag, countKey: 'reports' },
+  { to: '/admin/disputes', label: t('Tranh chấp cọc'), Icon: Scale, countKey: 'disputes' },
+  { to: '/admin/users', label: t('Người dùng'), Icon: Users },
 ];
 
 function navClass({ isActive }) {
@@ -61,7 +62,7 @@ export default function AdminLayout() {
       <div className="mx-auto flex max-w-7xl">
         <aside className="hidden w-60 flex-shrink-0 border-r border-gray-200 bg-white lg:block">
           <div className="sticky top-16 flex h-[calc(100dvh-4rem)] flex-col px-4 py-6">
-            <p className="px-3 text-xs font-semibold text-gray-500">Quản trị RoomieVibe</p>
+            <p className="px-3 text-xs font-semibold text-gray-500">{t('Quản trị RoomieVibe')}</p>
             <nav className="mt-3 space-y-1">
               {NAV_ITEMS.map(({ to, label, Icon, end, countKey }) => (
                 <NavLink key={to} to={to} end={end} className={navClass}>
@@ -76,7 +77,7 @@ export default function AdminLayout() {
               ))}
             </nav>
             <div className="mt-auto border-t border-gray-100 px-3 pt-4">
-              <p className="truncate text-sm font-semibold text-gray-900">{user?.fullName || 'Quản trị viên'}</p>
+              <p className="truncate text-sm font-semibold text-gray-900">{user?.fullName || t('Quản trị viên')}</p>
               <p className="truncate text-xs text-gray-500">{user?.email}</p>
             </div>
           </div>

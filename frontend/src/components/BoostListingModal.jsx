@@ -3,15 +3,22 @@ import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { boostListing, getBoostPackages } from '../services/listingService';
 import { getWallet } from '../services/walletService';
+import { t } from '../i18n';
 
 function formatCurrency(value) {
-  return new Intl.NumberFormat('vi-VN').format(value) + 'đ';
+  return new Intl.NumberFormat('vi-VN').format(value) + t('đ');
 }
 
 function formatDateTime(iso) {
   const d = new Date(iso);
   const pad = (n) => String(n).padStart(2, '0');
-  return `${pad(d.getHours())}:${pad(d.getMinutes())} ngày ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+  return t('{0}:{1} ngày {2}/{3}/{4}', [
+    pad(d.getHours()),
+    pad(d.getMinutes()),
+    pad(d.getDate()),
+    pad(d.getMonth() + 1),
+    d.getFullYear()
+  ]);
 }
 
 export default function BoostListingModal({ listing, onClose, onBoosted }) {
@@ -29,15 +36,15 @@ export default function BoostListingModal({ listing, onClose, onBoosted }) {
         setSelected(pkgs[1]?.code ?? pkgs[0]?.code ?? null);
         setBalance(Number(wallet.balance));
       })
-      .catch(() => setError('Không tải được bảng giá, thử lại sau.'))
+      .catch(() => setError(t('Không tải được bảng giá, thử lại sau.')))
       .finally(() => setLoading(false));
   }, []);
 
   const chosen = packages.find((p) => p.code === selected);
   const insufficient = chosen != null && balance != null && balance < Number(chosen.price);
-  let payLabel = 'Thanh toán';
-  if (submitting) payLabel = 'Đang thanh toán...';
-  else if (chosen) payLabel = `Thanh toán ${formatCurrency(chosen.price)}`;
+  let payLabel = t('Thanh toán');
+  if (submitting) payLabel = t('Đang thanh toán...');
+  else if (chosen) payLabel = t('Thanh toán {0}', [formatCurrency(chosen.price)]);
 
   async function handlePay() {
     setSubmitting(true);
@@ -45,7 +52,7 @@ export default function BoostListingModal({ listing, onClose, onBoosted }) {
     try {
       onBoosted(await boostListing(listing.id, selected));
     } catch (err) {
-      setError(err.response?.data?.message || 'Không thể đẩy tin, thử lại sau.');
+      setError(err.response?.data?.message || t('Không thể đẩy tin, thử lại sau.'));
       setSubmitting(false);
     }
   }
@@ -60,28 +67,25 @@ export default function BoostListingModal({ listing, onClose, onBoosted }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-1 flex items-start justify-between gap-3">
-          <h2 id="boost-title" className="text-lg font-semibold text-gray-900">
-            Đẩy tin lên đầu
-          </h2>
+          <h2 id="boost-title" className="text-lg font-semibold text-gray-900">{t('Đẩy tin lên đầu')}</h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Đóng"
+            aria-label={t('Đóng')}
             className="-mr-2 -mt-1 rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
           >
             <X size={18} />
           </button>
         </div>
         <p className="mb-3 truncate text-sm font-medium text-gray-700">{listing.title}</p>
-        <p className="mb-5 text-sm leading-relaxed text-gray-600">
-          Tin được ưu tiên hiển thị đầu danh sách tìm kiếm (sắp xếp mặc định) và gắn nhãn{' '}
-          <span className="rounded bg-amber-400 px-1.5 py-0.5 text-xs font-semibold text-gray-900">Nổi bật</span>.
+        <p className="mb-5 text-sm leading-relaxed text-gray-600">{t(
+          'Tin được ưu tiên hiển thị đầu danh sách tìm kiếm (sắp xếp mặc định) và gắn nhãn'
+        )}{' '}
+          <span className="rounded bg-amber-400 px-1.5 py-0.5 text-xs font-semibold text-gray-900">{t('Nổi bật')}</span>.
         </p>
 
         {listing.promoted && (
-          <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">
-            Đang được đẩy đến {formatDateTime(listing.promotedUntil)}. Mua thêm sẽ cộng dồn thời gian.
-          </p>
+          <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">{t('Đang được đẩy đến ')}{formatDateTime(listing.promotedUntil)}{t('. Mua thêm sẽ cộng dồn thời gian.')}</p>
         )}
 
         {loading ? (
@@ -108,10 +112,9 @@ export default function BoostListingModal({ listing, onClose, onBoosted }) {
                     className="accent-gray-900"
                   />
                   <span>
-                    <span className="block text-sm font-semibold text-gray-900">{p.days} ngày</span>
+                    <span className="block text-sm font-semibold text-gray-900">{p.days}{t(' ngày')}</span>
                     <span className="block text-xs text-gray-600">
-                      ~{formatCurrency(Math.round(Number(p.price) / p.days))}/ngày
-                    </span>
+                      ~{formatCurrency(Math.round(Number(p.price) / p.days))}{t('/ngày')}</span>
                   </span>
                 </span>
                 <span className="text-sm font-bold text-gray-900">{formatCurrency(p.price)}</span>
@@ -121,24 +124,18 @@ export default function BoostListingModal({ listing, onClose, onBoosted }) {
         )}
 
         {balance != null && (
-          <p className="mb-2 text-sm text-gray-600">
-            Số dư ví: <span className="font-semibold text-gray-900">{formatCurrency(balance)}</span>
+          <p className="mb-2 text-sm text-gray-600">{t('Số dư ví: ')}<span className="font-semibold text-gray-900">{formatCurrency(balance)}</span>
           </p>
         )}
         {insufficient && (
-          <p className="mb-2 text-sm text-red-600">
-            Số dư không đủ.{' '}
-            <Link to="/wallet" className="font-medium underline">
-              Nạp thêm tiền
-            </Link>
+          <p className="mb-2 text-sm text-red-600">{t('Số dư không đủ.')}{' '}
+            <Link to="/wallet" className="font-medium underline">{t('Nạp thêm tiền')}</Link>
           </p>
         )}
         {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
 
         <div className="mt-6 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="btn-secondary">
-            Hủy
-          </button>
+          <button type="button" onClick={onClose} className="btn-secondary">{t('Hủy')}</button>
           <button
             type="button"
             onClick={handlePay}

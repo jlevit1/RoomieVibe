@@ -4,6 +4,7 @@ import { ExternalLink, Flag, MapPin, ShieldCheck } from 'lucide-react';
 import { REPORT_REASON_LABELS, dismissReports, getOpenReports, takeDownListing } from '../../services/reportService';
 import ConfirmModal from '../../components/ConfirmModal';
 import { formatArea } from '../../data/adminUnits';
+import { t } from '../../i18n';
 
 function formatPrice(price) {
   return new Intl.NumberFormat('vi-VN').format(price);
@@ -12,7 +13,12 @@ function formatPrice(price) {
 function formatDateTime(iso) {
   const d = new Date(iso);
   const pad = (n) => String(n).padStart(2, '0');
-  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} lúc ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return t('{0}/{1} lúc {2}:{3}', [
+    pad(d.getDate()),
+    pad(d.getMonth() + 1),
+    pad(d.getHours()),
+    pad(d.getMinutes())
+  ]);
 }
 
 /** "Có dấu hiệu lừa đảo ×2, Ảnh không đúng thực tế" */
@@ -37,7 +43,7 @@ export default function AdminReports() {
   useEffect(() => {
     getOpenReports()
       .then(setGroups)
-      .catch(() => setError('Không tải được danh sách báo cáo.'))
+      .catch(() => setError(t('Không tải được danh sách báo cáo.')))
       .finally(() => setLoading(false));
   }, []);
 
@@ -58,18 +64,16 @@ export default function AdminReports() {
   function handleTakeDown(reason) {
     const target = takingDown;
     setTakingDown(null);
-    run(target.listingId, () => takeDownListing(target.listingId, reason.trim()), 'Không gỡ được tin, thử lại sau.');
+    run(target.listingId, () => takeDownListing(target.listingId, reason.trim()), t('Không gỡ được tin, thử lại sau.'));
   }
 
   return (
     <div>
-      <h1 className="page-title">Báo cáo tin đăng</h1>
+      <h1 className="page-title">{t('Báo cáo tin đăng')}</h1>
       <p className="mt-1 text-gray-600">
-        {loading ? 'Đang tải...' : `${groups.length} tin đang bị báo cáo, tin nhiều báo cáo nhất ở đầu.`}
+        {loading ? t('Đang tải...') : t('{0} tin đang bị báo cáo, tin nhiều báo cáo nhất ở đầu.', [groups.length])}
       </p>
-
       {error && <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
-
       {loading && (
         <div className="mt-6 space-y-4">
           {[0, 1].map((i) => (
@@ -77,14 +81,12 @@ export default function AdminReports() {
           ))}
         </div>
       )}
-
       {!loading && groups.length === 0 && !error && (
         <div className="mt-6 rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center">
-          <p className="font-semibold text-gray-900">Không có báo cáo nào cần xử lý</p>
-          <p className="mt-1 text-sm text-gray-600">Báo cáo mới từ người dùng sẽ xuất hiện ở đây.</p>
+          <p className="font-semibold text-gray-900">{t('Không có báo cáo nào cần xử lý')}</p>
+          <p className="mt-1 text-sm text-gray-600">{t('Báo cáo mới từ người dùng sẽ xuất hiện ở đây.')}</p>
         </div>
       )}
-
       {!loading && groups.length > 0 && (
         <ul className="mt-6 space-y-4">
           {groups.map((g) => {
@@ -105,21 +107,18 @@ export default function AdminReports() {
                           scam ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-800'
                         }`}
                       >
-                        <Flag size={12} /> {g.reports.length} báo cáo
-                      </span>
+                        <Flag size={12} /> {g.reports.length}{t(' báo cáo')}</span>
                     </div>
                     <p className="mt-1 flex items-center gap-1 text-sm text-gray-600">
                       <MapPin size={14} className="flex-shrink-0 text-gray-400" />
-                      {formatArea(g)} · <span className="font-medium text-orange-600">{formatPrice(g.price)}đ/tháng</span>
+                      {formatArea(g)} · <span className="font-medium text-orange-600">{formatPrice(g.price)}{t('đ/tháng')}</span>
                     </p>
-                    <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-gray-600">
-                      Chủ nhà <span className="font-medium text-gray-900">{g.landlordName}</span>
+                    <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-gray-600">{t('Chủ nhà ')}<span className="font-medium text-gray-900">{g.landlordName}</span>
                       {g.landlordVerified ? (
                         <span className="flex items-center gap-0.5 text-xs font-semibold text-emerald-700">
-                          <ShieldCheck size={12} /> Đã xác minh
-                        </span>
+                          <ShieldCheck size={12} />{t(' Đã xác minh')}</span>
                       ) : (
-                        <span className="text-xs text-gray-500">(chưa xác minh)</span>
+                        <span className="text-xs text-gray-500">{t('(chưa xác minh)')}</span>
                       )}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -132,7 +131,6 @@ export default function AdminReports() {
                     </div>
                   </div>
                 </div>
-
                 <ul className="divide-y divide-gray-100 border-t border-gray-100 bg-gray-50/60">
                   {g.reports.map((r) => (
                     <li key={r.id} className="px-5 py-3 text-sm">
@@ -146,7 +144,6 @@ export default function AdminReports() {
                     </li>
                   ))}
                 </ul>
-
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 px-5 py-4">
                   <Link
                     to={`/listings/${g.listingId}`}
@@ -159,13 +156,11 @@ export default function AdminReports() {
                     <button
                       type="button"
                       disabled={busy}
-                      onClick={() => run(g.listingId, () => dismissReports(g.listingId), 'Không bỏ qua được, thử lại sau.')}
+                      onClick={() => run(g.listingId, () => dismissReports(g.listingId), t('Không bỏ qua được, thử lại sau.'))}
                       className="btn-secondary"
-                    >
-                      Không vi phạm
-                    </button>
+                    >{t('Không vi phạm')}</button>
                     <button type="button" disabled={busy} onClick={() => setTakingDown(g)} className="btn-danger">
-                      {busy ? 'Đang xử lý...' : 'Gỡ tin'}
+                      {busy ? t('Đang xử lý...') : t('Gỡ tin')}
                     </button>
                   </div>
                 </div>
@@ -174,15 +169,16 @@ export default function AdminReports() {
           })}
         </ul>
       )}
-
       <ConfirmModal
         open={Boolean(takingDown)}
-        title="Gỡ tin đăng"
-        message="Tin bị ẩn ngay khỏi tìm kiếm. Chủ nhà nhận lý do qua thông báo và email, có thể sửa tin để gửi duyệt lại. Người báo cáo được báo kết quả."
-        confirmLabel="Gỡ tin"
+        title={t('Gỡ tin đăng')}
+        message={t(
+          'Tin bị ẩn ngay khỏi tìm kiếm. Chủ nhà nhận lý do qua thông báo và email, có thể sửa tin để gửi duyệt lại. Người báo cáo được báo kết quả.'
+        )}
+        confirmLabel={t('Gỡ tin')}
         danger
         requireInput
-        inputPlaceholder="VD: Ảnh lấy từ tin khác, chủ nhà yêu cầu chuyển cọc ngoài hệ thống..."
+        inputPlaceholder={t('VD: Ảnh lấy từ tin khác, chủ nhà yêu cầu chuyển cọc ngoài hệ thống...')}
         onConfirm={handleTakeDown}
         onCancel={() => setTakingDown(null)}
       />

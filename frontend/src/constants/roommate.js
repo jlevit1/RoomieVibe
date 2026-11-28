@@ -1,33 +1,34 @@
+import { t } from '../i18n';
 export const STATUS_LABELS = {
-  HAS_ROOM: 'Đã có phòng, cần thêm người',
-  LOOKING_FOR_ROOM: 'Chưa có phòng, tìm bạn ghép trước',
+  HAS_ROOM: t('Đã có phòng, cần thêm người'),
+  LOOKING_FOR_ROOM: t('Chưa có phòng, tìm bạn ghép trước'),
 };
 
 export const STATUS_SHORT_LABELS = {
-  HAS_ROOM: 'Đã có phòng',
-  LOOKING_FOR_ROOM: 'Đang tìm phòng',
+  HAS_ROOM: t('Đã có phòng'),
+  LOOKING_FOR_ROOM: t('Đang tìm phòng'),
 };
 
 export const GENDER_LABELS = {
-  MALE: 'Nam',
-  FEMALE: 'Nữ',
-  OTHER: 'Khác',
+  MALE: t('Nam'),
+  FEMALE: t('Nữ'),
+  OTHER: t('Khác'),
 };
 
 export const OCCUPATION_LABELS = {
-  STUDENT: 'Sinh viên',
-  WORKING: 'Đi làm',
-  OTHER: 'Khác',
+  STUDENT: t('Sinh viên'),
+  WORKING: t('Đi làm'),
+  OTHER: t('Khác'),
 };
 
 export const SLEEP_LABELS = {
-  EARLY: 'Ngủ sớm (trước 22h)',
-  NORMAL: 'Bình thường (22h-24h)',
-  LATE: 'Ngủ muộn (sau 0h)',
+  EARLY: t('Ngủ sớm (trước 22h)'),
+  NORMAL: t('Bình thường (22h-24h)'),
+  LATE: t('Ngủ muộn (sau 0h)'),
 };
 
 export const CLEANLINESS_LABELS = {
-  LOW: 'Thoải mái',
-  MEDIUM: 'Gọn gàng vừa phải',
-  HIGH: 'Rất gọn gàng',
+  LOW: t('Thoải mái'),
+  MEDIUM: t('Gọn gàng vừa phải'),
+  HIGH: t('Rất gọn gàng'),
 };

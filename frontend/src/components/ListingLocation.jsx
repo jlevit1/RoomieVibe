@@ -3,6 +3,7 @@ import { Navigation, ExternalLink, LoaderCircle, Motorbike } from 'lucide-react'
 import ListingMap from './ListingMap';
 import { getDirections } from '../services/goongService';
 import { formatAddress } from '../data/adminUnits';
+import { t } from '../i18n';
 
 function formatDistance(meters) {
   if (meters < 1000) return `${Math.round(meters)} m`;
@@ -11,10 +12,10 @@ function formatDistance(meters) {
 
 function formatDuration(seconds) {
   const minutes = Math.max(1, Math.round(seconds / 60));
-  if (minutes < 60) return `${minutes} phút`;
+  if (minutes < 60) return t('{0} phút', [minutes]);
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return rest ? `${hours} giờ ${rest} phút` : `${hours} giờ`;
+  return rest ? t('{0} giờ {1} phút', [hours, rest]) : t('{0} giờ', [hours]);
 }
 
 function googleMapsDirectionsUrl(listing) {
@@ -33,7 +34,9 @@ export default function ListingLocation({ listing }) {
 
   function showRoute() {
     if (!navigator.geolocation) {
-      setError('Trình duyệt của bạn không hỗ trợ định vị. Hãy mở Google Maps để xem đường đi.');
+      setError(t(
+        'Trình duyệt của bạn không hỗ trợ định vị. Hãy mở Google Maps để xem đường đi.'
+      ));
       return;
     }
     setLocating(true);
@@ -46,7 +49,7 @@ export default function ListingLocation({ listing }) {
           if (!result) throw new Error('no route');
           setRoute({ ...result, origin });
         } catch {
-          setError('Không tìm được đường đi từ vị trí của bạn. Hãy thử mở Google Maps.');
+          setError(t('Không tìm được đường đi từ vị trí của bạn. Hãy thử mở Google Maps.'));
         } finally {
           setLocating(false);
         }
@@ -54,8 +57,10 @@ export default function ListingLocation({ listing }) {
       (geoError) => {
         setError(
           geoError.code === geoError.PERMISSION_DENIED
-            ? 'Bạn chưa cho phép truy cập vị trí. Hãy bật quyền vị trí cho trang này hoặc mở Google Maps.'
-            : 'Không lấy được vị trí hiện tại của bạn, thử lại sau nhé.',
+            ? t(
+            'Bạn chưa cho phép truy cập vị trí. Hãy bật quyền vị trí cho trang này hoặc mở Google Maps.'
+          )
+            : t('Không lấy được vị trí hiện tại của bạn, thử lại sau nhé.'),
         );
         setLocating(false);
       },
@@ -66,12 +71,12 @@ export default function ListingLocation({ listing }) {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-gray-900">Vị trí</h2>
+        <h2 className="text-lg font-semibold text-gray-900">{t('Vị trí')}</h2>
         <div className="flex flex-wrap gap-2">
           {hasCoords && (
             <button type="button" onClick={showRoute} disabled={locating} className="btn-secondary py-2">
               {locating ? <LoaderCircle size={15} className="animate-spin" /> : <Navigation size={15} />}
-              {route ? 'Cập nhật đường đi' : 'Chỉ đường từ vị trí của tôi'}
+              {route ? t('Cập nhật đường đi') : t('Chỉ đường từ vị trí của tôi')}
             </button>
           )}
           <a
@@ -80,20 +85,15 @@ export default function ListingLocation({ listing }) {
             rel="noopener noreferrer"
             className="btn-secondary py-2"
           >
-            <ExternalLink size={15} /> Mở Google Maps
-          </a>
+            <ExternalLink size={15} />{t(' Mở Google Maps')}</a>
         </div>
       </div>
-
       {route && (
         <p className="mb-3 flex flex-wrap items-center gap-1.5 text-sm text-gray-700">
-          <Motorbike size={16} className="text-blue-700" />
-          Khoảng <span className="font-semibold">{formatDistance(route.distanceMeters)}</span> ·{' '}
-          <span className="font-semibold">{formatDuration(route.durationSeconds)}</span> đi xe máy từ vị trí của bạn
-        </p>
+          <Motorbike size={16} className="text-blue-700" />{t('Khoảng ')}<span className="font-semibold">{formatDistance(route.distanceMeters)}</span> ·{' '}
+          <span className="font-semibold">{formatDuration(route.durationSeconds)}</span>{t(' đi xe máy từ vị trí của bạn')}</p>
       )}
       {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
-
       <ListingMap latitude={listing.latitude} longitude={listing.longitude} route={route} className="h-72 w-full" />
     </div>
   );

@@ -1,21 +1,22 @@
 import { useEffect, useState } from 'react';
 import { getWallet, topUp } from '../services/walletService';
 import CurrencyInput from '../components/CurrencyInput';
+import { t } from '../i18n';
 
 const QUICK_AMOUNTS = [50000, 100000, 200000, 500000];
 
 const TYPE_META = {
-  NAP_TIEN: { label: 'Nạp tiền qua VNPay', credit: true },
-  GIU_COC: { label: 'Giữ tiền đặt cọc', credit: false },
-  HOAN_COC: { label: 'Hoàn tiền đặt cọc', credit: true },
-  NHAN_COC: { label: 'Nhận tiền đặt cọc', credit: true },
-  DAY_TIN: { label: 'Phí đẩy tin', credit: false },
-  THANH_TOAN_TIEN_PHONG: { label: 'Trả tiền phòng', credit: false },
-  NHAN_TIEN_PHONG: { label: 'Nhận tiền phòng', credit: true },
+  NAP_TIEN: { label: t('Nạp tiền qua VNPay'), credit: true },
+  GIU_COC: { label: t('Giữ tiền đặt cọc'), credit: false },
+  HOAN_COC: { label: t('Hoàn tiền đặt cọc'), credit: true },
+  NHAN_COC: { label: t('Nhận tiền đặt cọc'), credit: true },
+  DAY_TIN: { label: t('Phí đẩy tin'), credit: false },
+  THANH_TOAN_TIEN_PHONG: { label: t('Trả tiền phòng'), credit: false },
+  NHAN_TIEN_PHONG: { label: t('Nhận tiền phòng'), credit: true },
 };
 
 function formatCurrency(value) {
-  return new Intl.NumberFormat('vi-VN').format(value) + 'đ';
+  return new Intl.NumberFormat('vi-VN').format(value) + t('đ');
 }
 
 export default function Wallet() {
@@ -40,7 +41,7 @@ export default function Wallet() {
     e.preventDefault();
     setError('');
     if (!amount || amount < 10000) {
-      setError('Số tiền nạp tối thiểu là 10.000đ');
+      setError(t('Số tiền nạp tối thiểu là 10.000đ'));
       return;
     }
     setSubmitting(true);
@@ -48,27 +49,26 @@ export default function Wallet() {
       const { paymentUrl } = await topUp(amount);
       window.location.href = paymentUrl;
     } catch (err) {
-      setError(err.response?.data?.message || 'Không tạo được giao dịch, thử lại sau');
+      setError(err.response?.data?.message || t('Không tạo được giao dịch, thử lại sau'));
       setSubmitting(false);
     }
   }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <h1 className="page-title">Ví của tôi</h1>
-      <p className="mt-1 text-gray-600">Dùng để đặt cọc xem phòng hoặc đẩy tin đăng lên đầu.</p>
-
+      <h1 className="page-title">{t('Ví của tôi')}</h1>
+      <p className="mt-1 text-gray-600">{t('Dùng để đặt cọc xem phòng hoặc đẩy tin đăng lên đầu.')}</p>
       <div className="mt-8 grid gap-8 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-5">
           <div className="surface p-6">
-            <p className="text-sm text-gray-500">Số dư hiện tại</p>
+            <p className="text-sm text-gray-500">{t('Số dư hiện tại')}</p>
             <p className="mt-1 text-3xl font-bold tracking-tight text-gray-900">
               {loading || !wallet ? '...' : formatCurrency(wallet.balance)}
             </p>
           </div>
 
           <form onSubmit={handleTopUp} className="surface space-y-4 p-6">
-            <h2 className="font-semibold text-gray-900">Nạp tiền</h2>
+            <h2 className="font-semibold text-gray-900">{t('Nạp tiền')}</h2>
             <div className="grid grid-cols-2 gap-2">
               {QUICK_AMOUNTS.map((v) => (
                 <button
@@ -87,26 +87,24 @@ export default function Wallet() {
               ))}
             </div>
             <div>
-              <label htmlFor="topup-amount" className="field-label">
-                Hoặc nhập số khác
-              </label>
+              <label htmlFor="topup-amount" className="field-label">{t('Hoặc nhập số khác')}</label>
               <CurrencyInput
                 id="topup-amount"
                 value={amount}
                 onChange={(e) => setAmount(Number(e.target.value))}
                 className="field-input"
-                placeholder="Tối thiểu 10.000đ"
+                placeholder={t('Tối thiểu 10.000đ')}
               />
             </div>
             {error && <p className="text-sm text-red-600">{error}</p>}
             <button type="submit" disabled={submitting} className="btn-primary w-full py-3">
-              {submitting ? 'Đang chuyển đến VNPay...' : 'Nạp tiền qua VNPay'}
+              {submitting ? t('Đang chuyển đến VNPay...') : t('Nạp tiền qua VNPay')}
             </button>
           </form>
         </div>
 
         <div className="lg:col-span-7">
-          <h2 className="font-semibold text-gray-900">Lịch sử giao dịch</h2>
+          <h2 className="font-semibold text-gray-900">{t('Lịch sử giao dịch')}</h2>
           {loading && (
             <div className="mt-4 space-y-2">
               {[0, 1, 2].map((i) => (
@@ -115,26 +113,24 @@ export default function Wallet() {
             </div>
           )}
           {!loading && wallet?.transactions.length === 0 && (
-            <p className="mt-4 rounded-2xl border border-dashed border-gray-300 px-6 py-10 text-center text-sm text-gray-600">
-              Chưa có giao dịch nào.
-            </p>
+            <p className="mt-4 rounded-2xl border border-dashed border-gray-300 px-6 py-10 text-center text-sm text-gray-600">{t('Chưa có giao dịch nào.')}</p>
           )}
           {!loading && wallet?.transactions.length > 0 && (
             <ul className="surface mt-4 divide-y divide-gray-100">
-              {wallet.transactions.map((t) => {
-                const meta = TYPE_META[t.type] || { label: t.type, credit: true };
+              {wallet.transactions.map((item) => {
+                const meta = TYPE_META[item.type] || { label: item.type, credit: true };
                 return (
-                  <li key={t.id} className="flex items-center justify-between gap-4 px-5 py-4">
+                  <li key={item.id} className="flex items-center justify-between gap-4 px-5 py-4">
                     <div className="min-w-0">
                       <p className="font-medium text-gray-900">{meta.label}</p>
-                      <p className="text-sm text-gray-500">{new Date(t.createdAt).toLocaleString('vi-VN')}</p>
+                      <p className="text-sm text-gray-500">{new Date(item.createdAt).toLocaleString('vi-VN')}</p>
                     </div>
                     <div className="text-right">
                       <p className={`font-semibold tabular-nums ${meta.credit ? 'text-emerald-700' : 'text-gray-900'}`}>
                         {meta.credit ? '+' : '-'}
-                        {formatCurrency(t.amount)}
+                        {formatCurrency(item.amount)}
                       </p>
-                      <p className="text-sm tabular-nums text-gray-500">Số dư {formatCurrency(t.balanceAfter)}</p>
+                      <p className="text-sm tabular-nums text-gray-500">{t('Số dư ')}{formatCurrency(item.balanceAfter)}</p>
                     </div>
                   </li>
                 );

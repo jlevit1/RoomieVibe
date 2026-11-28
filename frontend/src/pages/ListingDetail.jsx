@@ -15,6 +15,7 @@ import { useFavorites } from '../hooks/useFavorites';
 import { useAuth } from '../context/AuthContext';
 import { DEFAULT_KWH_PER_PERSON, estimateMonthly, formatMoney, hasCostInfo } from '../constants/utilityCosts';
 import { formatAddress, formatLegacyArea } from '../data/adminUnits';
+import { t } from '../i18n';
 
 function formatPrice(price) {
   return new Intl.NumberFormat('vi-VN').format(price);
@@ -35,7 +36,7 @@ export default function ListingDetail() {
   useEffect(() => {
     getListing(id)
       .then(setListing)
-      .catch((err) => setError(err.response?.data?.message || 'Không tìm thấy tin đăng'));
+      .catch((err) => setError(err.response?.data?.message || t('Không tìm thấy tin đăng')));
   }, [id]);
 
   const loadedId = listing?.id;
@@ -51,11 +52,9 @@ export default function ListingDetail() {
   if (error) {
     return (
       <div className="mx-auto max-w-xl px-4 py-24 text-center sm:px-6">
-        <h1 className="page-title">Không tìm thấy phòng này</h1>
-        <p className="mt-2 text-gray-600">Tin có thể đã bị gỡ hoặc đang chờ duyệt.</p>
-        <Link to="/search" className="btn-primary mt-6">
-          Xem phòng khác
-        </Link>
+        <h1 className="page-title">{t('Không tìm thấy phòng này')}</h1>
+        <p className="mt-2 text-gray-600">{t('Tin có thể đã bị gỡ hoặc đang chờ duyệt.')}</p>
+        <Link to="/search" className="btn-primary mt-6">{t('Xem phòng khác')}</Link>
       </div>
     );
   }
@@ -81,9 +80,9 @@ export default function ListingDetail() {
   const isRented = listing.status === 'DA_CHO_THUE';
   const facts = [
     listing.area != null && `${listing.area} m²`,
-    listing.maxOccupants != null && `Tối đa ${listing.maxOccupants} người`,
-    `Mã tin #${listing.id}`,
-    `${listing.viewCount} lượt xem`,
+    listing.maxOccupants != null && t('Tối đa {0} người', [listing.maxOccupants]),
+    t('Mã tin #{0}', [listing.id]),
+    t('{0} lượt xem', [listing.viewCount]),
   ].filter(Boolean);
 
   const monthlyEstimate = hasCostInfo(listing)
@@ -113,7 +112,7 @@ export default function ListingDetail() {
       const conversation = await getOrCreateConversation(listing.id);
       navigate(`/messages/${conversation.id}`);
     } catch (err) {
-      setMessageError(err.response?.data?.message || 'Không mở được cuộc trò chuyện, thử lại sau.');
+      setMessageError(err.response?.data?.message || t('Không mở được cuộc trò chuyện, thử lại sau.'));
     } finally {
       setMessaging(false);
     }
@@ -122,9 +121,7 @@ export default function ListingDetail() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-1.5 text-sm text-gray-500">
-        <Link to="/" className="hover:text-gray-900">
-          Trang chủ
-        </Link>
+        <Link to="/" className="hover:text-gray-900">{t('Trang chủ')}</Link>
         <span aria-hidden="true">/</span>
         <Link to={`/search?city=${encodeURIComponent(listing.city)}`} className="hover:text-gray-900">
           {listing.city}
@@ -134,24 +131,19 @@ export default function ListingDetail() {
           {areaName}
         </Link>
       </nav>
-
       {isRented && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-gray-50 px-5 py-4">
-          <p className="font-medium text-gray-900">Phòng này đã được cho thuê.</p>
-          <Link to={areaSearch} className="text-sm link-accent">
-            Xem phòng khác ở {areaName}
+          <p className="font-medium text-gray-900">{t('Phòng này đã được cho thuê.')}</p>
+          <Link to={areaSearch} className="text-sm link-accent">{t('Xem phòng khác ở ')}{areaName}
           </Link>
         </div>
       )}
-
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-8">
           {/* Gallery */}
           <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-gray-100">
             {isRented && (
-              <span className="absolute left-4 top-4 z-10 rounded-full bg-gray-900/85 px-3 py-1 text-xs font-semibold text-white">
-                Đã cho thuê
-              </span>
+              <span className="absolute left-4 top-4 z-10 rounded-full bg-gray-900/85 px-3 py-1 text-xs font-semibold text-white">{t('Đã cho thuê')}</span>
             )}
             <FavoriteButton
               className="absolute right-4 top-4 z-10"
@@ -161,7 +153,7 @@ export default function ListingDetail() {
             {images.length > 0 ? (
               <img src={images[activeImage]} alt={listing.title} className="h-full w-full object-cover" />
             ) : (
-              <div className="flex h-full items-center justify-center text-gray-400">Chưa có ảnh</div>
+              <div className="flex h-full items-center justify-center text-gray-400">{t('Chưa có ảnh')}</div>
             )}
             {images.length > 1 && (
               <span className="absolute bottom-4 right-4 rounded-full bg-gray-900/75 px-2.5 py-1 text-xs font-medium text-white">
@@ -177,7 +169,7 @@ export default function ListingDetail() {
                   type="button"
                   key={img}
                   onClick={() => setActiveImage(idx)}
-                  aria-label={`Xem ảnh ${idx + 1}`}
+                  aria-label={t('Xem ảnh {0}', [idx + 1])}
                   className={`h-16 w-24 flex-shrink-0 overflow-hidden rounded-xl transition-opacity ${
                     idx === activeImage ? 'ring-2 ring-gray-900 ring-offset-2' : 'opacity-70 hover:opacity-100'
                   }`}
@@ -193,8 +185,7 @@ export default function ListingDetail() {
             <div className="flex flex-wrap items-center gap-2">
               {listing.promoted && !isRented && (
                 <span className="flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-                  <Zap size={12} fill="currentColor" /> Nổi bật
-                </span>
+                  <Zap size={12} fill="currentColor" />{t(' Nổi bật')}</span>
               )}
               {listing.reviewCount > 0 && <StarRating rating={listing.averageRating} count={listing.reviewCount} />}
             </div>
@@ -203,8 +194,7 @@ export default function ListingDetail() {
             </h1>
             <p className="mt-2 text-gray-600">{formatAddress(listing)}</p>
             {legacyArea && (
-              <p className="mt-1 text-sm text-gray-500">
-                Địa chỉ cũ (trước 01/07/2025): {legacyArea}
+              <p className="mt-1 text-sm text-gray-500">{t('Địa chỉ cũ (trước 01/07/2025): ')}{legacyArea}
               </p>
             )}
             <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-gray-600">
@@ -216,9 +206,9 @@ export default function ListingDetail() {
 
           {/* Description */}
           <section className="border-b border-gray-200 py-8">
-            <h2 className="text-lg font-semibold text-gray-900">Mô tả</h2>
+            <h2 className="text-lg font-semibold text-gray-900">{t('Mô tả')}</h2>
             <p className="mt-3 whitespace-pre-line leading-relaxed text-gray-700">
-              {listing.description || 'Chủ nhà chưa thêm mô tả.'}
+              {listing.description || t('Chủ nhà chưa thêm mô tả.')}
             </p>
           </section>
 
@@ -229,7 +219,7 @@ export default function ListingDetail() {
           {/* Amenities */}
           {listing.amenities?.length > 0 && (
             <section className="border-b border-gray-200 py-8">
-              <h2 className="text-lg font-semibold text-gray-900">Tiện ích</h2>
+              <h2 className="text-lg font-semibold text-gray-900">{t('Tiện ích')}</h2>
               <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
                 {listing.amenities.map((a) => {
                   const Icon = AMENITY_ICONS[a];
@@ -258,15 +248,12 @@ export default function ListingDetail() {
           <div className="lg:sticky lg:top-24">
             <div className="surface p-6 shadow-[0_24px_48px_-32px_rgba(20,79,112,0.4)]">
               <p className="text-orange-600">
-                <span className="text-2xl font-bold">{formatPrice(listing.price)}đ</span>
-                <span className="font-medium text-orange-500">/tháng</span>
+                <span className="text-2xl font-bold">{formatPrice(listing.price)}{t('đ')}</span>
+                <span className="font-medium text-orange-500">{t('/tháng')}</span>
               </p>
               {monthlyEstimate != null && (
-                <a href="#chi-phi" className="mt-1 block text-sm text-gray-600 hover:text-gray-900">
-                  Gồm điện nước, dịch vụ ≈{' '}
-                  <span className="font-semibold text-gray-900">{formatMoney(monthlyEstimate)}</span>
-                  /tháng cho 1 người
-                </a>
+                <a href="#chi-phi" className="mt-1 block text-sm text-gray-600 hover:text-gray-900">{t('Gồm điện nước, dịch vụ ≈')}{' '}
+                  <span className="font-semibold text-gray-900">{formatMoney(monthlyEstimate)}</span>{t('/tháng cho 1 người')}</a>
               )}
 
               <div className="mt-5 flex items-center gap-3 border-t border-gray-100 pt-5">
@@ -274,23 +261,22 @@ export default function ListingDetail() {
                   {listing.landlordName?.charAt(0)?.toUpperCase()}
                 </span>
                 <div className="min-w-0">
-                  <p className="text-sm text-gray-500">Chủ nhà</p>
+                  <p className="text-sm text-gray-500">{t('Chủ nhà')}</p>
                   <p className="truncate font-semibold text-gray-900">{listing.landlordName}</p>
                   {listing.landlordVerified && (
                     <p
                       className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-emerald-700"
-                      title="Chủ nhà đã xác minh CCCD và khuôn mặt với RoomieVibe"
+                      title={t('Chủ nhà đã xác minh CCCD và khuôn mặt với RoomieVibe')}
                     >
-                      <ShieldCheck size={13} /> Đã xác minh danh tính
-                    </p>
+                      <ShieldCheck size={13} />{t(' Đã xác minh danh tính')}</p>
                   )}
                 </div>
               </div>
 
               {isRented ? (
-                <p className="mt-5 rounded-xl bg-gray-50 p-4 text-sm leading-relaxed text-gray-600">
-                  Phòng đã có người thuê nên chủ nhà tạm ngừng nhận liên hệ mới cho tin này.
-                </p>
+                <p className="mt-5 rounded-xl bg-gray-50 p-4 text-sm leading-relaxed text-gray-600">{t(
+                  'Phòng đã có người thuê nên chủ nhà tạm ngừng nhận liên hệ mới cho tin này.'
+                )}</p>
               ) : (
                 <div className="mt-5 space-y-2.5">
                   {!isOwnListing && (
@@ -300,7 +286,7 @@ export default function ListingDetail() {
                       disabled={messaging}
                       className="btn-primary w-full py-3"
                     >
-                      <MessageCircle size={17} /> {messaging ? 'Đang mở...' : 'Nhắn tin cho chủ nhà'}
+                      <MessageCircle size={17} /> {messaging ? t('Đang mở...') : t('Nhắn tin cho chủ nhà')}
                     </button>
                   )}
                   <a href={`tel:${listing.contactPhone}`} className="btn-secondary w-full py-3">
@@ -312,9 +298,9 @@ export default function ListingDetail() {
 
               {!isRented && !isOwnListing && (
                 <p className="mt-5 flex gap-2.5 border-t border-gray-100 pt-5 text-sm leading-relaxed text-gray-600">
-                  <ShieldCheck size={18} className="mt-0.5 flex-shrink-0 text-blue-700" />
-                  Đặt cọc xem phòng qua ví RoomieVibe: tiền được giữ hộ cho tới khi bạn xác nhận đã xem phòng.
-                </p>
+                  <ShieldCheck size={18} className="mt-0.5 flex-shrink-0 text-blue-700" />{t(
+                  'Đặt cọc xem phòng qua ví RoomieVibe: tiền được giữ hộ cho tới khi bạn xác nhận đã xem phòng.'
+                )}</p>
               )}
             </div>
             {!isOwnListing && (
@@ -323,13 +309,11 @@ export default function ListingDetail() {
                 onClick={handleReport}
                 className="mx-auto mt-4 flex items-center gap-1.5 text-sm text-gray-500 underline-offset-4 hover:text-red-600 hover:underline"
               >
-                <Flag size={14} /> Báo cáo tin đăng này
-              </button>
+                <Flag size={14} />{t(' Báo cáo tin đăng này')}</button>
             )}
           </div>
         </aside>
       </div>
-
       {reporting && <ReportListingModal listingId={listing.id} onClose={() => setReporting(false)} />}
     </div>
   );

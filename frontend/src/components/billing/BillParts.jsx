@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Copy, X } from 'lucide-react';
 import { billStatus } from '../../constants/rentBills';
+import { t } from '../../i18n';
 
 export function BillStatusBadge({ bill }) {
   const status = billStatus(bill);
@@ -32,11 +33,11 @@ export function CopyField({ label, value, display }) {
       <button
         type="button"
         onClick={copy}
-        aria-label={`Sao chép ${label}`}
+        aria-label={t('Sao chép {0}', [label])}
         className="flex flex-shrink-0 items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:border-gray-400"
       >
         {copied ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
-        {copied ? 'Đã chép' : 'Chép'}
+        {copied ? t('Đã chép') : t('Chép')}
       </button>
     </div>
   );
@@ -73,7 +74,7 @@ export function BillingModal({ title, subtitle, onClose, children, footer, wide 
             <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
             {subtitle && <p className="mt-0.5 truncate text-sm text-gray-600">{subtitle}</p>}
           </div>
-          <button type="button" onClick={onClose} aria-label="Đóng" className="-mr-2 rounded-full p-2 text-gray-500 hover:bg-gray-100">
+          <button type="button" onClick={onClose} aria-label={t('Đóng')} className="-mr-2 rounded-full p-2 text-gray-500 hover:bg-gray-100">
             <X size={20} />
           </button>
         </div>

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { MailCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { resendEmailVerification } from '../services/authService';
+import { t } from '../i18n';
 
 const RESEND_SECONDS = 60;
 
@@ -29,10 +30,8 @@ export default function VerifyEmail() {
     return (
       <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center bg-gray-50 px-4 py-12">
         <div className="surface w-full max-w-md p-8 text-center sm:p-10">
-          <p className="text-gray-700">Không tìm thấy email cần xác nhận.</p>
-          <Link to="/login" className="btn-primary mt-6 inline-flex">
-            Về trang đăng nhập
-          </Link>
+          <p className="text-gray-700">{t('Không tìm thấy email cần xác nhận.')}</p>
+          <Link to="/login" className="btn-primary mt-6 inline-flex">{t('Về trang đăng nhập')}</Link>
         </div>
       </div>
     );
@@ -47,7 +46,7 @@ export default function VerifyEmail() {
       await verifyEmail(email, code.trim());
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.errors?.code || err.response?.data?.message || 'Xác nhận thất bại, thử lại sau.');
+      setError(err.response?.data?.errors?.code || err.response?.data?.message || t('Xác nhận thất bại, thử lại sau.'));
     } finally {
       setLoading(false);
     }
@@ -58,11 +57,11 @@ export default function VerifyEmail() {
     setNotice('');
     try {
       await resendEmailVerification(email);
-      setNotice('Đã gửi mã mới. Hãy kiểm tra hộp thư, kể cả mục Spam hoặc Quảng cáo.');
+      setNotice(t('Đã gửi mã mới. Hãy kiểm tra hộp thư, kể cả mục Spam hoặc Quảng cáo.'));
       setCooldown(RESEND_SECONDS);
       setCode('');
     } catch (err) {
-      setError(err.response?.data?.message || 'Không gửi lại được mã, thử lại sau.');
+      setError(err.response?.data?.message || t('Không gửi lại được mã, thử lại sau.'));
     }
   }
 
@@ -72,12 +71,9 @@ export default function VerifyEmail() {
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50">
           <MailCheck size={26} className="text-blue-700" />
         </span>
-        <h1 className="page-title mt-4">Xác nhận email</h1>
+        <h1 className="page-title mt-4">{t('Xác nhận email')}</h1>
         <p className="mt-1.5 text-gray-600">
-          {fromLogin ? 'Tài khoản của bạn chưa xác nhận email. ' : ''}
-          Chúng tôi đã gửi mã 6 chữ số tới <span className="font-semibold text-gray-900">{email}</span>. Mã có hiệu lực
-          trong 15 phút.
-        </p>
+          {fromLogin ? t('Tài khoản của bạn chưa xác nhận email. ') : ''}{t('Chúng tôi đã gửi mã 6 chữ số tới ')}<span className="font-semibold text-gray-900">{email}</span>{t('. Mã có hiệu lực trong 15 phút.')}</p>
 
         {notice && !error && (
           <div role="status" className="mt-6 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
@@ -92,9 +88,7 @@ export default function VerifyEmail() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="verify-code" className="field-label">
-              Mã xác nhận
-            </label>
+            <label htmlFor="verify-code" className="field-label">{t('Mã xác nhận')}</label>
             <input
               id="verify-code"
               inputMode="numeric"
@@ -108,25 +102,19 @@ export default function VerifyEmail() {
             />
           </div>
           <button type="submit" disabled={loading || code.length !== 6} className="btn-primary w-full py-3">
-            {loading ? 'Đang xác nhận...' : 'Xác nhận và đăng nhập'}
+            {loading ? t('Đang xác nhận...') : t('Xác nhận và đăng nhập')}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-gray-600">
-          Chưa nhận được mã?{' '}
+        <p className="mt-6 text-center text-sm text-gray-600">{t('Chưa nhận được mã?')}{' '}
           {cooldown > 0 ? (
-            <span className="text-gray-500">Gửi lại sau {cooldown} giây</span>
+            <span className="text-gray-500">{t('Gửi lại sau ')}{cooldown}{t(' giây')}</span>
           ) : (
-            <button type="button" onClick={handleResend} className="link-accent">
-              Gửi lại mã
-            </button>
+            <button type="button" onClick={handleResend} className="link-accent">{t('Gửi lại mã')}</button>
           )}
         </p>
-        <p className="mt-3 text-center text-sm text-gray-600">
-          Nhập sai email?{' '}
-          <Link to="/register" className="link-accent">
-            Đăng ký lại
-          </Link>
+        <p className="mt-3 text-center text-sm text-gray-600">{t('Nhập sai email?')}{' '}
+          <Link to="/register" className="link-accent">{t('Đăng ký lại')}</Link>
         </p>
       </div>
     </div>

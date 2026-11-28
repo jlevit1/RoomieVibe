@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getMyConversations } from '../services/chatService';
 import Avatar from './Avatar';
+import { t } from '../i18n';
 
 const CONTEXT_LABELS = {
-  LISTING: 'Phòng trọ',
-  ROOMMATE: 'Ở ghép',
+  LISTING: t('Phòng trọ'),
+  ROOMMATE: t('Ở ghép'),
 };
 
 function formatTime(iso) {
@@ -36,11 +37,10 @@ export default function ConversationList({ activeId, refreshKey, onSelect, hideH
     <div className="flex h-full min-h-0 flex-col">
       {!hideHeader && (
         <div className="flex items-baseline justify-between gap-3 border-b border-gray-200 px-5 py-4">
-          <h1 className="text-xl font-bold tracking-tight text-gray-900">Tin nhắn</h1>
-          {unreadTotal > 0 && <span className="text-sm font-medium text-blue-700">{unreadTotal} chưa đọc</span>}
+          <h1 className="text-xl font-bold tracking-tight text-gray-900">{t('Tin nhắn')}</h1>
+          {unreadTotal > 0 && <span className="text-sm font-medium text-blue-700">{unreadTotal}{t(' chưa đọc')}</span>}
         </div>
       )}
-
       <div className="min-h-0 flex-1 overflow-y-auto">
         {loading && (
           <div className="divide-y divide-gray-100">
@@ -58,17 +58,11 @@ export default function ConversationList({ activeId, refreshKey, onSelect, hideH
 
         {!loading && conversations.length === 0 && (
           <div className="px-5 py-12 text-center">
-            <p className="font-semibold text-gray-900">Chưa có cuộc trò chuyện nào</p>
-            <p className="mt-1 text-sm text-gray-600">
-              Bấm “Nhắn tin” trên một tin đăng hoặc hồ sơ ở ghép để bắt đầu.
-            </p>
+            <p className="font-semibold text-gray-900">{t('Chưa có cuộc trò chuyện nào')}</p>
+            <p className="mt-1 text-sm text-gray-600">{t('Bấm “Nhắn tin” trên một tin đăng hoặc hồ sơ ở ghép để bắt đầu.')}</p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
-              <Link to="/search" className="btn-primary">
-                Tìm phòng trọ
-              </Link>
-              <Link to="/roommates" className="btn-secondary">
-                Tìm bạn ở ghép
-              </Link>
+              <Link to="/search" className="btn-primary">{t('Tìm phòng trọ')}</Link>
+              <Link to="/roommates" className="btn-secondary">{t('Tìm bạn ở ghép')}</Link>
             </div>
           </div>
         )}
@@ -107,13 +101,13 @@ export default function ConversationList({ activeId, refreshKey, onSelect, hideH
                         </span>
                       </div>
                       <p className="truncate text-xs text-gray-500">
-                        {CONTEXT_LABELS[c.contextType] || 'Phòng trọ'} · {c.contextTitle}
+                        {CONTEXT_LABELS[c.contextType] || t('Phòng trọ')} · {c.contextTitle}
                       </p>
                       <div className="mt-0.5 flex items-center gap-2">
                         <p className={`min-w-0 flex-1 truncate text-sm ${c.unread ? 'font-medium text-gray-900' : 'text-gray-600'}`}>
-                          {c.lastMessagePreview || 'Chưa có tin nhắn'}
+                          {c.lastMessagePreview || t('Chưa có tin nhắn')}
                         </p>
-                        {c.unread && <span className="h-2 w-2 flex-shrink-0 rounded-full bg-blue-700" aria-label="Chưa đọc" />}
+                        {c.unread && <span className="h-2 w-2 flex-shrink-0 rounded-full bg-blue-700" aria-label={t('Chưa đọc')} />}
                       </div>
                     </div>
                   </Row>

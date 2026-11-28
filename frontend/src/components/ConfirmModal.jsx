@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
+import { t } from '../i18n';
 
 // `requireInput` shows a textarea whose value is passed to onConfirm; `inputOptional` lets it be left empty.
 export default function ConfirmModal({
   open,
   title,
   message,
-  confirmLabel = 'Xác nhận',
-  cancelLabel = 'Hủy',
+  confirmLabel = t('Xác nhận'),
+  cancelLabel = t('Hủy'),
   danger = false,
   requireInput = false,
   inputOptional = false,

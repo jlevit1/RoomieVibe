@@ -1,12 +1,13 @@
+import { t } from '../../i18n';
 const OPTIONS = [
-  { value: 7, label: '7 ngày' },
-  { value: 30, label: '30 ngày' },
-  { value: 90, label: '90 ngày' },
+  { value: 7, label: t('7 ngày') },
+  { value: 30, label: t('30 ngày') },
+  { value: 90, label: t('90 ngày') },
 ];
 
 export default function PeriodSelect({ value, onChange }) {
   return (
-    <div role="group" aria-label="Khoảng thời gian" className="flex rounded-xl bg-gray-200/70 p-1">
+    <div role="group" aria-label={t('Khoảng thời gian')} className="flex rounded-xl bg-gray-200/70 p-1">
       {OPTIONS.map((o) => (
         <button
           key={o.value}

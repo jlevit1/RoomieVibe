@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { requestPasswordReset, resetPassword, verifyResetCode } from '../services/authService';
+import { t } from '../i18n';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 const CODE_VALID_MINUTES = 10;
@@ -11,7 +12,7 @@ function errorMessage(err, fallback) {
 }
 
 function StepLabel({ step }) {
-  return <p className="text-sm font-medium text-gray-500">Bước {step}/3</p>;
+  return <p className="text-sm font-medium text-gray-500">{t('Bước ')}{step}/3</p>;
 }
 
 // Shared by "Quên mật khẩu" (email typed in) and "Đổi mật khẩu" (email of the signed-in user, locked):
@@ -45,9 +46,9 @@ export default function PasswordCodeFlow({ title, intro, initialEmail = '', emai
       setCode('');
       setStep('code');
       setCooldown(RESEND_COOLDOWN_SECONDS);
-      if (e?.type !== 'submit') setNotice('Đã gửi mã mới. Mã cũ không còn dùng được.');
+      if (e?.type !== 'submit') setNotice(t('Đã gửi mã mới. Mã cũ không còn dùng được.'));
     } catch (err) {
-      setError(errorMessage(err, 'Không gửi được mã, thử lại sau ít phút.'));
+      setError(errorMessage(err, t('Không gửi được mã, thử lại sau ít phút.')));
     } finally {
       setLoading(false);
     }
@@ -63,7 +64,7 @@ export default function PasswordCodeFlow({ title, intro, initialEmail = '', emai
       setResetToken(token);
       setStep('password');
     } catch (err) {
-      setError(errorMessage(err, 'Mã xác nhận không đúng hoặc đã hết hạn.'));
+      setError(errorMessage(err, t('Mã xác nhận không đúng hoặc đã hết hạn.')));
       setCode('');
     } finally {
       setLoading(false);
@@ -80,11 +81,11 @@ export default function PasswordCodeFlow({ title, intro, initialEmail = '', emai
     e.preventDefault();
     setError('');
     if (password.length < MIN_PASSWORD_LENGTH) {
-      setError(`Mật khẩu phải có ít nhất ${MIN_PASSWORD_LENGTH} ký tự.`);
+      setError(t('Mật khẩu phải có ít nhất {0} ký tự.', [MIN_PASSWORD_LENGTH]));
       return;
     }
     if (password !== confirm) {
-      setError('Hai mật khẩu chưa khớp nhau.');
+      setError(t('Hai mật khẩu chưa khớp nhau.'));
       return;
     }
     setLoading(true);
@@ -92,8 +93,8 @@ export default function PasswordCodeFlow({ title, intro, initialEmail = '', emai
       await resetPassword(resetToken, password);
       onDone?.(email.trim());
     } catch (err) {
-      const message = errorMessage(err, 'Không lưu được mật khẩu mới, thử lại sau.');
-      if (err.response?.status === 400 && message.includes('Phiên')) {
+      const message = errorMessage(err, t('Không lưu được mật khẩu mới, thử lại sau.'));
+      if (err.response?.status === 400 && message.includes(t('Phiên'))) {
         setStep('code');
         setCode('');
       }
@@ -120,13 +121,14 @@ export default function PasswordCodeFlow({ title, intro, initialEmail = '', emai
         <StepLabel step={1} />
         <h1 className="page-title mt-1">{title}</h1>
         <p className="mt-1.5 text-gray-600">
-          {intro || 'Nhập email bạn dùng để đăng ký, chúng tôi sẽ gửi mã xác nhận gồm 6 chữ số.'}
+          {intro || t(
+            'Nhập email bạn dùng để đăng ký, chúng tôi sẽ gửi mã xác nhận gồm 6 chữ số.'
+          )}
         </p>
         {alert}
         <form onSubmit={sendCode} className="mt-6 space-y-4">
           {emailLocked ? (
-            <p className="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-700">
-              Mã sẽ được gửi tới <span className="font-semibold text-gray-900">{email}</span>
+            <p className="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-700">{t('Mã sẽ được gửi tới ')}<span className="font-semibold text-gray-900">{email}</span>
             </p>
           ) : (
             <div>
@@ -146,7 +148,7 @@ export default function PasswordCodeFlow({ title, intro, initialEmail = '', emai
             </div>
           )}
           <button type="submit" disabled={loading} className="btn-primary w-full py-3">
-            {loading ? 'Đang gửi...' : 'Gửi mã xác nhận'}
+            {loading ? t('Đang gửi...') : t('Gửi mã xác nhận')}
           </button>
         </form>
       </>
@@ -157,11 +159,9 @@ export default function PasswordCodeFlow({ title, intro, initialEmail = '', emai
     return (
       <>
         <StepLabel step={2} />
-        <h1 className="page-title mt-1">Nhập mã xác nhận</h1>
-        <p className="mt-1.5 text-gray-600">
-          Mã 6 số đã được gửi tới <span className="font-semibold text-gray-900">{email}</span>. Mã có hiệu lực trong{' '}
-          {CODE_VALID_MINUTES} phút.
-        </p>
+        <h1 className="page-title mt-1">{t('Nhập mã xác nhận')}</h1>
+        <p className="mt-1.5 text-gray-600">{t('Mã 6 số đã được gửi tới ')}<span className="font-semibold text-gray-900">{email}</span>{t('. Mã có hiệu lực trong')}{' '}
+          {CODE_VALID_MINUTES}{t(' phút.')}</p>
         {alert}
         {info}
         <form
@@ -172,9 +172,7 @@ export default function PasswordCodeFlow({ title, intro, initialEmail = '', emai
           className="mt-6 space-y-4"
         >
           <div>
-            <label htmlFor="reset-code" className="field-label">
-              Mã xác nhận
-            </label>
+            <label htmlFor="reset-code" className="field-label">{t('Mã xác nhận')}</label>
             <input
               id="reset-code"
               type="text"
@@ -188,10 +186,10 @@ export default function PasswordCodeFlow({ title, intro, initialEmail = '', emai
               placeholder="••••••"
               className="field-input py-3 text-center text-2xl font-semibold tracking-[0.5em] tabular-nums"
             />
-            <p className="mt-1.5 text-xs text-gray-500">Không thấy mail? Xem thêm mục Thư rác hoặc Quảng cáo.</p>
+            <p className="mt-1.5 text-xs text-gray-500">{t('Không thấy mail? Xem thêm mục Thư rác hoặc Quảng cáo.')}</p>
           </div>
           <button type="submit" disabled={loading || code.length !== 6} className="btn-primary w-full py-3">
-            {loading ? 'Đang kiểm tra...' : 'Xác nhận'}
+            {loading ? t('Đang kiểm tra...') : t('Xác nhận')}
           </button>
         </form>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -201,7 +199,7 @@ export default function PasswordCodeFlow({ title, intro, initialEmail = '', emai
             disabled={loading || cooldown > 0}
             className="link-accent disabled:cursor-not-allowed disabled:text-gray-400"
           >
-            {cooldown > 0 ? `Gửi lại mã sau ${cooldown} giây` : 'Gửi lại mã'}
+            {cooldown > 0 ? t('Gửi lại mã sau {0} giây', [cooldown]) : t('Gửi lại mã')}
           </button>
           {!emailLocked && (
             <button
@@ -212,9 +210,7 @@ export default function PasswordCodeFlow({ title, intro, initialEmail = '', emai
                 setNotice('');
               }}
               className="text-gray-600 hover:text-gray-900"
-            >
-              Đổi email
-            </button>
+            >{t('Đổi email')}</button>
           )}
         </div>
       </>
@@ -224,14 +220,12 @@ export default function PasswordCodeFlow({ title, intro, initialEmail = '', emai
   return (
     <>
       <StepLabel step={3} />
-      <h1 className="page-title mt-1">Đặt mật khẩu mới</h1>
-      <p className="mt-1.5 text-gray-600">Mã đã đúng. Nhập mật khẩu mới cho tài khoản {email}.</p>
+      <h1 className="page-title mt-1">{t('Đặt mật khẩu mới')}</h1>
+      <p className="mt-1.5 text-gray-600">{t('Mã đã đúng. Nhập mật khẩu mới cho tài khoản ')}{email}.</p>
       {alert}
       <form onSubmit={savePassword} className="mt-6 space-y-4">
         <div>
-          <label htmlFor="new-password" className="field-label">
-            Mật khẩu mới
-          </label>
+          <label htmlFor="new-password" className="field-label">{t('Mật khẩu mới')}</label>
           <div className="relative">
             <input
               id="new-password"
@@ -247,18 +241,16 @@ export default function PasswordCodeFlow({ title, intro, initialEmail = '', emai
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+              aria-label={showPassword ? t('Ẩn mật khẩu') : t('Hiện mật khẩu')}
               className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-gray-500 hover:text-gray-900"
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-          <p className="mt-1.5 text-xs text-gray-500">Ít nhất {MIN_PASSWORD_LENGTH} ký tự.</p>
+          <p className="mt-1.5 text-xs text-gray-500">{t('Ít nhất ')}{MIN_PASSWORD_LENGTH}{t(' ký tự.')}</p>
         </div>
         <div>
-          <label htmlFor="confirm-password" className="field-label">
-            Nhập lại mật khẩu mới
-          </label>
+          <label htmlFor="confirm-password" className="field-label">{t('Nhập lại mật khẩu mới')}</label>
           <input
             id="confirm-password"
             type={showPassword ? 'text' : 'password'}
@@ -270,7 +262,7 @@ export default function PasswordCodeFlow({ title, intro, initialEmail = '', emai
           />
         </div>
         <button type="submit" disabled={loading} className="btn-primary w-full py-3">
-          {loading ? 'Đang lưu...' : 'Lưu mật khẩu mới'}
+          {loading ? t('Đang lưu...') : t('Lưu mật khẩu mới')}
         </button>
       </form>
     </>

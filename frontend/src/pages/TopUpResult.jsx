@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { getWallet } from '../services/walletService';
+import { t } from '../i18n';
 
 function formatCurrency(value) {
-  return new Intl.NumberFormat('vi-VN').format(value) + 'đ';
+  return new Intl.NumberFormat('vi-VN').format(value) + t('đ');
 }
 
 export default function TopUpResult() {
@@ -27,21 +28,18 @@ export default function TopUpResult() {
           <XCircle size={44} className="mx-auto text-red-600" />
         )}
         <h1 className="mt-4 text-2xl font-bold tracking-tight text-gray-900">
-          {success ? 'Nạp tiền thành công' : 'Giao dịch chưa thành công'}
+          {success ? t('Nạp tiền thành công') : t('Giao dịch chưa thành công')}
         </h1>
         <p className="mt-2 text-gray-600">
           {success
-            ? 'Số dư ví đã được cập nhật.'
-            : 'Giao dịch đã bị hủy hoặc gặp lỗi, tiền chưa bị trừ. Bạn có thể thử lại.'}
+            ? t('Số dư ví đã được cập nhật.')
+            : t('Giao dịch đã bị hủy hoặc gặp lỗi, tiền chưa bị trừ. Bạn có thể thử lại.')}
         </p>
         {balance != null && (
-          <p className="mt-6 rounded-xl bg-gray-50 px-4 py-3 text-gray-700">
-            Số dư hiện tại <span className="font-bold text-gray-900">{formatCurrency(balance)}</span>
+          <p className="mt-6 rounded-xl bg-gray-50 px-4 py-3 text-gray-700">{t('Số dư hiện tại ')}<span className="font-bold text-gray-900">{formatCurrency(balance)}</span>
           </p>
         )}
-        <Link to="/wallet" className="btn-primary mt-6 w-full py-3">
-          Về ví của tôi
-        </Link>
+        <Link to="/wallet" className="btn-primary mt-6 w-full py-3">{t('Về ví của tôi')}</Link>
       </div>
     </div>
   );

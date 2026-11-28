@@ -9,6 +9,7 @@ import {
 import ListingCard from '../components/ListingCard';
 import RoommateCard from '../components/RoommateCard';
 import { useHistoryState } from '../hooks/useHistoryState';
+import { t } from '../i18n';
 
 export default function Favorites() {
   const [tab, setTab] = useHistoryState('favorites-tab', 'listings');
@@ -37,16 +38,15 @@ export default function Favorites() {
   }
 
   const tabs = [
-    { value: 'listings', label: 'Phòng trọ', count: listings.length },
-    { value: 'roommates', label: 'Hồ sơ ở ghép', count: profiles.length },
+    { value: 'listings', label: t('Phòng trọ'), count: listings.length },
+    { value: 'roommates', label: t('Hồ sơ ở ghép'), count: profiles.length },
   ];
   const activeCount = tab === 'listings' ? listings.length : profiles.length;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <h1 className="page-title">Đã lưu</h1>
-      <p className="mt-1 text-gray-600">Phòng và hồ sơ bạn đã bấm lưu để xem lại sau.</p>
-
+      <h1 className="page-title">{t('Đã lưu')}</h1>
+      <p className="mt-1 text-gray-600">{t('Phòng và hồ sơ bạn đã bấm lưu để xem lại sau.')}</p>
       <div role="tablist" className="mt-6 flex gap-6 border-b border-gray-200">
         {tabs.map((t) => (
           <button
@@ -63,7 +63,6 @@ export default function Favorites() {
           </button>
         ))}
       </div>
-
       <div className="mt-8">
         {loading && (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -76,11 +75,11 @@ export default function Favorites() {
         {!loading && activeCount === 0 && (
           <div className="rounded-2xl border border-dashed border-gray-300 px-6 py-16 text-center">
             <p className="font-semibold text-gray-900">
-              {tab === 'listings' ? 'Bạn chưa lưu phòng nào' : 'Bạn chưa lưu hồ sơ nào'}
+              {tab === 'listings' ? t('Bạn chưa lưu phòng nào') : t('Bạn chưa lưu hồ sơ nào')}
             </p>
-            <p className="mt-1 text-sm text-gray-600">Bấm biểu tượng trái tim trên mỗi tin để lưu lại.</p>
+            <p className="mt-1 text-sm text-gray-600">{t('Bấm biểu tượng trái tim trên mỗi tin để lưu lại.')}</p>
             <Link to={tab === 'listings' ? '/search' : '/roommates'} className="btn-secondary mt-5">
-              {tab === 'listings' ? 'Tìm phòng' : 'Xem hồ sơ ở ghép'}
+              {tab === 'listings' ? t('Tìm phòng') : t('Xem hồ sơ ở ghép')}
             </Link>
           </div>
         )}

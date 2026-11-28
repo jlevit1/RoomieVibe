@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
 import { useAuth } from '../context/AuthContext';
+import { lang, t } from '../i18n';
 
 export default function Login() {
   const { login, googleLogin } = useAuth();
@@ -29,7 +30,7 @@ export default function Login() {
         navigate('/verify-email', { state: { email: err.response.data.email || form.email, fromLogin: true } });
         return;
       }
-      setError(err.response?.data?.message || 'Đăng nhập thất bại');
+      setError(err.response?.data?.message || t('Đăng nhập thất bại'));
     } finally {
       setLoading(false);
     }
@@ -41,20 +42,18 @@ export default function Login() {
       await googleLogin(credentialResponse.credential);
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.message || 'Đăng nhập Google thất bại');
+      setError(err.response?.data?.message || t('Đăng nhập Google thất bại'));
     }
   }
 
   return (
     <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center bg-gray-50 px-4 py-12 sm:px-6">
       <div className="surface w-full max-w-md p-8 shadow-[0_24px_48px_-32px_rgba(20,79,112,0.4)] sm:p-10">
-        <h1 className="page-title">Đăng nhập</h1>
-        <p className="mt-1.5 text-gray-600">Chào mừng bạn quay lại RoomieVibe.</p>
+        <h1 className="page-title">{t('Đăng nhập')}</h1>
+        <p className="mt-1.5 text-gray-600">{t('Chào mừng bạn quay lại RoomieVibe.')}</p>
 
         {passwordReset && !error && (
-          <div role="status" className="mt-6 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-            Đã đặt lại mật khẩu. Đăng nhập bằng mật khẩu mới của bạn.
-          </div>
+          <div role="status" className="mt-6 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{t('Đã đặt lại mật khẩu. Đăng nhập bằng mật khẩu mới của bạn.')}</div>
         )}
 
         {error && (
@@ -82,12 +81,8 @@ export default function Login() {
 
           <div>
             <div className="flex items-baseline justify-between gap-3">
-              <label htmlFor="login-password" className="field-label">
-                Mật khẩu
-              </label>
-              <Link to="/forgot-password" state={{ email: form.email }} className="text-sm link-accent">
-                Quên mật khẩu?
-              </Link>
+              <label htmlFor="login-password" className="field-label">{t('Mật khẩu')}</label>
+              <Link to="/forgot-password" state={{ email: form.email }} className="text-sm link-accent">{t('Quên mật khẩu?')}</Link>
             </div>
             <input
               id="login-password"
@@ -102,25 +97,22 @@ export default function Login() {
           </div>
 
           <button type="submit" disabled={loading} className="btn-primary w-full py-3">
-            {loading ? 'Đang đăng nhập...' : 'Đăng nhập'}
+            {loading ? t('Đang đăng nhập...') : t('Đăng nhập')}
           </button>
         </form>
 
         <div className="my-6 flex items-center gap-3">
           <div className="h-px flex-1 bg-gray-200" />
-          <span className="text-xs text-gray-500">hoặc</span>
+          <span className="text-xs text-gray-500">{t('hoặc')}</span>
           <div className="h-px flex-1 bg-gray-200" />
         </div>
 
         <div className="flex justify-center">
-          <GoogleLogin onSuccess={handleGoogleSuccess} onError={() => setError('Đăng nhập Google thất bại')} />
+          <GoogleLogin locale={lang} onSuccess={handleGoogleSuccess} onError={() => setError(t('Đăng nhập Google thất bại'))} />
         </div>
 
-        <p className="mt-8 text-center text-sm text-gray-600">
-          Chưa có tài khoản?{' '}
-          <Link to="/register" className="link-accent">
-            Đăng ký
-          </Link>
+        <p className="mt-8 text-center text-sm text-gray-600">{t('Chưa có tài khoản?')}{' '}
+          <Link to="/register" className="link-accent">{t('Đăng ký')}</Link>
         </p>
       </div>
     </div>

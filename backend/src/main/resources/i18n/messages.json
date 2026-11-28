@@ -1,0 +1,1008 @@
+{
+ "exact": {
+  "Khong the khoa tai khoan ADMIN": {
+   "vi": "Không thể khóa tài khoản ADMIN",
+   "en": "Admin accounts cannot be locked"
+  },
+  "Khong tim thay nguoi dung": {
+   "vi": "Không tìm thấy người dùng",
+   "en": "User not found"
+  },
+  "Vui long nhap noi dung tim kiem": {
+   "vi": "Vui lòng nhập nội dung tìm kiếm",
+   "en": "Please enter what you are looking for"
+  },
+  "Noi dung tim kiem toi da 500 ky tu": {
+   "vi": "Nội dung tìm kiếm tối đa 500 ký tự",
+   "en": "The search text can be at most 500 characters"
+  },
+  "Khong the tu dang ky voi vai tro ADMIN": {
+   "vi": "Không thể tự đăng ký với vai trò ADMIN",
+   "en": "You cannot sign up as an administrator"
+  },
+  "Email khong ton tai": {
+   "vi": "Email không tồn tại",
+   "en": "This email does not exist"
+  },
+  "Email này đã được xác nhận, bạn có thể đăng nhập.": {
+   "vi": "Email này đã được xác nhận, bạn có thể đăng nhập.",
+   "en": "This email is already confirmed; you can log in."
+  },
+  "Phiên đặt lại mật khẩu đã hết hạn. Vui lòng gửi lại mã.": {
+   "vi": "Phiên đặt lại mật khẩu đã hết hạn. Vui lòng gửi lại mã.",
+   "en": "Your password reset session has expired. Please request a new code."
+  },
+  "Bạn đã nhập sai quá nhiều lần. Vui lòng gửi mã mới.": {
+   "vi": "Bạn đã nhập sai quá nhiều lần. Vui lòng gửi mã mới.",
+   "en": "Too many wrong attempts. Please request a new code."
+  },
+  "Mã xác nhận không đúng hoặc đã hết hạn.": {
+   "vi": "Mã xác nhận không đúng hoặc đã hết hạn.",
+   "en": "The code is wrong or has expired."
+  },
+  "Vui long chon ngan hang": {
+   "vi": "Vui lòng chọn ngân hàng",
+   "en": "Please choose a bank"
+  },
+  "Ma ngan hang khong hop le": {
+   "vi": "Mã ngân hàng không hợp lệ",
+   "en": "Invalid bank code"
+  },
+  "Vui long nhap so tai khoan": {
+   "vi": "Vui lòng nhập số tài khoản",
+   "en": "Please enter the account number"
+  },
+  "So tai khoan chi gom chu va so, 4-30 ky tu": {
+   "vi": "Số tài khoản chỉ gồm chữ và số, 4-30 ký tự",
+   "en": "The account number must be 4-30 letters or digits"
+  },
+  "Vui long nhap ten chu tai khoan": {
+   "vi": "Vui lòng nhập tên chủ tài khoản",
+   "en": "Please enter the account holder's name"
+  },
+  "Ten chu tai khoan toi da 100 ky tu": {
+   "vi": "Tên chủ tài khoản tối đa 100 ký tự",
+   "en": "The account holder's name can be at most 100 characters"
+  },
+  "Chi tien tu 1 ngay den 12 thang moi lan": {
+   "vi": "Chỉ tiến từ 1 ngày đến 12 tháng mỗi lần",
+   "en": "Move forward between 1 day and 12 months at a time"
+  },
+  "Vui long chon goi day tin": {
+   "vi": "Vui lòng chọn gói đẩy tin",
+   "en": "Please choose a boost package"
+  },
+  "Khong the tu nhan tin cho tin dang cua chinh minh": {
+   "vi": "Không thể tự nhắn tin cho tin đăng của chính mình",
+   "en": "You cannot message your own listing"
+  },
+  "Phong nay da duoc cho thue": {
+   "vi": "Phòng này đã được cho thuê",
+   "en": "This room has already been rented"
+  },
+  "Khong the tu nhan tin cho ho so cua chinh minh": {
+   "vi": "Không thể tự nhắn tin cho hồ sơ của chính mình",
+   "en": "You cannot message your own profile"
+  },
+  "Chi ap dung dat coc cho tin dang phong tro": {
+   "vi": "Chỉ áp dụng đặt cọc cho tin đăng phòng trọ",
+   "en": "Deposits only apply to room listings"
+  },
+  "Chi chu tin dang moi tao duoc yeu cau dat coc": {
+   "vi": "Chỉ chủ tin đăng mới tạo được yêu cầu đặt cọc",
+   "en": "Only the listing's landlord can request a deposit"
+  },
+  "Phong da cho thue, khong the tao yeu cau dat coc moi": {
+   "vi": "Phòng đã cho thuê, không thể tạo yêu cầu đặt cọc mới",
+   "en": "The room is rented; a new deposit cannot be requested"
+  },
+  "Ban khong co quyen truy cap cuoc tro chuyen nay": {
+   "vi": "Bạn không có quyền truy cập cuộc trò chuyện này",
+   "en": "You do not have access to this conversation"
+  },
+  "Khong tim thay tin dang": {
+   "vi": "Không tìm thấy tin đăng",
+   "en": "Listing not found"
+  },
+  "Khong tim thay ho so": {
+   "vi": "Không tìm thấy hồ sơ",
+   "en": "Profile not found"
+  },
+  "Khong tim thay cuoc tro chuyen": {
+   "vi": "Không tìm thấy cuộc trò chuyện",
+   "en": "Conversation not found"
+  },
+  "So tien khong duoc de trong": {
+   "vi": "Số tiền không được để trống",
+   "en": "Please enter an amount"
+  },
+  "So tien coc toi thieu la 1,000d": {
+   "vi": "Số tiền cọc tối thiểu là 1.000đ",
+   "en": "The minimum deposit is 1,000đ"
+  },
+  "Tieu de khong duoc de trong": {
+   "vi": "Tiêu đề không được để trống",
+   "en": "Please enter a title"
+  },
+  "Gia khong duoc de trong": {
+   "vi": "Giá không được để trống",
+   "en": "Please enter a price"
+  },
+  "Gia phai lon hon 0": {
+   "vi": "Giá phải lớn hơn 0",
+   "en": "The price must be greater than 0"
+  },
+  "Dien tich phai lon hon 0": {
+   "vi": "Diện tích phải lớn hơn 0",
+   "en": "The size must be greater than 0"
+  },
+  "Tinh/thanh pho khong duoc de trong": {
+   "vi": "Tỉnh/thành phố không được để trống",
+   "en": "Please choose a province"
+  },
+  "Phuong/xa khong duoc de trong": {
+   "vi": "Phường/xã không được để trống",
+   "en": "Please choose a ward"
+  },
+  "Dia chi khong duoc de trong": {
+   "vi": "Địa chỉ không được để trống",
+   "en": "Please enter an address"
+  },
+  "So dien thoai lien he khong duoc de trong": {
+   "vi": "Số điện thoại liên hệ không được để trống",
+   "en": "Please enter a contact phone number"
+  },
+  "Gia dien khong hop le": {
+   "vi": "Giá điện không hợp lệ",
+   "en": "Invalid electricity price"
+  },
+  "Gia dien toi da 10.000d/kWh": {
+   "vi": "Giá điện tối đa 10.000đ/kWh",
+   "en": "The electricity price can be at most 10,000đ/kWh"
+  },
+  "Gia nuoc khong hop le": {
+   "vi": "Giá nước không hợp lệ",
+   "en": "Invalid water price"
+  },
+  "Phi internet khong hop le": {
+   "vi": "Phí internet không hợp lệ",
+   "en": "Invalid internet fee"
+  },
+  "Phi dich vu khong hop le": {
+   "vi": "Phí dịch vụ không hợp lệ",
+   "en": "Invalid service fee"
+  },
+  "Phi gui xe khong hop le": {
+   "vi": "Phí gửi xe không hợp lệ",
+   "en": "Invalid parking fee"
+  },
+  "So thang coc khong hop le": {
+   "vi": "Số tháng cọc không hợp lệ",
+   "en": "Invalid number of deposit months"
+  },
+  "Coc toi da 12 thang": {
+   "vi": "Cọc tối đa 12 tháng",
+   "en": "The deposit can be at most 12 months"
+  },
+  "Toi da 6 anh": {
+   "vi": "Tối đa 6 ảnh",
+   "en": "At most 6 photos"
+  },
+  "Vui long chon phong": {
+   "vi": "Vui lòng chọn phòng",
+   "en": "Please choose a room"
+  },
+  "Vui long chon nguoi thue": {
+   "vi": "Vui lòng chọn người thuê",
+   "en": "Please choose a tenant"
+  },
+  "Vui long nhap tien phong": {
+   "vi": "Vui lòng nhập tiền phòng",
+   "en": "Please enter the rent"
+  },
+  "Tien phong phai lon hon 0": {
+   "vi": "Tiền phòng phải lớn hơn 0",
+   "en": "The rent must be greater than 0"
+  },
+  "Vui long nhap gia dien": {
+   "vi": "Vui lòng nhập giá điện",
+   "en": "Please enter the electricity price"
+  },
+  "Vui long nhap gia nuoc": {
+   "vi": "Vui lòng nhập giá nước",
+   "en": "Please enter the water price"
+  },
+  "Vui long chon cach tinh tien nuoc": {
+   "vi": "Vui lòng chọn cách tính tiền nước",
+   "en": "Please choose how water is charged"
+  },
+  "Vui long nhap so nguoi o": {
+   "vi": "Vui lòng nhập số người ở",
+   "en": "Please enter the number of occupants"
+  },
+  "So nguoi o toi thieu 1": {
+   "vi": "Số người ở tối thiểu 1",
+   "en": "There must be at least 1 occupant"
+  },
+  "So nguoi o khong hop le": {
+   "vi": "Số người ở không hợp lệ",
+   "en": "Invalid number of occupants"
+  },
+  "So xe khong hop le": {
+   "vi": "Số xe không hợp lệ",
+   "en": "Invalid number of vehicles"
+  },
+  "Vui long chon ngay chot tien hang thang": {
+   "vi": "Vui lòng chọn ngày chốt tiền hằng tháng",
+   "en": "Please choose the monthly billing day"
+  },
+  "Ngay chot tien tu 1 den 28": {
+   "vi": "Ngày chốt tiền từ 1 đến 28",
+   "en": "The billing day must be between 1 and 28"
+  },
+  "Vui long nhap han thanh toan": {
+   "vi": "Vui lòng nhập hạn thanh toán",
+   "en": "Please enter the payment term"
+  },
+  "Han thanh toan tu 1 den 15 ngay": {
+   "vi": "Hạn thanh toán từ 1 đến 15 ngày",
+   "en": "The payment term must be 1 to 15 days"
+  },
+  "Vui long chon ngay bat dau thue": {
+   "vi": "Vui lòng chọn ngày bắt đầu thuê",
+   "en": "Please choose the start date"
+  },
+  "Chi so dien khong hop le": {
+   "vi": "Chỉ số điện không hợp lệ",
+   "en": "Invalid electricity reading"
+  },
+  "Chi so nuoc khong hop le": {
+   "vi": "Chỉ số nước không hợp lệ",
+   "en": "Invalid water reading"
+  },
+  "Chi nguoi thue moi thanh toan duoc": {
+   "vi": "Chỉ người thuê mới thanh toán được",
+   "en": "Only the tenant can pay"
+  },
+  "Yeu cau dat coc khong o trang thai cho thanh toan": {
+   "vi": "Yêu cầu đặt cọc không ở trạng thái chờ thanh toán",
+   "en": "This deposit is not awaiting payment"
+  },
+  "So du vi khong du, vui long nap them tien": {
+   "vi": "Số dư ví không đủ, vui lòng nạp thêm tiền",
+   "en": "Insufficient wallet balance, please top up"
+  },
+  "Ban khong co quyen huy yeu cau nay": {
+   "vi": "Bạn không có quyền hủy yêu cầu này",
+   "en": "You cannot cancel this request"
+  },
+  "Khong the huy yeu cau o trang thai hien tai": {
+   "vi": "Không thể hủy yêu cầu ở trạng thái hiện tại",
+   "en": "This request cannot be cancelled in its current status"
+  },
+  "Chi nguoi thue moi xac nhan duoc": {
+   "vi": "Chỉ người thuê mới xác nhận được",
+   "en": "Only the tenant can confirm"
+  },
+  "Yeu cau dat coc khong o trang thai da thanh toan": {
+   "vi": "Yêu cầu đặt cọc không ở trạng thái đã thanh toán",
+   "en": "This deposit has not been paid"
+  },
+  "Ban khong co quyen bao tranh chap cho yeu cau nay": {
+   "vi": "Bạn không có quyền báo tranh chấp cho yêu cầu này",
+   "en": "You cannot open a dispute for this request"
+  },
+  "Yeu cau dat coc khong o trang thai tranh chap": {
+   "vi": "Yêu cầu đặt cọc không ở trạng thái tranh chấp",
+   "en": "This deposit is not in dispute"
+  },
+  "Khong tim thay tin nhan lien quan": {
+   "vi": "Không tìm thấy tin nhắn liên quan",
+   "en": "The related message was not found"
+  },
+  "Khong tim thay yeu cau dat coc": {
+   "vi": "Không tìm thấy yêu cầu đặt cọc",
+   "en": "Deposit request not found"
+  },
+  "Vui long nhap ly do": {
+   "vi": "Vui lòng nhập lý do",
+   "en": "Please enter a reason"
+  },
+  "Vui lòng nhập email": {
+   "vi": "Vui lòng nhập email",
+   "en": "Please enter your email"
+  },
+  "Email không hợp lệ": {
+   "vi": "Email không hợp lệ",
+   "en": "Invalid email address"
+  },
+  "idToken khong duoc de trong": {
+   "vi": "Thiếu mã đăng nhập Google",
+   "en": "The Google sign-in token is missing"
+  },
+  "Google ID token khong hop le": {
+   "vi": "Mã đăng nhập Google không hợp lệ",
+   "en": "Invalid Google sign-in token"
+  },
+  "Chỉ tài khoản chủ nhà mới cần xác minh danh tính.": {
+   "vi": "Chỉ tài khoản chủ nhà mới cần xác minh danh tính.",
+   "en": "Only landlord accounts need identity verification."
+  },
+  "Tài khoản của bạn đã được xác minh.": {
+   "vi": "Tài khoản của bạn đã được xác minh.",
+   "en": "Your account is already verified."
+  },
+  "Không tìm thấy người dùng": {
+   "vi": "Không tìm thấy người dùng",
+   "en": "User not found"
+  },
+  "Hãy chụp lại mặt trước CCCD rõ nét, đủ 4 góc, không bị lóa hoặc che chữ.": {
+   "vi": "Hãy chụp lại mặt trước CCCD rõ nét, đủ 4 góc, không bị lóa hoặc che chữ.",
+   "en": "Please retake the front of your ID card: sharp, all 4 corners visible, no glare or covered text."
+  },
+  "Hãy chụp lại ảnh chân dung trực tiếp bằng camera, nơi đủ sáng, nhìn thẳng, không đeo kính râm hay khẩu trang.": {
+   "vi": "Hãy chụp lại ảnh chân dung trực tiếp bằng camera, nơi đủ sáng, nhìn thẳng, không đeo kính râm hay khẩu trang.",
+   "en": "Please retake your selfie with the camera in good light, looking straight ahead, without sunglasses or a face mask."
+  },
+  "Hệ thống xác minh danh tính đang tạm gián đoạn. Ảnh của bạn chưa được lưu, vui lòng thử lại sau ít phút.": {
+   "vi": "Hệ thống xác minh danh tính đang tạm gián đoạn. Ảnh của bạn chưa được lưu, vui lòng thử lại sau ít phút.",
+   "en": "Identity verification is temporarily unavailable. Your photos were not stored; please try again in a few minutes."
+  },
+  "Ky hoa don khong hop le": {
+   "vi": "Kỳ hóa đơn không hợp lệ",
+   "en": "Invalid billing period"
+  },
+  "So kWh khong hop le": {
+   "vi": "Số kWh không hợp lệ",
+   "en": "Invalid kWh"
+  },
+  "So m3 nuoc khong hop le": {
+   "vi": "Số m³ nước không hợp lệ",
+   "en": "Invalid m³ of water"
+  },
+  "Ten khoan khac toi da 100 ky tu": {
+   "vi": "Tên khoản khác tối đa 100 ký tự",
+   "en": "The other charge's name can be at most 100 characters"
+  },
+  "Khoan khac khong hop le": {
+   "vi": "Khoản khác không hợp lệ",
+   "en": "Invalid other charge"
+  },
+  "Ghi chu toi da 500 ky tu": {
+   "vi": "Ghi chú tối đa 500 ký tự",
+   "en": "The note can be at most 500 characters"
+  },
+  "Ban khong the bao cao tin dang cua chinh minh": {
+   "vi": "Bạn không thể báo cáo tin đăng của chính mình",
+   "en": "You cannot report your own listing"
+  },
+  "Vui long mo ta van de cua tin dang": {
+   "vi": "Vui lòng mô tả vấn đề của tin đăng",
+   "en": "Please describe the problem with the listing"
+  },
+  "Ban da bao cao tin nay, quan tri vien dang xem xet": {
+   "vi": "Bạn đã báo cáo tin này, quản trị viên đang xem xét",
+   "en": "You have already reported this listing; an administrator is reviewing it"
+  },
+  "Ban da gui qua nhieu bao cao hom nay, thu lai vao ngay mai": {
+   "vi": "Bạn đã gửi quá nhiều báo cáo hôm nay, thử lại vào ngày mai",
+   "en": "You have sent too many reports today; try again tomorrow"
+  },
+  "Tin dang nay khong con bao cao nao can xu ly": {
+   "vi": "Tin đăng này không còn báo cáo nào cần xử lý",
+   "en": "This listing has no open reports"
+  },
+  "Email khong duoc de trong": {
+   "vi": "Email không được để trống",
+   "en": "Please enter your email"
+  },
+  "Mat khau khong duoc de trong": {
+   "vi": "Mật khẩu không được để trống",
+   "en": "Please enter your password"
+  },
+  "Khong tim thay thong bao": {
+   "vi": "Không tìm thấy thông báo",
+   "en": "Notification not found"
+  },
+  "Ban khong co quyen thao tac tren thong bao nay": {
+   "vi": "Bạn không có quyền thao tác trên thông báo này",
+   "en": "You cannot change this notification"
+  },
+  "Ho ten khong duoc de trong": {
+   "vi": "Họ tên không được để trống",
+   "en": "Please enter your full name"
+  },
+  "Email khong hop le": {
+   "vi": "Email không hợp lệ",
+   "en": "Invalid email address"
+  },
+  "Mat khau phai co it nhat 6 ky tu": {
+   "vi": "Mật khẩu phải có ít nhất 6 ký tự",
+   "en": "The password must have at least 6 characters"
+  },
+  "Ly do tu choi khong duoc de trong": {
+   "vi": "Lý do từ chối không được để trống",
+   "en": "Please enter a rejection reason"
+  },
+  "Ban khong co quyen thao tac tren tin dang nay": {
+   "vi": "Bạn không có quyền thao tác trên tin đăng này",
+   "en": "You cannot change this listing"
+  },
+  "Chi thu tien duoc voi tin dang dang hien thi hoac da cho thue": {
+   "vi": "Chỉ thu tiền được với tin đăng đang hiển thị hoặc đã cho thuê",
+   "en": "Billing is only possible for visible or rented listings"
+  },
+  "Phong nay dang co nguoi thue tren he thong, ket thuc truoc khi them nguoi moi": {
+   "vi": "Phòng này đang có người thuê trên hệ thống, kết thúc trước khi thêm người mới",
+   "en": "This room already has a tenant on the system; end that tenancy first"
+  },
+  "Nguoi thue phai la nguoi da nhan tin ve tin dang nay": {
+   "vi": "Người thuê phải là người đã nhắn tin về tin đăng này",
+   "en": "The tenant must be someone who has messaged you about this listing"
+  },
+  "Ngay bat dau thue khong hop le": {
+   "vi": "Ngày bắt đầu thuê không hợp lệ",
+   "en": "Invalid start date"
+  },
+  "Hop dong thue nay da ket thuc": {
+   "vi": "Hợp đồng thuê này đã kết thúc",
+   "en": "This tenancy has ended"
+  },
+  "Hop dong thue da ket thuc, khong lap hoa don moi duoc": {
+   "vi": "Hợp đồng thuê đã kết thúc, không lập hóa đơn mới được",
+   "en": "The tenancy has ended; no new bills can be issued"
+  },
+  "Chua den ky hoa don nay": {
+   "vi": "Chưa đến kỳ hóa đơn này",
+   "en": "This billing period has not started yet"
+  },
+  "Ky hoa don truoc ngay bat dau thue": {
+   "vi": "Kỳ hóa đơn trước ngày bắt đầu thuê",
+   "en": "The billing period is before the start date"
+  },
+  "Thang nay da co hoa don, huy hoa don cu neu can lap lai": {
+   "vi": "Tháng này đã có hóa đơn, hủy hóa đơn cũ nếu cần lập lại",
+   "en": "This month already has a bill; cancel it to issue a new one"
+  },
+  "Da co hoa don cua thang sau, khong lap hoa don cho thang cu hon duoc": {
+   "vi": "Đã có hóa đơn của tháng sau, không lập hóa đơn cho tháng cũ hơn được",
+   "en": "A later month is already billed; earlier months cannot be billed"
+  },
+  "Vui long ghi ten khoan khac": {
+   "vi": "Vui lòng ghi tên khoản khác",
+   "en": "Please name the other charge"
+  },
+  "Ban khong co quyen xem hoa don nay": {
+   "vi": "Bạn không có quyền xem hóa đơn này",
+   "en": "You cannot view this bill"
+  },
+  "Ban da bao chuyen khoan cho hoa don nay, dang cho chu nha xac nhan": {
+   "vi": "Bạn đã báo chuyển khoản cho hóa đơn này, đang chờ chủ nhà xác nhận",
+   "en": "You have reported a transfer for this bill; waiting for the landlord to confirm"
+  },
+  "Chu nha chua cai dat tai khoan ngan hang, hay thanh toan bang vi": {
+   "vi": "Chủ nhà chưa cài đặt tài khoản ngân hàng, hãy thanh toán bằng ví",
+   "en": "The landlord has no bank account set up; please pay with the wallet"
+  },
+  "Hoa don nay khong o trang thai cho thanh toan": {
+   "vi": "Hóa đơn này không ở trạng thái chờ thanh toán",
+   "en": "This bill is not awaiting payment"
+  },
+  "Nguoi thue da bao chuyen khoan, kiem tra tai khoan truoc khi huy": {
+   "vi": "Người thuê đã báo chuyển khoản, kiểm tra tài khoản trước khi hủy",
+   "en": "The tenant reported a transfer; check your account before cancelling"
+  },
+  "Ban khong co quyen thao tac tren phong nay": {
+   "vi": "Bạn không có quyền thao tác trên phòng này",
+   "en": "You cannot change this room"
+  },
+  "Ban khong phai nguoi thue cua hoa don nay": {
+   "vi": "Bạn không phải người thuê của hóa đơn này",
+   "en": "You are not the tenant on this bill"
+  },
+  "Ban khong co quyen thao tac tren hoa don nay": {
+   "vi": "Bạn không có quyền thao tác trên hóa đơn này",
+   "en": "You cannot change this bill"
+  },
+  "Khong tim thay hoa don": {
+   "vi": "Không tìm thấy hóa đơn",
+   "en": "Bill not found"
+  },
+  "Khong tim thay phong dang cho thue": {
+   "vi": "Không tìm thấy phòng đang cho thuê",
+   "en": "Tenancy not found"
+  },
+  "Vui long chon ly do bao cao": {
+   "vi": "Vui lòng chọn lý do báo cáo",
+   "en": "Please choose a reason"
+  },
+  "Mo ta toi da 1000 ky tu": {
+   "vi": "Mô tả tối đa 1000 ký tự",
+   "en": "The description can be at most 1000 characters"
+  },
+  "Phiên đặt lại mật khẩu không hợp lệ, vui lòng nhập lại mã": {
+   "vi": "Phiên đặt lại mật khẩu không hợp lệ, vui lòng nhập lại mã",
+   "en": "Invalid password reset session; please enter the code again"
+  },
+  "Vui lòng nhập mật khẩu mới": {
+   "vi": "Vui lòng nhập mật khẩu mới",
+   "en": "Please enter a new password"
+  },
+  "Mật khẩu phải có ít nhất 6 ký tự": {
+   "vi": "Mật khẩu phải có ít nhất 6 ký tự",
+   "en": "The password must have at least 6 characters"
+  },
+  "Vui long chon phuong an xu ly": {
+   "vi": "Vui lòng chọn phương án xử lý",
+   "en": "Please choose an outcome"
+  },
+  "So sao khong duoc de trong": {
+   "vi": "Số sao không được để trống",
+   "en": "Please choose a rating"
+  },
+  "So sao toi thieu la 1": {
+   "vi": "Số sao tối thiểu là 1",
+   "en": "The rating must be at least 1"
+  },
+  "So sao toi da la 5": {
+   "vi": "Số sao tối đa là 5",
+   "en": "The rating can be at most 5"
+  },
+  "Khong the tu danh gia tin dang cua chinh minh": {
+   "vi": "Không thể tự đánh giá tin đăng của chính mình",
+   "en": "You cannot review your own listing"
+  },
+  "Chi nguoi da thue hoac da dat coc xem phong nay qua RoomieVibe moi duoc danh gia": {
+   "vi": "Chỉ người đã thuê hoặc đã đặt cọc xem phòng này qua RoomieVibe mới được đánh giá",
+   "en": "Only people who rented or paid a viewing deposit for this room through RoomieVibe can review it"
+  },
+  "Khong tim thay danh gia": {
+   "vi": "Không tìm thấy đánh giá",
+   "en": "Review not found"
+  },
+  "Khong tim thay chu nha": {
+   "vi": "Không tìm thấy chủ nhà",
+   "en": "Landlord not found"
+  },
+  "Ban khong co quyen sua tin dang nay": {
+   "vi": "Bạn không có quyền sửa tin đăng này",
+   "en": "You cannot edit this listing"
+  },
+  "Phuong/xa khong thuoc tinh/thanh pho da chon": {
+   "vi": "Phường/xã không thuộc tỉnh/thành phố đã chọn",
+   "en": "The ward is not in the chosen province"
+  },
+  "Ban khong co quyen xoa tin dang nay": {
+   "vi": "Bạn không có quyền xóa tin đăng này",
+   "en": "You cannot delete this listing"
+  },
+  "Chi danh dau da cho thue duoc voi tin dang dang hien thi": {
+   "vi": "Chỉ đánh dấu đã cho thuê được với tin đăng đang hiển thị",
+   "en": "Only visible listings can be marked as rented"
+  },
+  "Tin dang khong o trang thai da cho thue": {
+   "vi": "Tin đăng không ở trạng thái đã cho thuê",
+   "en": "The listing is not marked as rented"
+  },
+  "Chi day duoc tin dang dang hien thi": {
+   "vi": "Chỉ đẩy được tin đăng đang hiển thị",
+   "en": "Only visible listings can be boosted"
+  },
+  "Tinh trang khong duoc de trong": {
+   "vi": "Tình trạng không được để trống",
+   "en": "Please choose your status"
+  },
+  "Ngan sach khong duoc de trong": {
+   "vi": "Ngân sách không được để trống",
+   "en": "Please enter a budget"
+  },
+  "Gioi tinh khong duoc de trong": {
+   "vi": "Giới tính không được để trống",
+   "en": "Please choose a gender"
+  },
+  "Nghe nghiep khong duoc de trong": {
+   "vi": "Nghề nghiệp không được để trống",
+   "en": "Please choose an occupation"
+  },
+  "Gio giac sinh hoat khong duoc de trong": {
+   "vi": "Giờ giấc sinh hoạt không được để trống",
+   "en": "Please choose a sleep schedule"
+  },
+  "Muc do gon gang khong duoc de trong": {
+   "vi": "Mức độ gọn gàng không được để trống",
+   "en": "Please choose a tidiness level"
+  },
+  "Ban can tao ho so truoc": {
+   "vi": "Bạn cần tạo hồ sơ trước",
+   "en": "Please create a profile first"
+  },
+  "Chua dang nhap hoac phien da het han": {
+   "vi": "Chưa đăng nhập hoặc phiên đã hết hạn",
+   "en": "Not logged in or the session has expired"
+  },
+  "Noi dung khong duoc de trong": {
+   "vi": "Nội dung không được để trống",
+   "en": "Please enter a message"
+  },
+  "So tien nap toi thieu la 10,000d": {
+   "vi": "Số tiền nạp tối thiểu là 10.000đ",
+   "en": "The minimum top-up is 10,000đ"
+  },
+  "File khong duoc de trong": {
+   "vi": "File không được để trống",
+   "en": "Please choose a file"
+  },
+  "Chi cho phep upload file anh": {
+   "vi": "Chỉ cho phép tải lên file ảnh",
+   "en": "Only image files can be uploaded"
+  },
+  "Vui lòng nhập mã xác nhận": {
+   "vi": "Vui lòng nhập mã xác nhận",
+   "en": "Please enter the code"
+  },
+  "Mã xác nhận gồm 6 chữ số": {
+   "vi": "Mã xác nhận gồm 6 chữ số",
+   "en": "The code has 6 digits"
+  },
+  "Ảnh bạn gửi là mặt sau CCCD. Hãy chụp mặt trước, mặt có ảnh chân dung.": {
+   "vi": "Ảnh bạn gửi là mặt sau CCCD. Hãy chụp mặt trước, mặt có ảnh chân dung.",
+   "en": "This is the back of the ID card. Please photograph the front, the side with the portrait."
+  },
+  "CCCD có dấu hiệu bị chỉnh sửa hoặc không hợp lệ. Hãy chụp trực tiếp CCCD gốc, không dùng ảnh đã qua chỉnh sửa hay bản photo.": {
+   "vi": "CCCD có dấu hiệu bị chỉnh sửa hoặc không hợp lệ. Hãy chụp trực tiếp CCCD gốc, không dùng ảnh đã qua chỉnh sửa hay bản photo.",
+   "en": "The ID card looks edited or invalid. Photograph the original card directly, not an edited image or a photocopy."
+  },
+  "CCCD đã hết hạn sử dụng. Hãy xác minh bằng CCCD còn hạn.": {
+   "vi": "CCCD đã hết hạn sử dụng. Hãy xác minh bằng CCCD còn hạn.",
+   "en": "The ID card has expired. Please verify with a valid card."
+  },
+  "Số CCCD này đã được dùng để xác minh một tài khoản chủ nhà khác.": {
+   "vi": "Số CCCD này đã được dùng để xác minh một tài khoản chủ nhà khác.",
+   "en": "This ID number has already been used to verify another landlord account."
+  },
+  "Hệ thống đã chuyển sang xác minh tự động. Hãy gửi lại ảnh để được xác minh ngay.": {
+   "vi": "Hệ thống đã chuyển sang xác minh tự động. Hãy gửi lại ảnh để được xác minh ngay.",
+   "en": "Verification is now automatic. Please submit your photos again to be verified at once."
+  },
+  "Hồ sơ tìm bạn ở ghép": {
+   "vi": "Hồ sơ tìm bạn ở ghép",
+   "en": "Roommate profile"
+  },
+  "Hoa don nay da duoc thanh toan": {
+   "vi": "Hóa đơn này đã được thanh toán",
+   "en": "This bill has already been paid"
+  },
+  "Hoa don nay da bi huy": {
+   "vi": "Hóa đơn này đã bị hủy",
+   "en": "This bill has been cancelled"
+  },
+  "Hoa don nay khong o trang thai phu hop": {
+   "vi": "Hóa đơn này không ở trạng thái phù hợp",
+   "en": "This bill is not in a suitable status"
+  },
+  "Thieu token xac thuc": {
+   "vi": "Thiếu token xác thực",
+   "en": "Missing authentication token"
+  },
+  "Token khong hop le": {
+   "vi": "Token không hợp lệ",
+   "en": "Invalid token"
+  },
+  "Tai khoan da bi khoa": {
+   "vi": "Tài khoản đã bị khóa",
+   "en": "This account is locked"
+  },
+  "Chua xac thuc": {
+   "vi": "Chưa xác thực",
+   "en": "Not authenticated"
+  },
+  "Khong co quyen truy cap cuoc tro chuyen nay": {
+   "vi": "Không có quyền truy cập cuộc trò chuyện này",
+   "en": "No access to this conversation"
+  },
+  "Email hoac mat khau khong dung": {
+   "vi": "Email hoặc mật khẩu không đúng",
+   "en": "Wrong email or password"
+  },
+  "Ban khong co quyen thuc hien thao tac nay": {
+   "vi": "Bạn không có quyền thực hiện thao tác này",
+   "en": "You are not allowed to do this"
+  },
+  "Tai khoan da bi vo hieu hoa": {
+   "vi": "Tài khoản đã bị vô hiệu hóa",
+   "en": "This account has been disabled"
+  },
+  "Du lieu bi trung, vui long thu lai": {
+   "vi": "Dữ liệu bị trùng, vui lòng thử lại",
+   "en": "Duplicate data, please try again"
+  },
+  "Du lieu khong hop le": {
+   "vi": "Dữ liệu không hợp lệ",
+   "en": "Invalid data"
+  },
+  "Bạn đã thử quá nhiều lần, vui lòng thử lại sau 15 phút.": {
+   "vi": "Bạn đã thử quá nhiều lần, vui lòng thử lại sau 15 phút.",
+   "en": "Too many attempts, please try again in 15 minutes."
+  },
+  "Ban da dung tro ly AI qua nhieu lan, vui long thu lai sau it phut.": {
+   "vi": "Bạn đã dùng trợ lý AI quá nhiều lần, vui lòng thử lại sau ít phút.",
+   "en": "You have used the AI assistant too often; please try again in a few minutes."
+  },
+  "Ban da dang ky qua nhieu lan, vui long thu lai sau it phut.": {
+   "vi": "Bạn đã đăng ký quá nhiều lần, vui lòng thử lại sau ít phút.",
+   "en": "Too many sign-ups; please try again in a few minutes."
+  },
+  "Ban da dang qua nhieu tin trong ngay, vui long thu lai vao ngay mai.": {
+   "vi": "Bạn đã đăng quá nhiều tin trong ngày, vui lòng thử lại vào ngày mai.",
+   "en": "You have posted too many listings today; please try again tomorrow."
+  }
+ },
+ "patterns": [
+  {
+   "regex": "^Email da duoc su dung: (.+)$",
+   "vi": "Email đã được sử dụng: {1}",
+   "en": "This email is already in use: {1}",
+   "terms": {}
+  },
+  {
+   "regex": "^Vui lòng đợi (\\d+) giây rồi gửi lại mã\\.$",
+   "vi": "Vui lòng đợi {1} giây rồi gửi lại mã.",
+   "en": "Please wait {1} seconds before requesting a new code.",
+   "terms": {}
+  },
+  {
+   "regex": "^Ban da gui (\\d+) tin lien tiep, vui long cho doi phuong phan hoi$",
+   "vi": "Bạn đã gửi {1} tin liên tiếp, vui lòng chờ đối phương phản hồi",
+   "en": "You have sent {1} messages in a row; please wait for a reply",
+   "terms": {}
+  },
+  {
+   "regex": "^Bạn đã gửi (\\d+) lần trong 24 giờ, vui lòng thử lại sau\\.$",
+   "vi": "Bạn đã gửi {1} lần trong 24 giờ, vui lòng thử lại sau.",
+   "en": "You have submitted {1} times in 24 hours; please try again later.",
+   "terms": {}
+  },
+  {
+   "regex": "^Vui lòng gửi (.+)\\.$",
+   "vi": "Vui lòng gửi {1}.",
+   "en": "Please upload the {1}.",
+   "terms": {
+    "en": {
+     "ảnh mặt trước CCCD": "photo of the front of your ID card",
+     "ảnh chân dung": "selfie"
+    }
+   }
+  },
+  {
+   "regex": "^Ảnh quá lớn \\(tối đa 6 MB\\): (.+)\\.$",
+   "vi": "Ảnh quá lớn (tối đa 6 MB): {1}.",
+   "en": "Image too large (max 6 MB): {1}.",
+   "terms": {
+    "en": {
+     "ảnh mặt trước CCCD": "ID card photo",
+     "ảnh chân dung": "selfie"
+    }
+   }
+  },
+  {
+   "regex": "^Chỉ nhận ảnh JPG hoặc PNG: (.+)\\.$",
+   "vi": "Chỉ nhận ảnh JPG hoặc PNG: {1}.",
+   "en": "Only JPG or PNG images are accepted: {1}.",
+   "terms": {
+    "en": {
+     "ảnh mặt trước CCCD": "ID card photo",
+     "ảnh chân dung": "selfie"
+    }
+   }
+  },
+  {
+   "regex": "^So (dien|nuoc) tieu thu qua lon, kiem tra lai( chi so)?$",
+   "vi": "Số {1} tiêu thụ quá lớn, kiểm tra lại{2}",
+   "en": "The {1} usage is too high; please check{2}",
+   "terms": {
+    "vi": {
+     "dien": "điện",
+     "nuoc": "nước",
+     " chi so": " chỉ số"
+    },
+    "en": {
+     "dien": "electricity",
+     "nuoc": "water",
+     " chi so": " the readings"
+    }
+   }
+  },
+  {
+   "regex": "^Vui long nhap so (kWh|m3) (dien|nuoc) da dung hoac chi so moi$",
+   "vi": "Vui lòng nhập số {1} {2} đã dùng hoặc chỉ số mới",
+   "en": "Please enter the {1} of {2} used or the new reading",
+   "terms": {
+    "vi": {
+     "dien": "điện",
+     "nuoc": "nước",
+     "m3": "m³"
+    },
+    "en": {
+     "dien": "electricity",
+     "nuoc": "water",
+     "m3": "m³"
+    }
+   }
+  },
+  {
+   "regex": "^Chua co chi so (dien|nuoc) dau ky, hay nhap so (kWh|m3) da dung$",
+   "vi": "Chưa có chỉ số {1} đầu kỳ, hãy nhập số {2} đã dùng",
+   "en": "There is no previous {1} reading; enter the {2} used",
+   "terms": {
+    "vi": {
+     "dien": "điện",
+     "nuoc": "nước",
+     "m3": "m³"
+    },
+    "en": {
+     "dien": "electricity",
+     "nuoc": "water",
+     "m3": "m³"
+    }
+   }
+  },
+  {
+   "regex": "^Chi so (dien|nuoc) moi phai lon hon hoac bang chi so cu \\((\\d+)\\)$",
+   "vi": "Chỉ số {1} mới phải lớn hơn hoặc bằng chỉ số cũ ({2})",
+   "en": "The new {1} reading must be at least the previous one ({2})",
+   "terms": {
+    "vi": {
+     "dien": "điện",
+     "nuoc": "nước"
+    },
+    "en": {
+     "dien": "electricity",
+     "nuoc": "water"
+    }
+   }
+  },
+  {
+   "regex": "^Cach tinh tien nuoc phai giong tin dang \\((theo m3|theo nguoi)\\)$",
+   "vi": "Cách tính tiền nước phải giống tin đăng ({1})",
+   "en": "Water must be charged as in the listing ({1})",
+   "terms": {
+    "vi": {
+     "theo m3": "theo m³",
+     "theo nguoi": "theo người"
+    },
+    "en": {
+     "theo m3": "per m³",
+     "theo nguoi": "per person"
+    }
+   }
+  },
+  {
+   "regex": "^Upload anh that bai: (.*)$",
+   "vi": "Tải ảnh lên thất bại: {1}",
+   "en": "Image upload failed: {1}",
+   "terms": {}
+  },
+  {
+   "regex": "^Xac thuc Google that bai: (.*)$",
+   "vi": "Xác thực Google thất bại: {1}",
+   "en": "Google sign-in failed: {1}",
+   "terms": {}
+  },
+  {
+   "regex": "^Bạn cần xác nhận email trước khi đăng nhập\\. Chúng tôi đã gửi mã xác nhận tới (.+)\\.$",
+   "vi": "Bạn cần xác nhận email trước khi đăng nhập. Chúng tôi đã gửi mã xác nhận tới {1}.",
+   "en": "Please confirm your email before logging in. We have sent a code to {1}.",
+   "terms": {}
+  },
+  {
+   "regex": "^Bạn đã yêu cầu quá nhiều lần, vui lòng thử lại sau (\\d+) phút\\.$",
+   "vi": "Bạn đã yêu cầu quá nhiều lần, vui lòng thử lại sau {1} phút.",
+   "en": "Too many requests; please try again in {1} minutes.",
+   "terms": {}
+  },
+  {
+   "regex": "^Qua nhieu lan dang nhap sai, vui long thu lai sau (\\d+) phut\\.$",
+   "vi": "Quá nhiều lần đăng nhập sai, vui lòng thử lại sau {1} phút.",
+   "en": "Too many failed logins; please try again in {1} minutes.",
+   "terms": {}
+  },
+  {
+   "regex": "^Không đọc rõ số CCCD, họ tên hoặc ngày sinh trên ảnh\\. (.+)$",
+   "vi": "Không đọc rõ số CCCD, họ tên hoặc ngày sinh trên ảnh. {1}",
+   "en": "The ID number, name or date of birth could not be read. {1}",
+   "terms": {
+    "en": {
+     "Hãy chụp lại mặt trước CCCD rõ nét, đủ 4 góc, không bị lóa hoặc che chữ.": "Please retake the front of your ID card: sharp, all 4 corners visible, no glare or covered text.",
+     "Hãy chụp lại ảnh chân dung trực tiếp bằng camera, nơi đủ sáng, nhìn thẳng, không đeo kính râm hay khẩu trang.": "Please retake your selfie with the camera in good light, looking straight ahead, without sunglasses or a face mask."
+    }
+   }
+  },
+  {
+   "regex": "^Không nhận ra CCCD trong ảnh\\. (.+)$",
+   "vi": "Không nhận ra CCCD trong ảnh. {1}",
+   "en": "No ID card was recognised in the photo. {1}",
+   "terms": {
+    "en": {
+     "Hãy chụp lại mặt trước CCCD rõ nét, đủ 4 góc, không bị lóa hoặc che chữ.": "Please retake the front of your ID card: sharp, all 4 corners visible, no glare or covered text."
+    }
+   }
+  },
+  {
+   "regex": "^Không thấy rõ khuôn mặt trong ảnh chân dung\\. (.+)$",
+   "vi": "Không thấy rõ khuôn mặt trong ảnh chân dung. {1}",
+   "en": "No clear face was found in the selfie. {1}",
+   "terms": {
+    "en": {
+     "Hãy chụp lại ảnh chân dung trực tiếp bằng camera, nơi đủ sáng, nhìn thẳng, không đeo kính râm hay khẩu trang.": "Please retake your selfie with the camera in good light, looking straight ahead, without sunglasses or a face mask."
+    }
+   }
+  },
+  {
+   "regex": "^Ảnh chân dung có vẻ được chụp lại từ màn hình hoặc ảnh in, không phải người thật\\. (.+)$",
+   "vi": "Ảnh chân dung có vẻ được chụp lại từ màn hình hoặc ảnh in, không phải người thật. {1}",
+   "en": "The selfie looks like a photo of a screen or a print, not a live person. {1}",
+   "terms": {
+    "en": {
+     "Hãy chụp lại ảnh chân dung trực tiếp bằng camera, nơi đủ sáng, nhìn thẳng, không đeo kính râm hay khẩu trang.": "Please retake your selfie with the camera in good light, looking straight ahead, without sunglasses or a face mask."
+    }
+   }
+  },
+  {
+   "regex": "^Khuôn mặt trong ảnh chân dung chưa khớp ảnh trên CCCD \\(độ giống ([\\d.,]+)%\\)\\. Người chụp chân dung phải là chủ CCCD\\. (.+)$",
+   "vi": "Khuôn mặt trong ảnh chân dung chưa khớp ảnh trên CCCD (độ giống {1}%). Người chụp chân dung phải là chủ CCCD. {2}",
+   "en": "The face in the selfie does not match the ID card photo ({1}% similar). The selfie must show the card holder. {2}",
+   "terms": {
+    "en": {
+     "Hãy chụp lại ảnh chân dung trực tiếp bằng camera, nơi đủ sáng, nhìn thẳng, không đeo kính râm hay khẩu trang.": "Please retake your selfie with the camera in good light, looking straight ahead, without sunglasses or a face mask."
+    }
+   }
+  },
+  {
+   "regex": "^Chủ nhà phải đủ (\\d+) tuổi theo ngày sinh trên CCCD\\.$",
+   "vi": "Chủ nhà phải đủ {1} tuổi theo ngày sinh trên CCCD.",
+   "en": "Landlords must be at least {1} years old according to the ID card.",
+   "terms": {}
+  },
+  {
+   "regex": "^Tên tài khoản đã được cập nhật theo CCCD: (.+)$",
+   "vi": "Tên tài khoản đã được cập nhật theo CCCD: {1}",
+   "en": "The account name was updated to match the ID card: {1}",
+   "terms": {}
+  },
+  {
+   "regex": "^Mã xác nhận không đúng hoặc đã hết hạn\\. Bạn còn (\\d+) lần thử\\.$",
+   "vi": "Mã xác nhận không đúng hoặc đã hết hạn. Bạn còn {1} lần thử.",
+   "en": "The code is wrong or has expired. You have {1} attempt(s) left.",
+   "terms": {}
+  },
+  {
+   "regex": "^(Tien phong|Gia dien|Gia nuoc|Phi internet|Phi dich vu|Phi gui xe) khong duoc cao hon gia da cong bo trong tin \\((.+)\\)$",
+   "vi": "{1} không được cao hơn giá đã công bố trong tin ({2})",
+   "en": "The {1} cannot be higher than the price published in the listing ({2})",
+   "terms": {
+    "vi": {
+     "Tien phong": "Tiền phòng",
+     "Gia dien": "Giá điện",
+     "Gia nuoc": "Giá nước",
+     "Phi internet": "Phí internet",
+     "Phi dich vu": "Phí dịch vụ",
+     "Phi gui xe": "Phí gửi xe"
+    },
+    "en": {
+     "Tien phong": "rent",
+     "Gia dien": "electricity price",
+     "Gia nuoc": "water price",
+     "Phi internet": "internet fee",
+     "Phi dich vu": "service fee",
+     "Phi gui xe": "parking fee"
+    }
+   }
+  },
+  {
+   "regex": "^Loi he thong: (.*)$",
+   "vi": "Lỗi hệ thống: {1}",
+   "en": "System error: {1}",
+   "terms": {}
+  }
+ ]
+}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Camera, RefreshCw, X } from 'lucide-react';
+import { t } from '../i18n';
 
 // Full-screen live camera with a framing guide: a card outline for the CCCD, an oval for the selfie.
 // Returns a JPEG blob through onCapture. Needs a secure context (https or localhost) for getUserMedia.
@@ -19,7 +20,7 @@ export default function CameraCapture({ mode, title, onCapture, onClose }) {
       setError('');
       streamRef.current?.getTracks().forEach((t) => t.stop());
       if (!navigator.mediaDevices?.getUserMedia) {
-        setError('Trình duyệt không hỗ trợ mở camera. Hãy dùng nút "Chọn ảnh có sẵn".');
+        setError(t('Trình duyệt không hỗ trợ mở camera. Hãy dùng nút "Chọn ảnh có sẵn".'));
         return;
       }
       try {
@@ -40,8 +41,10 @@ export default function CameraCapture({ mode, title, onCapture, onClose }) {
         const denied = err?.name === 'NotAllowedError' || err?.name === 'SecurityError';
         setError(
           denied
-            ? 'Bạn chưa cho phép dùng camera. Bấm biểu tượng ổ khóa trên thanh địa chỉ để cho phép, rồi thử lại.'
-            : 'Không mở được camera trên thiết bị này. Hãy dùng nút "Chọn ảnh có sẵn".'
+            ? t(
+            'Bạn chưa cho phép dùng camera. Bấm biểu tượng ổ khóa trên thanh địa chỉ để cho phép, rồi thử lại.'
+          )
+            : t('Không mở được camera trên thiết bị này. Hãy dùng nút "Chọn ảnh có sẵn".')
         );
       }
     }
@@ -91,14 +94,14 @@ export default function CameraCapture({ mode, title, onCapture, onClose }) {
     <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[60] flex flex-col bg-gray-950 text-white">
       <div className="flex items-center justify-between px-4 py-3">
         <p className="font-semibold">{title}</p>
-        <button type="button" onClick={onClose} aria-label="Đóng camera" className="rounded-full p-2 hover:bg-white/10">
+        <button type="button" onClick={onClose} aria-label={t('Đóng camera')} className="rounded-full p-2 hover:bg-white/10">
           <X size={22} />
         </button>
       </div>
 
       <div className="relative min-h-0 flex-1 overflow-hidden">
         {shot ? (
-          <img src={shot.url} alt="Ảnh vừa chụp" className="h-full w-full object-contain" />
+          <img src={shot.url} alt={t('Ảnh vừa chụp')} className="h-full w-full object-contain" />
         ) : (
           <>
             <video
@@ -118,8 +121,8 @@ export default function CameraCapture({ mode, title, onCapture, onClose }) {
             </div>
             <p className="pointer-events-none absolute inset-x-0 bottom-4 px-6 text-center text-sm text-white/90">
               {mode === 'face'
-                ? 'Đưa khuôn mặt vào khung oval, nhìn thẳng camera'
-                : 'Đặt mặt trước CCCD vừa khít khung, không bị lóa'}
+                ? t('Đưa khuôn mặt vào khung oval, nhìn thẳng camera')
+                : t('Đặt mặt trước CCCD vừa khít khung, không bị lóa')}
             </p>
             {error && (
               <div className="absolute inset-0 flex items-center justify-center bg-gray-950 p-8 text-center">
@@ -137,23 +140,19 @@ export default function CameraCapture({ mode, title, onCapture, onClose }) {
               type="button"
               onClick={() => setShot(null)}
               className="rounded-xl border border-white/40 px-5 py-3 text-sm font-semibold hover:bg-white/10"
-            >
-              Chụp lại
-            </button>
+            >{t('Chụp lại')}</button>
             <button
               type="button"
               onClick={() => onCapture(shot.blob)}
               className="rounded-xl bg-white px-6 py-3 text-sm font-semibold text-gray-950 hover:bg-gray-100"
-            >
-              Dùng ảnh này
-            </button>
+            >{t('Dùng ảnh này')}</button>
           </>
         ) : (
           <>
             <button
               type="button"
               onClick={() => setFacing((f) => (f === 'user' ? 'environment' : 'user'))}
-              aria-label="Đổi camera trước/sau"
+              aria-label={t('Đổi camera trước/sau')}
               className="rounded-full border border-white/40 p-3 hover:bg-white/10"
             >
               <RefreshCw size={20} />
@@ -162,7 +161,7 @@ export default function CameraCapture({ mode, title, onCapture, onClose }) {
               type="button"
               onClick={capture}
               disabled={!ready || Boolean(error)}
-              aria-label="Chụp ảnh"
+              aria-label={t('Chụp ảnh')}
               className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-gray-950 ring-4 ring-white/30 disabled:opacity-40"
             >
               <Camera size={26} />

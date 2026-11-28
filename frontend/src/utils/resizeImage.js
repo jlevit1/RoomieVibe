@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 // Phone photos are often 4-10 MB; the ID reader only needs ~1600 px and caps uploads at 5 MB.
 // Re-encode in the browser so uploads stay small and fast.
 export async function resizeImage(file, maxSize = 1600, quality = 0.88) {
@@ -9,6 +10,6 @@ export async function resizeImage(file, maxSize = 1600, quality = 0.88) {
   canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close?.();
   return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Không xử lý được ảnh'))), 'image/jpeg', quality);
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error(t('Không xử lý được ảnh')))), 'image/jpeg', quality);
   });
 }

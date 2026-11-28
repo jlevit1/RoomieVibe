@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { lang } from '../i18n';
 
 // Set VITE_API_URL when building for a deployed backend, e.g. https://roomievibe-api.onrender.com/api
 export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8080/api').replace(/\/+$/, '');
@@ -12,6 +13,8 @@ api.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  // the backend answers error messages in this language
+  config.headers['Accept-Language'] = lang;
   return config;
 });
 

@@ -4,6 +4,7 @@ import { ArrowDownRight, ArrowUpRight, ChevronRight } from 'lucide-react';
 import { getStats, getAnalytics } from '../../services/adminService';
 import { DualTrendAreaChart, TrendBarChart, ListingStatusBreakdown } from '../../components/admin/AnalyticsCharts';
 import PeriodSelect from '../../components/admin/PeriodSelect';
+import { t } from '../../i18n';
 
 function sumBy(points, key) {
   return points.reduce((sum, p) => sum + Number(p[key] || 0), 0);
@@ -26,21 +27,26 @@ function formatNumber(value) {
 }
 
 function formatMoney(value) {
-  if (value >= 1_000_000_000) return `${(value / 1_000_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} tỷ đ`;
-  if (value >= 1_000_000) return `${(value / 1_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} triệu đ`;
-  return `${formatNumber(value)} đ`;
+  if (value >= 1_000_000_000) return t('{0} tỷ đ', [
+    (value / 1_000_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })
+  ]);
+  if (value >= 1_000_000) return t(
+    '{0} triệu đ',
+    [(value / 1_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })]
+  );
+  return t('{0} đ', [formatNumber(value)]);
 }
 
 function Trend({ trend }) {
   if (!trend) {
-    return <p className="mt-1 text-sm text-gray-500">Chưa đủ dữ liệu so sánh</p>;
+    return <p className="mt-1 text-sm text-gray-500">{t('Chưa đủ dữ liệu so sánh')}</p>;
   }
   const Icon = trend.up ? ArrowUpRight : ArrowDownRight;
   return (
     <p className={`mt-1 flex items-center gap-1 text-sm ${trend.up ? 'text-emerald-700' : 'text-red-700'}`}>
       <Icon size={15} />
       <span className="font-semibold">{trend.pct}%</span>
-      <span className="hidden text-gray-500 sm:inline">so với nửa đầu kỳ</span>
+      <span className="hidden text-gray-500 sm:inline">{t('so với nửa đầu kỳ')}</span>
     </p>
   );
 }
@@ -80,45 +86,47 @@ export default function Dashboard() {
   const kpis = ready && [
     {
       key: 'totalUsers',
-      label: 'Người dùng',
+      label: t('Người dùng'),
       value: formatNumber(stats.totalUsers),
       trend: computeTrend(analytics.userSignups, 'count'),
     },
     {
       key: 'totalLandlords',
-      label: 'Chủ nhà',
+      label: t('Chủ nhà'),
       value: formatNumber(stats.totalLandlords),
-      note: `${Math.round((stats.totalLandlords / Math.max(stats.totalUsers, 1)) * 100)}% tổng người dùng`,
+      note: t(
+        '{0}% tổng người dùng',
+        [Math.round((stats.totalLandlords / Math.max(stats.totalUsers, 1)) * 100)]
+      ),
     },
     {
       key: 'totalListings',
-      label: 'Tin đăng',
+      label: t('Tin đăng'),
       value: formatNumber(stats.totalListings),
       trend: computeTrend(analytics.listingSignups, 'count'),
     },
     {
       key: 'walletTopUps',
-      label: `Nạp ví ${days} ngày`,
+      label: t('Nạp ví {0} ngày', [days]),
       value: formatMoney(walletTotal),
       trend: computeTrend(analytics.walletTopUps, 'amount'),
     },
   ];
 
   const todo = [
-    { to: '/admin/pending', label: 'Tin đăng chờ duyệt', value: outlet?.counts?.pending ?? stats?.pendingListings ?? 0 },
-    { to: '/admin/disputes', label: 'Tranh chấp đặt cọc', value: outlet?.counts?.disputes ?? 0 },
+    { to: '/admin/pending', label: t('Tin đăng chờ duyệt'), value: outlet?.counts?.pending ?? stats?.pendingListings ?? 0 },
+    { to: '/admin/disputes', label: t('Tranh chấp đặt cọc'), value: outlet?.counts?.disputes ?? 0 },
   ];
 
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="page-title">Tổng quan</h1>
-          <p className="mt-1 text-gray-600">Số liệu cập nhật theo thời gian thực từ hệ thống.</p>
+          <h1 className="page-title">{t('Tổng quan')}</h1>
+          <p className="mt-1 text-gray-600">{t('Số liệu cập nhật theo thời gian thực từ hệ thống.')}</p>
         </div>
         <PeriodSelect value={days} onChange={setDays} />
       </div>
-
       <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-gray-200 bg-gray-200 lg:grid-cols-4">
         {ready
           ? kpis.map((k) => (
@@ -136,10 +144,9 @@ export default function Dashboard() {
               </div>
             ))}
       </div>
-
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="surface p-5">
-          <h2 className="font-semibold text-gray-900">Việc cần xử lý</h2>
+          <h2 className="font-semibold text-gray-900">{t('Việc cần xử lý')}</h2>
           <ul className="mt-3 divide-y divide-gray-100">
             {todo.map((t) => (
               <li key={t.to}>
@@ -158,7 +165,7 @@ export default function Dashboard() {
             ))}
           </ul>
           {todo.every((t) => t.value === 0) && (
-            <p className="mt-2 text-sm text-gray-500">Không còn việc tồn đọng.</p>
+            <p className="mt-2 text-sm text-gray-500">{t('Không còn việc tồn đọng.')}</p>
           )}
         </div>
 
@@ -175,9 +182,7 @@ export default function Dashboard() {
           <div className="h-64 animate-pulse rounded-2xl border border-gray-200 bg-white lg:col-span-2" />
         )}
       </div>
-
-      <h2 className="mt-10 text-lg font-semibold text-gray-900">Hoạt động {days} ngày gần đây</h2>
-
+      <h2 className="mt-10 text-lg font-semibold text-gray-900">{t('Hoạt động ')}{days}{t(' ngày gần đây')}</h2>
       {loadingAnalytics || !analytics ? (
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="h-72 animate-pulse rounded-2xl border border-gray-200 bg-white" />
@@ -186,19 +191,19 @@ export default function Dashboard() {
       ) : (
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
           <TrendBarChart
-            title="Nạp tiền vào ví"
-            desc="Tổng tiền nạp mỗi ngày"
+            title={t('Nạp tiền vào ví')}
+            desc={t('Tổng tiền nạp mỗi ngày')}
             data={analytics.walletTopUps}
-            valueLabel="Nạp tiền"
+            valueLabel={t('Nạp tiền')}
           />
           <DualTrendAreaChart
-            title="Người dùng và tin đăng mới"
-            desc="Số lượt tạo mới mỗi ngày"
+            title={t('Người dùng và tin đăng mới')}
+            desc={t('Số lượt tạo mới mỗi ngày')}
             data={signupsByDay}
             seriesA="users"
             seriesB="listings"
-            labelA="Người dùng"
-            labelB="Tin đăng"
+            labelA={t('Người dùng')}
+            labelB={t('Tin đăng')}
           />
         </div>
       )}

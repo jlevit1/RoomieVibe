@@ -39,7 +39,7 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", LocalDateTime.now().toString());
         body.put("status", HttpStatus.FORBIDDEN.value());
-        body.put("message", ex.getMessage());
+        body.put("message", MessageTranslator.translate(ex.getMessage()));
         body.put("code", "EMAIL_NOT_VERIFIED");
         body.put("email", ex.getEmail());
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(body);
@@ -73,7 +73,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<?> handleValidation(MethodArgumentNotValidException ex) {
         Map<String, String> errors = new HashMap<>();
         ex.getBindingResult().getFieldErrors()
-                .forEach(err -> errors.put(err.getField(), err.getDefaultMessage()));
+                .forEach(err -> errors.put(err.getField(), MessageTranslator.translate(err.getDefaultMessage())));
         return build(HttpStatus.BAD_REQUEST, "Du lieu khong hop le", errors);
     }
 
@@ -86,14 +86,14 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(Map.of(
                 "timestamp", LocalDateTime.now().toString(),
                 "status", status.value(),
-                "message", message));
+                "message", MessageTranslator.translate(message)));
     }
 
     private ResponseEntity<?> build(HttpStatus status, String message, Map<String, String> errors) {
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", LocalDateTime.now().toString());
         body.put("status", status.value());
-        body.put("message", message);
+        body.put("message", MessageTranslator.translate(message));
         body.put("errors", errors);
         return ResponseEntity.status(status).body(body);
     }

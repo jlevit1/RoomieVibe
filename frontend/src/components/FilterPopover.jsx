@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, X } from 'lucide-react';
 import { filterPillClass } from '../constants/filters';
+import { t } from '../i18n';
 
 const DESKTOP_QUERY = '(min-width: 640px)';
 
@@ -78,7 +79,7 @@ export default function FilterPopover({ label, title, active, open, onToggle, on
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="Đóng"
+                  aria-label={t('Đóng')}
                   className="-mr-2 rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
                 >
                   <X size={18} />

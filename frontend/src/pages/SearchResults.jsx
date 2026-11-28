@@ -14,25 +14,26 @@ import { AMENITY_LABELS } from '../constants/amenities';
 import { PROVINCE_NAMES, stripUnitPrefix, useAdminUnits } from '../data/adminUnits';
 import AreaSelect from '../components/AreaSelect';
 import { useFavorites } from '../hooks/useFavorites';
+import { t } from '../i18n';
 
 const SORT_OPTIONS = [
-  { value: 'createdAt,desc', label: 'Mới nhất' },
-  { value: 'price,asc', label: 'Giá thấp đến cao' },
-  { value: 'price,desc', label: 'Giá cao đến thấp' },
-  { value: 'area,desc', label: 'Diện tích lớn nhất' },
+  { value: 'createdAt,desc', label: t('Mới nhất') },
+  { value: 'price,asc', label: t('Giá thấp đến cao') },
+  { value: 'price,desc', label: t('Giá cao đến thấp') },
+  { value: 'area,desc', label: t('Diện tích lớn nhất') },
 ];
 
 const VIEW_OPTIONS = [
-  { value: 'list', label: 'Danh sách' },
-  { value: 'map', label: 'Bản đồ' },
+  { value: 'list', label: t('Danh sách') },
+  { value: 'map', label: t('Bản đồ') },
 ];
 
 const FILTER_KEYS = ['city', 'district', 'ward', 'minPrice', 'maxPrice', 'minArea', 'maxArea', 'amenities'];
 
 function areaLabel(min, max) {
   if (min && max) return `${min} - ${max} m²`;
-  if (min) return `Từ ${min} m²`;
-  if (max) return `Dưới ${max} m²`;
+  if (min) return t('Từ {0} m²', [min]);
+  if (max) return t('Dưới {0} m²', [max]);
   return '';
 }
 
@@ -143,9 +144,9 @@ export default function SearchResults() {
   const moreCount = [minArea || maxArea].filter(Boolean).length + amenities.length;
   const hasFilters = FILTER_KEYS.some((key) => params[key]);
 
-  let heading = 'Phòng trọ cho thuê';
-  if (areaName && city) heading = `Phòng trọ ${areaName}, ${city}`;
-  else if (city) heading = `Phòng trọ tại ${city}`;
+  let heading = t('Phòng trọ cho thuê');
+  if (areaName && city) heading = t('Phòng trọ {0}, {1}', [areaName, city]);
+  else if (city) heading = t('Phòng trọ tại {0}', [city]);
 
   const showMap = view === 'map';
 
@@ -153,13 +154,9 @@ export default function SearchResults() {
     <div>
       <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-gray-500">
-          <Link to="/" className="hover:text-gray-900">
-            Trang chủ
-          </Link>
+          <Link to="/" className="hover:text-gray-900">{t('Trang chủ')}</Link>
           <span aria-hidden="true">/</span>
-          <Link to="/search" className={city ? 'hover:text-gray-900' : 'text-gray-900'}>
-            Phòng trọ
-          </Link>
+          <Link to="/search" className={city ? 'hover:text-gray-900' : 'text-gray-900'}>{t('Phòng trọ')}</Link>
           {city && (
             <>
               <span aria-hidden="true">/</span>
@@ -169,11 +166,11 @@ export default function SearchResults() {
         </nav>
         <h1 className="page-title mt-3">{heading}</h1>
         <p className="mt-1 text-gray-600">
-          {loading ? 'Đang tìm phòng...' : `${data.totalElements} phòng đang cho thuê`}
+          {loading ? t('Đang tìm phòng...') : t('{0} phòng đang cho thuê', [data.totalElements])}
           {mergedInto && (
             <span className="text-gray-500">
               {' '}
-              · {city} cũ, từ 01/07/2025 thuộc{' '}
+              · {city}{t(' cũ, từ 01/07/2025 thuộc')}{' '}
               <Link to={`/search?city=${encodeURIComponent(mergedInto)}`} className="link-accent">
                 {mergedInto}
               </Link>
@@ -181,14 +178,13 @@ export default function SearchResults() {
           )}
         </p>
       </div>
-
       {/* Filter bar */}
       <div className="sticky top-16 z-20 mt-5 border-y border-gray-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:px-6">
           <div className="scrollbar-hide -mx-4 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
             <FilterPopover
-              label={city ? areaName || city : 'Khu vực'}
-              title="Khu vực"
+              label={city ? areaName || city : t('Khu vực')}
+              title={t('Khu vực')}
               active={Boolean(city)}
               open={openPopover === 'area'}
               onToggle={() => setOpenPopover(openPopover === 'area' ? null : 'area')}
@@ -196,13 +192,11 @@ export default function SearchResults() {
             >
               <div className="space-y-4">
                 <div>
-                  <label htmlFor="pop-city" className="field-label">
-                    Tỉnh/thành phố
-                  </label>
+                  <label htmlFor="pop-city" className="field-label">{t('Tỉnh/thành phố')}</label>
                   <SearchableSelect
                     id="pop-city"
                     name="city"
-                    placeholder="Toàn quốc"
+                    placeholder={t('Toàn quốc')}
                     value={areaDraft.city}
                     onChange={(e) => setAreaDraft({ city: e.target.value, district: '', ward: '' })}
                     options={PROVINCE_NAMES}
@@ -210,9 +204,7 @@ export default function SearchResults() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="pop-area" className="field-label">
-                    Phường/xã hoặc quận cũ
-                  </label>
+                  <label htmlFor="pop-area" className="field-label">{t('Phường/xã hoặc quận cũ')}</label>
                   <AreaSelect
                     id="pop-area"
                     city={areaDraft.city}
@@ -227,23 +219,19 @@ export default function SearchResults() {
                     type="button"
                     className="btn-secondary"
                     onClick={() => updateParams({ city: '', district: '', ward: '' })}
-                  >
-                    Xóa
-                  </button>
+                  >{t('Xóa')}</button>
                   <button
                     type="button"
                     className="btn-primary flex-1"
                     onClick={() => updateParams({ city: areaDraft.city, district: areaDraft.district, ward: areaDraft.ward })}
-                  >
-                    Áp dụng
-                  </button>
+                  >{t('Áp dụng')}</button>
                 </div>
               </div>
             </FilterPopover>
 
             <FilterPopover
-              label={minPrice || maxPrice ? priceRangeLabel(minPrice, maxPrice) : 'Mức giá'}
-              title="Mức giá"
+              label={minPrice || maxPrice ? priceRangeLabel(minPrice, maxPrice) : t('Mức giá')}
+              title={t('Mức giá')}
               active={Boolean(minPrice || maxPrice)}
               open={openPopover === 'price'}
               onToggle={() => setOpenPopover(openPopover === 'price' ? null : 'price')}
@@ -257,21 +245,19 @@ export default function SearchResults() {
                   onSelect={(band) => setPriceDraft({ minPrice: band.min, maxPrice: band.max })}
                 />
                 <div>
-                  <label htmlFor="pop-min-price" className="field-label">
-                    Hoặc nhập khoảng giá
-                  </label>
+                  <label htmlFor="pop-min-price" className="field-label">{t('Hoặc nhập khoảng giá')}</label>
                   <div className="flex items-center gap-2">
                     <CurrencyInput
                       id="pop-min-price"
-                      placeholder="Từ"
+                      placeholder={t('Từ')}
                       value={priceDraft.minPrice}
                       onChange={(e) => setPriceDraft({ ...priceDraft, minPrice: e.target.value })}
                       className="field-input min-w-0"
                     />
                     <span className="text-gray-400">-</span>
                     <CurrencyInput
-                      aria-label="Giá tối đa"
-                      placeholder="Đến"
+                      aria-label={t('Giá tối đa')}
+                      placeholder={t('Đến')}
                       value={priceDraft.maxPrice}
                       onChange={(e) => setPriceDraft({ ...priceDraft, maxPrice: e.target.value })}
                       className="field-input min-w-0"
@@ -279,12 +265,8 @@ export default function SearchResults() {
                   </div>
                 </div>
                 <div className="flex gap-2 pt-1">
-                  <button type="button" className="btn-secondary" onClick={() => updateParams({ minPrice: '', maxPrice: '' })}>
-                    Xóa
-                  </button>
-                  <button type="button" className="btn-primary flex-1" onClick={() => updateParams(priceDraft)}>
-                    Áp dụng
-                  </button>
+                  <button type="button" className="btn-secondary" onClick={() => updateParams({ minPrice: '', maxPrice: '' })}>{t('Xóa')}</button>
+                  <button type="button" className="btn-primary flex-1" onClick={() => updateParams(priceDraft)}>{t('Áp dụng')}</button>
                 </div>
               </div>
             </FilterPopover>
@@ -294,15 +276,15 @@ export default function SearchResults() {
               onClick={() => setMoreOpen(true)}
               className={filterPillClass(moreCount > 0)}
             >
-              <SlidersHorizontal size={15} /> Bộ lọc khác{moreCount > 0 ? ` (${moreCount})` : ''}
+              <SlidersHorizontal size={15} />{t(' Bộ lọc khác')}{moreCount > 0 ? ` (${moreCount})` : ''}
             </button>
 
             <label className="ml-1 flex flex-shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-gray-300 bg-white py-2 pl-4 pr-3 text-sm text-gray-600">
-              <span className="hidden sm:inline">Sắp xếp</span>
+              <span className="hidden sm:inline">{t('Sắp xếp')}</span>
               <select
                 value={sort}
                 onChange={(e) => updateParams({ sort: e.target.value })}
-                aria-label="Sắp xếp"
+                aria-label={t('Sắp xếp')}
                 className="cursor-pointer bg-transparent font-medium text-gray-900 focus:outline-none"
               >
                 {SORT_OPTIONS.map((opt) => (
@@ -314,7 +296,7 @@ export default function SearchResults() {
             </label>
           </div>
 
-          <div role="group" aria-label="Kiểu hiển thị" className="hidden flex-shrink-0 rounded-xl bg-gray-100 p-1 md:flex">
+          <div role="group" aria-label={t('Kiểu hiển thị')} className="hidden flex-shrink-0 rounded-xl bg-gray-100 p-1 md:flex">
             {VIEW_OPTIONS.map((opt) => (
               <button
                 key={opt.value}
@@ -331,7 +313,6 @@ export default function SearchResults() {
           </div>
         </div>
       </div>
-
       {activeChips.length > 0 && (
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 pt-4 sm:px-6">
           {activeChips.map((chip) => (
@@ -339,18 +320,15 @@ export default function SearchResults() {
               key={chip.key}
               type="button"
               onClick={() => updateParams(chip.clear)}
-              aria-label={`Bỏ lọc ${chip.label}`}
+              aria-label={t('Bỏ lọc {0}', [chip.label])}
               className="flex items-center gap-1.5 rounded-full bg-gray-100 py-1.5 pl-3.5 pr-2.5 text-sm text-gray-800 transition-colors hover:bg-gray-200"
             >
               {chip.label} <X size={14} className="text-gray-500" />
             </button>
           ))}
-          <button type="button" onClick={clearAll} className="ml-1 text-sm link-accent">
-            Xóa tất cả
-          </button>
+          <button type="button" onClick={clearAll} className="ml-1 text-sm link-accent">{t('Xóa tất cả')}</button>
         </div>
       )}
-
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         <div className="mb-4 flex rounded-xl bg-gray-100 p-1 md:hidden">
           {VIEW_OPTIONS.map((opt) => (
@@ -392,12 +370,10 @@ export default function SearchResults() {
 
             {!loading && data.content.length === 0 && (
               <div className="rounded-2xl border border-dashed border-gray-300 px-6 py-16 text-center">
-                <p className="font-semibold text-gray-900">Chưa có phòng nào khớp bộ lọc này</p>
-                <p className="mt-1 text-sm text-gray-600">Thử nới khoảng giá hoặc chọn khu vực rộng hơn.</p>
+                <p className="font-semibold text-gray-900">{t('Chưa có phòng nào khớp bộ lọc này')}</p>
+                <p className="mt-1 text-sm text-gray-600">{t('Thử nới khoảng giá hoặc chọn khu vực rộng hơn.')}</p>
                 {hasFilters && (
-                  <button type="button" onClick={clearAll} className="btn-secondary mt-5">
-                    Xóa bộ lọc
-                  </button>
+                  <button type="button" onClick={clearAll} className="btn-secondary mt-5">{t('Xóa bộ lọc')}</button>
                 )}
               </div>
             )}
@@ -422,7 +398,6 @@ export default function SearchResults() {
           </div>
         </div>
       </div>
-
       <FilterModal
         isOpen={moreOpen}
         onClose={() => setMoreOpen(false)}

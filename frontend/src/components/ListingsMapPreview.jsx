@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Layers } from 'lucide-react';
 import goongjs from '@goongmaps/goong-js';
 import '@goongmaps/goong-js/dist/goong-js.css';
+import { t } from '../i18n';
 
 const MAPTILES_KEY = import.meta.env.VITE_GOONG_MAPTILES_KEY;
 const STYLE_URLS = {
@@ -34,14 +35,15 @@ function escapeHtml(text) {
 function popupHtml(listing) {
   const price = new Intl.NumberFormat('vi-VN').format(listing.price);
   const thumb = listing.thumbnailUrl || listing.imageUrls?.[0];
-  return `
-    <a href="/listings/${listing.id}" style="display:block;min-width:180px;text-decoration:none;color:inherit;font-family:inherit">
-      ${thumb ? `<img src="${escapeHtml(thumb)}" style="width:100%;height:96px;object-fit:cover;border-radius:8px 8px 0 0;display:block" />` : ''}
-      <div style="padding:8px 10px">
-        <p style="margin:0;font-size:12px;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(listing.title)}</p>
-        <p style="margin:2px 0 0;font-size:13px;font-weight:700;color:#f97316">${price} đ/tháng</p>
-      </div>
-    </a>`;
+  return t(
+    '\n    <a href="/listings/{0}" style="display:block;min-width:180px;text-decoration:none;color:inherit;font-family:inherit">\n      {1}\n      <div style="padding:8px 10px">\n        <p style="margin:0;font-size:12px;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{2}</p>\n        <p style="margin:2px 0 0;font-size:13px;font-weight:700;color:#f97316">{3} đ/tháng</p>\n      </div>\n    </a>',
+    [
+      listing.id,
+      thumb ? `<img src="${escapeHtml(thumb)}" style="width:100%;height:96px;object-fit:cover;border-radius:8px 8px 0 0;display:block" />` : '',
+      escapeHtml(listing.title),
+      price
+    ]
+  );
 }
 
 const PRICE_MARKER_CLASS =
@@ -279,19 +281,11 @@ export default function ListingsMapPreview({ listings, focus = null, priceMarker
   const hasPoints = listings.some((l) => l.latitude != null && l.longitude != null) || focus != null;
 
   if (!MAPTILES_KEY) {
-    return (
-      <div className={`${className} flex items-center justify-center rounded-2xl bg-gray-50 text-sm text-gray-500`}>
-        Bản đồ chưa được cấu hình
-      </div>
-    );
+    return (<div className={`${className} flex items-center justify-center rounded-2xl bg-gray-50 text-sm text-gray-500`}>{t('Bản đồ chưa được cấu hình')}</div>);
   }
 
   if (!hasPoints) {
-    return (
-      <div className={`${className} flex items-center justify-center rounded-2xl bg-gray-50 text-sm text-gray-500`}>
-        Chưa có tin đăng nào có tọa độ để hiển thị.
-      </div>
-    );
+    return (<div className={`${className} flex items-center justify-center rounded-2xl bg-gray-50 text-sm text-gray-500`}>{t('Chưa có tin đăng nào có tọa độ để hiển thị.')}</div>);
   }
 
   return (
@@ -303,7 +297,7 @@ export default function ListingsMapPreview({ listings, focus = null, priceMarker
         className="absolute left-2.5 top-2.5 z-10 flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-md transition-colors hover:border-blue-300 hover:text-blue-600"
       >
         <Layers size={13} />
-        {styleMode === 'street' ? 'Vệ tinh' : 'Bản đồ thường'}
+        {styleMode === 'street' ? t('Vệ tinh') : t('Bản đồ thường')}
       </button>
     </div>
   );

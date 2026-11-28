@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import goongjs from '@goongmaps/goong-js';
 import '@goongmaps/goong-js/dist/goong-js.css';
+import { t } from '../i18n';
 
 const MAPTILES_KEY = import.meta.env.VITE_GOONG_MAPTILES_KEY;
 const STYLE_URL = 'https://tiles.goong.io/assets/goong_map_web.json';
@@ -76,18 +77,12 @@ export default function ListingMap({ latitude, longitude, route = null, classNam
     return (
       <div
         className={`${className} flex items-center justify-center rounded-2xl bg-gradient-to-br from-blue-100 via-blue-50 to-white text-sm text-blue-700`}
-      >
-        Chưa có tọa độ cho vị trí này
-      </div>
+      >{t('Chưa có tọa độ cho vị trí này')}</div>
     );
   }
 
   if (!MAPTILES_KEY) {
-    return (
-      <div className={`${className} flex items-center justify-center rounded-2xl bg-gray-50 text-sm text-gray-500`}>
-        Bản đồ chưa được cấu hình
-      </div>
-    );
+    return (<div className={`${className} flex items-center justify-center rounded-2xl bg-gray-50 text-sm text-gray-500`}>{t('Bản đồ chưa được cấu hình')}</div>);
   }
 
   return <div ref={containerRef} className={`${className} overflow-hidden rounded-2xl`} />;

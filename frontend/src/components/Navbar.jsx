@@ -18,48 +18,50 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { getMyIdentityVerification } from '../services/identityService';
 import NotificationBell from './NotificationBell';
+import LanguageSwitch from './LanguageSwitch';
+import { t } from '../i18n';
 
 const PRIMARY_LINKS = [
-  { to: '/search', label: 'Phòng trọ', isActive: (path) => path === '/search' || /^\/listings\/\d+$/.test(path) },
-  { to: '/roommates', label: 'Ở ghép', isActive: (path) => path.startsWith('/roommates') },
-  { to: '/ai-search', label: 'Trợ lý AI', isActive: (path) => path === '/ai-search' },
+  { to: '/search', label: t('Phòng trọ'), isActive: (path) => path === '/search' || /^\/listings\/\d+$/.test(path) },
+  { to: '/roommates', label: t('Ở ghép'), isActive: (path) => path.startsWith('/roommates') },
+  { to: '/ai-search', label: t('Trợ lý AI'), isActive: (path) => path === '/ai-search' },
 ];
 
-const ROLE_LABELS = { LANDLORD: 'Chủ nhà', USER: 'Người thuê', ADMIN: 'Quản trị viên' };
+const ROLE_LABELS = { LANDLORD: t('Chủ nhà'), USER: t('Người thuê'), ADMIN: t('Quản trị viên') };
 
 function accountGroups(user) {
   return [
     ...(user.role === 'LANDLORD'
       ? [
           {
-            label: 'Cho thuê',
+            label: t('Cho thuê'),
             items: [
-              { to: '/listings/mine', label: 'Tin đăng của tôi', icon: LayoutList },
-              { to: '/billing', label: 'Thu tiền phòng', icon: ReceiptText },
-              { to: '/account/verify', label: 'Xác minh danh tính', icon: ShieldCheck, verify: true },
+              { to: '/listings/mine', label: t('Tin đăng của tôi'), icon: LayoutList },
+              { to: '/billing', label: t('Thu tiền phòng'), icon: ReceiptText },
+              { to: '/account/verify', label: t('Xác minh danh tính'), icon: ShieldCheck, verify: true },
             ],
           },
         ]
       : []),
     ...(user.role === 'ADMIN'
-      ? [{ label: 'Quản trị', items: [{ to: '/admin', label: 'Trang quản trị', icon: LayoutDashboard }] }]
+      ? [{ label: t('Quản trị'), items: [{ to: '/admin', label: t('Trang quản trị'), icon: LayoutDashboard }] }]
       : []),
     {
-      label: 'Cá nhân',
+      label: t('Cá nhân'),
       items: [
-        { to: '/favorites', label: 'Phòng đã lưu', icon: Heart },
-        { to: '/messages', label: 'Tin nhắn', icon: MessageCircle },
-        { to: '/wallet', label: 'Ví của tôi', icon: Wallet },
-        ...(user.role === 'USER' ? [{ to: '/bills', label: 'Hóa đơn tiền phòng', icon: ReceiptText }] : []),
-        { to: '/roommates/profile', label: 'Hồ sơ ở ghép', icon: Users },
+        { to: '/favorites', label: t('Phòng đã lưu'), icon: Heart },
+        { to: '/messages', label: t('Tin nhắn'), icon: MessageCircle },
+        { to: '/wallet', label: t('Ví của tôi'), icon: Wallet },
+        ...(user.role === 'USER' ? [{ to: '/bills', label: t('Hóa đơn tiền phòng'), icon: ReceiptText }] : []),
+        { to: '/roommates/profile', label: t('Hồ sơ ở ghép'), icon: Users },
       ],
     },
   ];
 }
 
 const VERIFY_PILLS = {
-  APPROVED: { text: 'Đã xác minh', className: 'bg-emerald-50 text-emerald-700' },
-  NONE: { text: 'Chưa xác minh', className: 'bg-amber-50 text-amber-700' },
+  APPROVED: { text: t('Đã xác minh'), className: 'bg-emerald-50 text-emerald-700' },
+  NONE: { text: t('Chưa xác minh'), className: 'bg-amber-50 text-amber-700' },
 };
 
 /* Shared by the desktop dropdown and the mobile panel so both list the same links. */
@@ -84,11 +86,11 @@ function AccountMenuItems({ user, verifyStatus, onLogout, itemClass }) {
       <div className="mt-1 border-t border-gray-100 pt-1">
         <Link to="/account/password" role="menuitem" className={`${itemClass} text-gray-700 hover:text-gray-900`}>
           <KeyRound size={17} className="flex-shrink-0 text-gray-500" />
-          <span className="flex-1">Đổi mật khẩu</span>
+          <span className="flex-1">{t('Đổi mật khẩu')}</span>
         </Link>
         <button type="button" role="menuitem" onClick={onLogout} className={`${itemClass} w-full text-left text-red-600`}>
           <LogOut size={17} className="flex-shrink-0" />
-          <span className="flex-1">Đăng xuất</span>
+          <span className="flex-1">{t('Đăng xuất')}</span>
         </button>
       </div>
     </>
@@ -173,17 +175,12 @@ export default function Navbar() {
         </div>
 
         <div className="hidden items-center gap-5 md:flex">
+          <LanguageSwitch />
           {!user && (
             <>
-              <Link to="/register" className="text-sm font-medium text-gray-600 transition-colors hover:text-gray-900">
-                Đăng tin cho thuê
-              </Link>
-              <Link to="/login" className="text-sm font-medium text-gray-600 transition-colors hover:text-gray-900">
-                Đăng nhập
-              </Link>
-              <Link to="/register" className={PRIMARY_BUTTON_CLASS}>
-                Đăng ký
-              </Link>
+              <Link to="/register" className="text-sm font-medium text-gray-600 transition-colors hover:text-gray-900">{t('Đăng tin cho thuê')}</Link>
+              <Link to="/login" className="text-sm font-medium text-gray-600 transition-colors hover:text-gray-900">{t('Đăng nhập')}</Link>
+              <Link to="/register" className={PRIMARY_BUTTON_CLASS}>{t('Đăng ký')}</Link>
             </>
           )}
 
@@ -192,19 +189,13 @@ export default function Navbar() {
               <Link
                 to="/listings/mine"
                 className="hidden text-sm font-medium text-gray-600 transition-colors hover:text-gray-900 lg:inline"
-              >
-                Tin của tôi
-              </Link>
-              <Link to="/listings/new" className={PRIMARY_BUTTON_CLASS}>
-                Đăng tin
-              </Link>
+              >{t('Tin của tôi')}</Link>
+              <Link to="/listings/new" className={PRIMARY_BUTTON_CLASS}>{t('Đăng tin')}</Link>
             </>
           )}
 
           {user?.role === 'ADMIN' && (
-            <Link to="/admin" className="text-sm font-medium text-gray-600 transition-colors hover:text-gray-900">
-              Quản trị
-            </Link>
+            <Link to="/admin" className="text-sm font-medium text-gray-600 transition-colors hover:text-gray-900">{t('Quản trị')}</Link>
           )}
 
           {user && <NotificationBell />}
@@ -216,7 +207,7 @@ export default function Navbar() {
                 onClick={() => setMenuOpen((o) => !o)}
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
-                aria-label="Tài khoản"
+                aria-label={t('Tài khoản')}
                 className={`flex items-center gap-1.5 rounded-full border py-1 pl-1 pr-2 outline-none transition-colors hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${
                   menuOpen ? 'border-gray-300 bg-gray-50' : 'border-gray-200'
                 }`}
@@ -257,11 +248,12 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-1 md:hidden">
+          <LanguageSwitch className="mr-1" />
           {user && <NotificationBell />}
           <button
             type="button"
             onClick={() => setMobileOpen((o) => !o)}
-            aria-label={mobileOpen ? 'Đóng menu' : 'Mở menu'}
+            aria-label={mobileOpen ? t('Đóng menu') : t('Mở menu')}
             aria-expanded={mobileOpen}
             className="flex h-10 w-10 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-gray-100"
           >
@@ -269,7 +261,6 @@ export default function Navbar() {
           </button>
         </div>
       </div>
-
       {mobileOpen && (
         <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-gray-200 bg-white px-4 pb-5 pt-2 md:hidden">
           <div className="divide-y divide-gray-100">
@@ -296,9 +287,7 @@ export default function Navbar() {
                 </div>
               </div>
               {isLandlord && (
-                <Link to="/listings/new" className="mx-2 my-2 block rounded-xl bg-blue-700 py-2.5 text-center text-sm font-semibold text-white">
-                  Đăng tin
-                </Link>
+                <Link to="/listings/new" className="mx-2 my-2 block rounded-xl bg-blue-700 py-2.5 text-center text-sm font-semibold text-white">{t('Đăng tin')}</Link>
               )}
               <AccountMenuItems
                 user={user}
@@ -313,16 +302,10 @@ export default function Navbar() {
                 <Link
                   to="/login"
                   className="flex-1 rounded-xl border border-gray-300 py-2.5 text-center text-sm font-semibold text-gray-800"
-                >
-                  Đăng nhập
-                </Link>
-                <Link to="/register" className="flex-1 rounded-xl bg-blue-700 py-2.5 text-center text-sm font-semibold text-white">
-                  Đăng ký
-                </Link>
+                >{t('Đăng nhập')}</Link>
+                <Link to="/register" className="flex-1 rounded-xl bg-blue-700 py-2.5 text-center text-sm font-semibold text-white">{t('Đăng ký')}</Link>
               </div>
-              <Link to="/register" className="block py-2 text-center text-sm font-medium text-gray-600">
-                Bạn là chủ nhà? Đăng tin cho thuê
-              </Link>
+              <Link to="/register" className="block py-2 text-center text-sm font-medium text-gray-600">{t('Bạn là chủ nhà? Đăng tin cho thuê')}</Link>
             </div>
           )}
         </div>

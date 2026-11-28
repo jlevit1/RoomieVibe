@@ -20,6 +20,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import com.example.project.exception.MessageTranslator;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -92,7 +93,7 @@ public class SecurityConfig {
                     Map<String, Object> body = Map.of(
                             "timestamp", LocalDateTime.now().toString(),
                             "status", HttpServletResponse.SC_UNAUTHORIZED,
-                            "message", "Chua dang nhap hoac phien da het han");
+                            "message", MessageTranslator.translate("Chua dang nhap hoac phien da het han", request));
                     response.getWriter().write(new ObjectMapper().writeValueAsString(body));
                 }))
                 .authenticationProvider(authenticationProvider())

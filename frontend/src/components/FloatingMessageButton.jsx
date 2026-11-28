@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useUnreadCount } from '../hooks/useUnreadCount';
 import ConversationList from './ConversationList';
 import ChatConversation from './ChatConversation';
+import { t } from '../i18n';
 
 const ICON_BUTTON = 'rounded-full p-1.5 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900';
 
@@ -53,7 +54,7 @@ export default function FloatingMessageButton() {
       {open && (
         <div
           role="dialog"
-          aria-label="Hộp chat"
+          aria-label={t('Hộp chat')}
           className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-white sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[34rem] sm:max-h-[calc(100dvh-8rem)] sm:w-[23rem] sm:rounded-2xl sm:border sm:border-gray-200 sm:shadow-[0_24px_56px_-16px_rgba(20,79,112,0.45)]"
         >
           {activeId ? (
@@ -67,11 +68,11 @@ export default function FloatingMessageButton() {
           ) : (
             <>
               <div className="flex items-center gap-1 border-b border-gray-200 px-4 py-3">
-                <h2 className="flex-1 text-lg font-bold tracking-tight text-gray-900">Tin nhắn</h2>
-                <Link to="/messages" aria-label="Mở trang Tin nhắn" className={ICON_BUTTON}>
+                <h2 className="flex-1 text-lg font-bold tracking-tight text-gray-900">{t('Tin nhắn')}</h2>
+                <Link to="/messages" aria-label={t('Mở trang Tin nhắn')} className={ICON_BUTTON}>
                   <Maximize2 size={16} />
                 </Link>
-                <button type="button" onClick={() => setOpen(false)} aria-label="Đóng hộp chat" className={ICON_BUTTON}>
+                <button type="button" onClick={() => setOpen(false)} aria-label={t('Đóng hộp chat')} className={ICON_BUTTON}>
                   <X size={18} />
                 </button>
               </div>
@@ -82,11 +83,10 @@ export default function FloatingMessageButton() {
           )}
         </div>
       )}
-
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        aria-label={open ? 'Thu gọn hộp chat' : 'Mở hộp chat'}
+        aria-label={open ? t('Thu gọn hộp chat') : t('Mở hộp chat')}
         aria-expanded={open}
         className={`fixed bottom-5 right-5 z-40 h-13 w-13 items-center justify-center rounded-full bg-blue-700 text-white shadow-[0_12px_28px_-8px_rgba(20,79,112,0.55)] transition-all hover:-translate-y-0.5 hover:bg-blue-800 active:translate-y-0 active:scale-95 sm:bottom-6 sm:right-6 ${
           open ? 'hidden sm:flex' : 'flex'

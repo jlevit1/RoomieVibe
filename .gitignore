@@ -49,3 +49,4 @@ backend/src/main/resources/application-local.properties
 deploy.local.properties
 *.sql.gz
 db-dump*.sql
+*.local.env

@@ -1,18 +1,19 @@
 import { formatMoney } from './utilityCosts';
+import { t } from '../i18n';
 
 export const BILL_STATUS = {
-  UNPAID: { label: 'Chưa thanh toán', className: 'bg-amber-50 text-amber-800' },
-  TRANSFER_REPORTED: { label: 'Chờ chủ nhà xác nhận', className: 'bg-blue-50 text-blue-800' },
-  PAID: { label: 'Đã thanh toán', className: 'bg-emerald-50 text-emerald-700' },
-  CANCELLED: { label: 'Đã hủy', className: 'bg-gray-100 text-gray-600' },
+  UNPAID: { label: t('Chưa thanh toán'), className: 'bg-amber-50 text-amber-800' },
+  TRANSFER_REPORTED: { label: t('Chờ chủ nhà xác nhận'), className: 'bg-blue-50 text-blue-800' },
+  PAID: { label: t('Đã thanh toán'), className: 'bg-emerald-50 text-emerald-700' },
+  CANCELLED: { label: t('Đã hủy'), className: 'bg-gray-100 text-gray-600' },
 };
 
-export const OVERDUE_STATUS = { label: 'Quá hạn', className: 'bg-red-50 text-red-700' };
+export const OVERDUE_STATUS = { label: t('Quá hạn'), className: 'bg-red-50 text-red-700' };
 
 export const PAYMENT_METHOD_LABELS = {
-  WALLET: 'Ví RoomieVibe',
-  BANK_TRANSFER: 'Chuyển khoản ngân hàng',
-  CASH: 'Tiền mặt',
+  WALLET: t('Ví RoomieVibe'),
+  BANK_TRANSFER: t('Chuyển khoản ngân hàng'),
+  CASH: t('Tiền mặt'),
 };
 
 export function billStatus(bill) {
@@ -22,7 +23,7 @@ export function billStatus(bill) {
 /** "2026-11" -> "Tháng 11/2026". */
 export function periodLabel(period) {
   const [year, month] = period.split('-');
-  return `Tháng ${Number(month)}/${year}`;
+  return t('Tháng {0}/{1}', [Number(month), year]);
 }
 
 export function currentPeriod() {
@@ -43,28 +44,28 @@ function readings(from, to) {
 
 /** Bill lines as shown on screen, in the same order and with the same formula as the backend. */
 export function billLines(bill) {
-  const lines = [{ label: 'Tiền phòng', amount: Number(bill.rent) }];
+  const lines = [{ label: t('Tiền phòng'), amount: Number(bill.rent) }];
   lines.push({
-    label: 'Điện',
+    label: t('Điện'),
     detail: `${bill.electricityUsage} kWh${readings(bill.electricityFrom, bill.electricityTo)} × ${formatMoney(bill.electricityPrice)}`,
     amount: Number(bill.electricityAmount),
   });
   if (bill.waterPriceUnit === 'PER_M3') {
     lines.push({
-      label: 'Nước',
+      label: t('Nước'),
       detail: `${bill.waterUsage} m³${readings(bill.waterFrom, bill.waterTo)} × ${formatMoney(bill.waterPrice)}`,
       amount: Number(bill.waterAmount),
     });
   } else {
     lines.push({
-      label: 'Nước',
-      detail: `${bill.occupants} người × ${formatMoney(bill.waterPrice)}`,
+      label: t('Nước'),
+      detail: t('{0} người × {1}', [bill.occupants, formatMoney(bill.waterPrice)]),
       amount: Number(bill.waterAmount),
     });
   }
   if (Number(bill.internetFee) > 0) lines.push({ label: 'Internet', amount: Number(bill.internetFee) });
-  if (Number(bill.serviceFee) > 0) lines.push({ label: 'Phí dịch vụ', amount: Number(bill.serviceFee) });
-  if (Number(bill.parkingAmount) > 0) lines.push({ label: 'Gửi xe', amount: Number(bill.parkingAmount) });
+  if (Number(bill.serviceFee) > 0) lines.push({ label: t('Phí dịch vụ'), amount: Number(bill.serviceFee) });
+  if (Number(bill.parkingAmount) > 0) lines.push({ label: t('Gửi xe'), amount: Number(bill.parkingAmount) });
   if (bill.extraAmount != null) lines.push({ label: bill.extraLabel, amount: Number(bill.extraAmount) });
   return lines;
 }
@@ -100,18 +101,18 @@ export function previewBill(tenancy, { electricity, water, occupants, extraLabel
     serviceFee: tenancy.serviceFee,
     parkingAmount: Number(tenancy.parkingFee) * tenancy.vehicles,
     occupants: occupants ?? tenancy.occupants,
-    extraLabel: extraLabel || 'Khoản khác',
+    extraLabel: extraLabel || t('Khoản khác'),
     extraAmount: extraAmount ? Number(extraAmount) : null,
   };
   bill.electricityAmount = bill.electricityUsage * Number(bill.electricityPrice);
   bill.waterAmount = perM3 ? bill.waterUsage * Number(bill.waterPrice) : Number(bill.waterPrice) * bill.occupants;
   // A meter not typed yet is "not entered" (amount null), not 0 kWh = 0đ, which reads like a pricing bug.
   const lines = billLines(bill).map((l, i) => {
-    if (i === 1 && !electricity) return { label: 'Điện', detail: `${formatMoney(bill.electricityPrice)}/kWh`, amount: null };
-    if (i === 2 && perM3 && !water) return { label: 'Nước', detail: `${formatMoney(bill.waterPrice)}/m³`, amount: null };
+    if (i === 1 && !electricity) return { label: t('Điện'), detail: `${formatMoney(bill.electricityPrice)}/kWh`, amount: null };
+    if (i === 2 && perM3 && !water) return { label: t('Nước'), detail: `${formatMoney(bill.waterPrice)}/m³`, amount: null };
     return l;
   });
-  const missing = [!electricity && 'điện', perM3 && !water && 'nước'].filter(Boolean);
+  const missing = [!electricity && t('điện'), perM3 && !water && t('nước')].filter(Boolean);
   return { lines, missing, total: lines.reduce((sum, l) => sum + (l.amount ?? 0), 0) };
 }
 

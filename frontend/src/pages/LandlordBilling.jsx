@@ -17,6 +17,7 @@ import {
 } from '../services/billingService';
 import { formatMoney, WATER_UNIT_LABELS } from '../constants/utilityCosts';
 import { currentPeriod, formatDay, periodLabel } from '../constants/rentBills';
+import { t } from '../i18n';
 
 const SHOWN_BILLS = 3;
 
@@ -33,9 +34,9 @@ function BillRow({ bill, onAction, busy }) {
         </div>
         <p className="mt-0.5 text-sm text-gray-600">
           <span className="font-semibold tabular-nums text-gray-900">{formatMoney(bill.total)}</span>
-          {bill.status === 'PAID' ? ` · đã thu ${formatDay(bill.paidAt)}` : ` · hạn ${formatDay(bill.dueDate)}`}
+          {bill.status === 'PAID' ? t(' · đã thu {0}', [formatDay(bill.paidAt)]) : t(' · hạn {0}', [formatDay(bill.dueDate)])}
           {bill.status === 'TRANSFER_REPORTED' && (
-            <span className="text-blue-800"> · người thuê báo đã chuyển, nội dung RVHD{bill.id}</span>
+            <span className="text-blue-800">{t(' · người thuê báo đã chuyển, nội dung RVHD')}{bill.id}</span>
           )}
         </p>
       </div>
@@ -43,21 +44,13 @@ function BillRow({ bill, onAction, busy }) {
         <div className="flex flex-shrink-0 flex-wrap gap-2">
           {bill.status === 'TRANSFER_REPORTED' ? (
             <>
-              <button type="button" disabled={busy} onClick={() => onAction('notReceived', bill)} className="btn-secondary px-3 py-1.5 text-xs">
-                Chưa nhận được
-              </button>
-              <button type="button" disabled={busy} onClick={() => onAction('confirm', bill)} className="btn-primary px-3 py-1.5 text-xs">
-                Đã nhận tiền
-              </button>
+              <button type="button" disabled={busy} onClick={() => onAction('notReceived', bill)} className="btn-secondary px-3 py-1.5 text-xs">{t('Chưa nhận được')}</button>
+              <button type="button" disabled={busy} onClick={() => onAction('confirm', bill)} className="btn-primary px-3 py-1.5 text-xs">{t('Đã nhận tiền')}</button>
             </>
           ) : (
             <>
-              <button type="button" disabled={busy} onClick={() => onAction('cancel', bill)} className="btn-secondary px-3 py-1.5 text-xs">
-                Hủy
-              </button>
-              <button type="button" disabled={busy} onClick={() => onAction('cash', bill)} className="btn-secondary px-3 py-1.5 text-xs">
-                Đã thu tiền mặt
-              </button>
+              <button type="button" disabled={busy} onClick={() => onAction('cancel', bill)} className="btn-secondary px-3 py-1.5 text-xs">{t('Hủy')}</button>
+              <button type="button" disabled={busy} onClick={() => onAction('cash', bill)} className="btn-secondary px-3 py-1.5 text-xs">{t('Đã thu tiền mặt')}</button>
             </>
           )}
         </div>
@@ -71,12 +64,15 @@ function TenancyCard({ tenancy, onIssue, onAction, onEnd, busyBillId }) {
   const ended = tenancy.status === 'ENDED';
   const bills = showAll ? tenancy.bills : tenancy.bills.slice(0, SHOWN_BILLS);
   const terms = [
-    `Phòng ${formatMoney(tenancy.monthlyRent)}`,
-    `Điện ${formatMoney(tenancy.electricityPrice)}/kWh`,
-    `Nước ${formatMoney(tenancy.waterPrice)}${WATER_UNIT_LABELS[tenancy.waterPriceUnit].replace('đ', '')}`,
+    t('Phòng {0}', [formatMoney(tenancy.monthlyRent)]),
+    t('Điện {0}/kWh', [formatMoney(tenancy.electricityPrice)]),
+    t('Nước {0}{1}', [
+      formatMoney(tenancy.waterPrice),
+      WATER_UNIT_LABELS[tenancy.waterPriceUnit].replace(t('đ'), '')
+    ]),
     Number(tenancy.internetFee) > 0 && `Internet ${formatMoney(tenancy.internetFee)}`,
-    Number(tenancy.serviceFee) > 0 && `Dịch vụ ${formatMoney(tenancy.serviceFee)}`,
-    Number(tenancy.parkingFee) > 0 && tenancy.vehicles > 0 && `Gửi xe ${formatMoney(tenancy.parkingFee)} × ${tenancy.vehicles}`,
+    Number(tenancy.serviceFee) > 0 && t('Dịch vụ {0}', [formatMoney(tenancy.serviceFee)]),
+    Number(tenancy.parkingFee) > 0 && tenancy.vehicles > 0 && t('Gửi xe {0} × {1}', [formatMoney(tenancy.parkingFee), tenancy.vehicles]),
   ].filter(Boolean);
 
   return (
@@ -91,15 +87,13 @@ function TenancyCard({ tenancy, onIssue, onAction, onEnd, busyBillId }) {
             ) : (
               <p className="font-semibold text-gray-900">{tenancy.roomLabel}</p>
             )}
-            {ended && <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-600">Đã kết thúc</span>}
+            {ended && <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-600">{t('Đã kết thúc')}</span>}
           </div>
           <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600">
             <span className="flex items-center gap-1.5">
-              <Users size={14} className="text-gray-400" /> {tenancy.tenantName} · {tenancy.occupants} người
-            </span>
+              <Users size={14} className="text-gray-400" /> {tenancy.tenantName} · {tenancy.occupants}{t(' người')}</span>
             <span className="flex items-center gap-1.5">
-              <CalendarClock size={14} className="text-gray-400" /> Chốt ngày {tenancy.billingDay}, hạn {tenancy.paymentDueDays} ngày
-            </span>
+              <CalendarClock size={14} className="text-gray-400" />{t(' Chốt ngày ')}{tenancy.billingDay}{t(', hạn ')}{tenancy.paymentDueDays}{t(' ngày')}</span>
           </p>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {terms.map((t) => (
@@ -113,19 +107,19 @@ function TenancyCard({ tenancy, onIssue, onAction, onEnd, busyBillId }) {
           <button type="button" onClick={() => onIssue(tenancy)} className="btn-primary flex-shrink-0">
             <Zap size={16} />
             {tenancy.billablePeriods.length === 1
-              ? `Lập hóa đơn ${periodLabel(tenancy.billablePeriods[0]).toLowerCase()}`
-              : `Lập hóa đơn (${tenancy.billablePeriods.length} tháng chưa lập)`}
+              ? t('Lập hóa đơn {0}', [periodLabel(tenancy.billablePeriods[0]).toLowerCase()])
+              : t('Lập hóa đơn ({0} tháng chưa lập)', [tenancy.billablePeriods.length])}
           </button>
         )}
       </div>
-
       <div className="border-t border-gray-100 bg-gray-50/60 px-5">
         {tenancy.bills.length === 0 ? (
-          <p className="py-4 text-sm text-gray-500">
-            Chưa có hóa đơn.
-            {tenancy.nextElectricityFrom != null
-              ? ` Điện bắt đầu từ chỉ số ${tenancy.nextElectricityFrom}${tenancy.nextWaterFrom != null ? `, nước từ ${tenancy.nextWaterFrom}` : ''}.`
-              : ' Mỗi tháng bạn nhập số kWh đã dùng.'}
+          <p className="py-4 text-sm text-gray-500">{t('Chưa có hóa đơn.')}{tenancy.nextElectricityFrom != null
+              ? t(' Điện bắt đầu từ chỉ số {0}{1}.', [
+              tenancy.nextElectricityFrom,
+              tenancy.nextWaterFrom != null ? t(', nước từ {0}', [tenancy.nextWaterFrom]) : ''
+            ])
+              : t(' Mỗi tháng bạn nhập số kWh đã dùng.')}
           </p>
         ) : (
           <ul className="divide-y divide-gray-100">
@@ -137,15 +131,13 @@ function TenancyCard({ tenancy, onIssue, onAction, onEnd, busyBillId }) {
         <div className="flex items-center justify-between gap-3 border-t border-gray-100 py-2.5 text-sm">
           {tenancy.bills.length > SHOWN_BILLS ? (
             <button type="button" onClick={() => setShowAll((v) => !v)} className="link-accent">
-              {showAll ? 'Thu gọn' : `Xem tất cả ${tenancy.bills.length} hóa đơn`}
+              {showAll ? t('Thu gọn') : t('Xem tất cả {0} hóa đơn', [tenancy.bills.length])}
             </button>
           ) : (
             <span />
           )}
           {!ended && (
-            <button type="button" onClick={() => onEnd(tenancy)} className="text-gray-500 hover:text-red-600">
-              Kết thúc thuê
-            </button>
+            <button type="button" onClick={() => onEnd(tenancy)} className="text-gray-500 hover:text-red-600">{t('Kết thúc thuê')}</button>
           )}
         </div>
       </div>
@@ -166,7 +158,7 @@ export default function LandlordBilling() {
   function reload() {
     return getLandlordTenancies()
       .then(setTenancies)
-      .catch(() => setError('Không tải được danh sách phòng đang thu tiền.'));
+      .catch(() => setError(t('Không tải được danh sách phòng đang thu tiền.')));
   }
 
   useEffect(() => {
@@ -216,7 +208,7 @@ export default function LandlordBilling() {
       if (action === 'cancel') await cancelBill(bill.id);
       await reload();
     } catch (err) {
-      setError(err.response?.data?.message || 'Không cập nhật được hóa đơn, thử lại sau.');
+      setError(err.response?.data?.message || t('Không cập nhật được hóa đơn, thử lại sau.'));
     } finally {
       setBusyBillId(null);
     }
@@ -229,7 +221,7 @@ export default function LandlordBilling() {
       await endTenancy(target.id);
       await reload();
     } catch (err) {
-      setError(err.response?.data?.message || 'Không kết thúc được, thử lại sau.');
+      setError(err.response?.data?.message || t('Không kết thúc được, thử lại sau.'));
     }
   }
 
@@ -241,14 +233,13 @@ export default function LandlordBilling() {
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="page-title">Thu tiền phòng</h1>
-            <p className="mt-1 max-w-[62ch] text-gray-600">
-              Nhập chỉ số điện nước, hệ thống tự tính hóa đơn theo giá bạn đã công bố và gửi cho người thuê kèm mã VietQR.
-            </p>
+            <h1 className="page-title">{t('Thu tiền phòng')}</h1>
+            <p className="mt-1 max-w-[62ch] text-gray-600">{t(
+              'Nhập chỉ số điện nước, hệ thống tự tính hóa đơn theo giá bạn đã công bố và gửi cho người thuê kèm mã VietQR.'
+            )}</p>
           </div>
           <button type="button" onClick={() => setCreating(true)} className="btn-primary">
-            <Plus size={17} /> Thêm phòng thu tiền
-          </button>
+            <Plus size={17} />{t(' Thêm phòng thu tiền')}</button>
         </div>
 
         <TestClockBar
@@ -261,10 +252,10 @@ export default function LandlordBilling() {
 
         <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
-            { label: 'Phòng đang thu tiền', value: stats.active },
-            { label: 'Chờ thu', value: formatMoney(stats.waiting), sub: `${stats.waitingCount} hóa đơn` },
-            { label: 'Quá hạn', value: stats.overdue, tone: stats.overdue > 0 ? 'text-red-600' : '' },
-            { label: `Đã thu ${periodLabel(thisPeriod).toLowerCase()}`, value: formatMoney(stats.collected) },
+            { label: t('Phòng đang thu tiền'), value: stats.active },
+            { label: t('Chờ thu'), value: formatMoney(stats.waiting), sub: t('{0} hóa đơn', [stats.waitingCount]) },
+            { label: t('Quá hạn'), value: stats.overdue, tone: stats.overdue > 0 ? 'text-red-600' : '' },
+            { label: t('Đã thu {0}', [periodLabel(thisPeriod).toLowerCase()]), value: formatMoney(stats.collected) },
           ].map((s) => (
             <div key={s.label} className="surface px-4 py-3">
               <dt className="text-xs text-gray-500">{s.label}</dt>
@@ -282,13 +273,12 @@ export default function LandlordBilling() {
             {tenancies?.length === 0 && (
               <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
                 <ReceiptText size={28} className="mx-auto text-gray-400" />
-                <p className="mt-3 font-semibold text-gray-900">Chưa có phòng nào thu tiền qua RoomieVibe</p>
-                <p className="mx-auto mt-1 max-w-md text-sm text-gray-600">
-                  Chọn một tin đăng và người thuê đã nhắn tin với bạn. Mỗi tháng bạn chỉ cần nhập chỉ số công tơ.
-                </p>
+                <p className="mt-3 font-semibold text-gray-900">{t('Chưa có phòng nào thu tiền qua RoomieVibe')}</p>
+                <p className="mx-auto mt-1 max-w-md text-sm text-gray-600">{t(
+                  'Chọn một tin đăng và người thuê đã nhắn tin với bạn. Mỗi tháng bạn chỉ cần nhập chỉ số công tơ.'
+                )}</p>
                 <button type="button" onClick={() => setCreating(true)} className="btn-primary mt-5">
-                  <Plus size={17} /> Thêm phòng thu tiền
-                </button>
+                  <Plus size={17} />{t(' Thêm phòng thu tiền')}</button>
               </div>
             )}
             {active.length > 0 && (
@@ -300,7 +290,7 @@ export default function LandlordBilling() {
             )}
             {ended.length > 0 && (
               <>
-                <h2 className="mb-3 mt-8 text-sm font-semibold text-gray-500">Đã kết thúc</h2>
+                <h2 className="mb-3 mt-8 text-sm font-semibold text-gray-500">{t('Đã kết thúc')}</h2>
                 <ul className="space-y-4">
                   {ended.map((t) => (
                     <TenancyCard key={t.id} tenancy={t} onIssue={setIssuing} onAction={runBillAction} onEnd={setEnding} busyBillId={busyBillId} />
@@ -313,18 +303,17 @@ export default function LandlordBilling() {
           <aside className="space-y-4">
             <BankAccountCard />
             <div className="surface p-5 text-sm text-gray-600">
-              <p className="font-semibold text-gray-900">Cách thu tiền</p>
+              <p className="font-semibold text-gray-900">{t('Cách thu tiền')}</p>
               <ol className="mt-2 list-decimal space-y-1.5 pl-4">
-                <li>Đến ngày chốt, bấm "Lập hóa đơn" và nhập chỉ số công tơ.</li>
-                <li>Người thuê nhận hóa đơn, quét VietQR hoặc trả bằng ví.</li>
-                <li>Trả bằng ví thì tự xác nhận; chuyển khoản thì bạn bấm "Đã nhận tiền".</li>
+                <li>{t('Đến ngày chốt, bấm "Lập hóa đơn" và nhập chỉ số công tơ.')}</li>
+                <li>{t('Người thuê nhận hóa đơn, quét VietQR hoặc trả bằng ví.')}</li>
+                <li>{t('Trả bằng ví thì tự xác nhận; chuyển khoản thì bạn bấm "Đã nhận tiền".')}</li>
               </ol>
-              <p className="mt-3 text-xs text-gray-500">Người thuê được nhắc trước hạn 1 ngày và khi quá hạn.</p>
+              <p className="mt-3 text-xs text-gray-500">{t('Người thuê được nhắc trước hạn 1 ngày và khi quá hạn.')}</p>
             </div>
           </aside>
         </div>
       </div>
-
       {creating && (
         <CreateTenancyModal
           busyListingIds={busyListingIds}
@@ -347,22 +336,29 @@ export default function LandlordBilling() {
       )}
       <ConfirmModal
         open={Boolean(ending)}
-        title="Kết thúc thu tiền phòng này?"
-        message="Không lập được hóa đơn mới cho người thuê này nữa. Hóa đơn chưa trả vẫn thanh toán được."
-        confirmLabel="Kết thúc"
+        title={t('Kết thúc thu tiền phòng này?')}
+        message={t(
+          'Không lập được hóa đơn mới cho người thuê này nữa. Hóa đơn chưa trả vẫn thanh toán được.'
+        )}
+        confirmLabel={t('Kết thúc')}
         danger
         onConfirm={handleEnd}
         onCancel={() => setEnding(null)}
       />
       <ConfirmModal
         open={Boolean(confirming)}
-        title={confirming?.action === 'cancel' ? 'Hủy hóa đơn này?' : 'Xác nhận đã thu tiền mặt?'}
+        title={confirming?.action === 'cancel' ? t('Hủy hóa đơn này?') : t('Xác nhận đã thu tiền mặt?')}
         message={
           confirming?.action === 'cancel'
-            ? 'Người thuê sẽ được báo là không cần trả hóa đơn này. Bạn có thể lập lại hóa đơn cho tháng đó.'
-            : `Hóa đơn ${confirming ? formatMoney(confirming.bill.total) : ''} sẽ được đánh dấu đã thanh toán và gửi biên nhận cho người thuê.`
+            ? t(
+            'Người thuê sẽ được báo là không cần trả hóa đơn này. Bạn có thể lập lại hóa đơn cho tháng đó.'
+          )
+            : t(
+            'Hóa đơn {0} sẽ được đánh dấu đã thanh toán và gửi biên nhận cho người thuê.',
+            [confirming ? formatMoney(confirming.bill.total) : '']
+          )
         }
-        confirmLabel={confirming?.action === 'cancel' ? 'Hủy hóa đơn' : 'Đã thu tiền'}
+        confirmLabel={confirming?.action === 'cancel' ? t('Hủy hóa đơn') : t('Đã thu tiền')}
         danger={confirming?.action === 'cancel'}
         onConfirm={() => doBillAction(confirming.action, confirming.bill)}
         onCancel={() => setConfirming(null)}

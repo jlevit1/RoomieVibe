@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { foldVietnamese } from '../data/adminUnits';
+import { t } from '../i18n';
 
 const MAX_SHOWN = 80;
 
@@ -80,7 +81,7 @@ export default function SearchableSelect({
       {open && !disabled && (
         <ul className="absolute z-20 mt-1 max-h-64 w-full min-w-56 overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-lg">
           {shown.length === 0 ? (
-            <li className="px-3.5 py-2.5 text-sm text-gray-400">Không tìm thấy</li>
+            <li className="px-3.5 py-2.5 text-sm text-gray-400">{t('Không tìm thấy')}</li>
           ) : (
             shown.map((option) => (
               <li key={option.value}>
@@ -103,7 +104,7 @@ export default function SearchableSelect({
             ))
           )}
           {matches.length > MAX_SHOWN && (
-            <li className="px-3.5 py-2 text-xs text-gray-500">Gõ thêm để thu hẹp ({matches.length} kết quả)</li>
+            <li className="px-3.5 py-2 text-xs text-gray-500">{t('Gõ thêm để thu hẹp (')}{matches.length}{t(' kết quả)')}</li>
           )}
         </ul>
       )}

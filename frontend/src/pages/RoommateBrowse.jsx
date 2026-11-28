@@ -10,18 +10,19 @@ import { useAuth } from '../context/AuthContext';
 import { useFavorites } from '../hooks/useFavorites';
 import { STATUS_SHORT_LABELS, GENDER_LABELS } from '../constants/roommate';
 import { BUDGET_BANDS, priceRangeLabel } from '../constants/filters';
+import { t } from '../i18n';
 
 const SORT_OPTIONS = [
-  { value: 'match', label: 'Hợp với bạn nhất', needsUser: true },
-  { value: 'newest', label: 'Mới nhất' },
-  { value: 'budget-asc', label: 'Ngân sách thấp trước' },
-  { value: 'budget-desc', label: 'Ngân sách cao trước' },
+  { value: 'match', label: t('Hợp với bạn nhất'), needsUser: true },
+  { value: 'newest', label: t('Mới nhất') },
+  { value: 'budget-asc', label: t('Ngân sách thấp trước') },
+  { value: 'budget-desc', label: t('Ngân sách cao trước') },
 ];
 
 const FILTER_KEYS = ['city', 'status', 'gender', 'minBudget', 'maxBudget'];
 
 function toOptions(labels) {
-  return [{ value: '', label: 'Tất cả' }, ...Object.entries(labels).map(([value, label]) => ({ value, label }))];
+  return [{ value: '', label: t('Tất cả') }, ...Object.entries(labels).map(([value, label]) => ({ value, label }))];
 }
 
 const STATUS_OPTIONS = toOptions(STATUS_SHORT_LABELS);
@@ -84,7 +85,7 @@ export default function RoommateBrowse() {
     browseProfiles()
       .then(setProfiles)
       .catch((err) => {
-        setError(err.response?.data?.message || 'Không tải được danh sách');
+        setError(err.response?.data?.message || t('Không tải được danh sách'));
       })
       .finally(() => setLoading(false));
   }, []);
@@ -100,7 +101,7 @@ export default function RoommateBrowse() {
   const cityOptions = useMemo(() => {
     const cities = Array.from(new Set(profiles.map((p) => p.city).filter(Boolean)));
     cities.sort((a, b) => a.localeCompare(b, 'vi'));
-    return [{ value: '', label: 'Tất cả' }, ...cities.map((c) => ({ value: c, label: c }))];
+    return [{ value: '', label: t('Tất cả') }, ...cities.map((c) => ({ value: c, label: c }))];
   }, [profiles]);
 
   const visibleProfiles = useMemo(() => {
@@ -136,41 +137,38 @@ export default function RoommateBrowse() {
   const activeChips = [
     filters.city && { key: 'city', label: filters.city, clear: { city: '' } },
     filters.status && { key: 'status', label: STATUS_SHORT_LABELS[filters.status], clear: { status: '' } },
-    filters.gender && { key: 'gender', label: `Giới tính: ${GENDER_LABELS[filters.gender]}`, clear: { gender: '' } },
-    hasBudget && { key: 'budget', label: `Ngân sách ${budgetText}`, clear: { minBudget: '', maxBudget: '' } },
+    filters.gender && { key: 'gender', label: t('Giới tính: {0}', [GENDER_LABELS[filters.gender]]), clear: { gender: '' } },
+    hasBudget && { key: 'budget', label: t('Ngân sách {0}', [budgetText]), clear: { minBudget: '', maxBudget: '' } },
   ].filter(Boolean);
 
   return (
     <div>
       <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-gray-500">
-          <Link to="/" className="hover:text-gray-900">
-            Trang chủ
-          </Link>
+          <Link to="/" className="hover:text-gray-900">{t('Trang chủ')}</Link>
           <span aria-hidden="true">/</span>
-          <span className="text-gray-900">Ở ghép</span>
+          <span className="text-gray-900">{t('Ở ghép')}</span>
         </nav>
 
         <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="page-title">{filters.city ? `Tìm người ở ghép tại ${filters.city}` : 'Tìm người ở ghép'}</h1>
+            <h1 className="page-title">{filters.city ? t('Tìm người ở ghép tại {0}', [filters.city]) : t('Tìm người ở ghép')}</h1>
             <p className="mt-1 text-gray-600">
-              {loading ? 'Đang tải hồ sơ...' : `${otherCount} hồ sơ đang tìm bạn ở ghép`}
-              {user && !loading ? ', xếp theo mức độ hợp với bạn' : ''}
+              {loading ? t('Đang tải hồ sơ...') : t('{0} hồ sơ đang tìm bạn ở ghép', [otherCount])}
+              {user && !loading ? t(', xếp theo mức độ hợp với bạn') : ''}
             </p>
           </div>
           <Link to={user ? '/roommates/profile' : '/login'} className="btn-primary">
-            {user ? 'Hồ sơ của tôi' : 'Tạo hồ sơ ở ghép'}
+            {user ? t('Hồ sơ của tôi') : t('Tạo hồ sơ ở ghép')}
           </Link>
         </div>
       </div>
-
       {/* Filter bar */}
       <div className="sticky top-16 z-20 mt-5 border-y border-gray-200 bg-white">
         <div className="scrollbar-hide mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-3 sm:flex-wrap sm:overflow-visible sm:px-6">
           <FilterPopover
-            label={filters.city || 'Khu vực'}
-            title="Khu vực"
+            label={filters.city || t('Khu vực')}
+            title={t('Khu vực')}
             active={Boolean(filters.city)}
             open={openPopover === 'city'}
             onToggle={() => togglePopover('city')}
@@ -181,8 +179,8 @@ export default function RoommateBrowse() {
           </FilterPopover>
 
           <FilterPopover
-            label={filters.status ? STATUS_SHORT_LABELS[filters.status] : 'Tình trạng phòng'}
-            title="Tình trạng phòng"
+            label={filters.status ? STATUS_SHORT_LABELS[filters.status] : t('Tình trạng phòng')}
+            title={t('Tình trạng phòng')}
             active={Boolean(filters.status)}
             open={openPopover === 'status'}
             onToggle={() => togglePopover('status')}
@@ -193,8 +191,8 @@ export default function RoommateBrowse() {
           </FilterPopover>
 
           <FilterPopover
-            label={filters.gender ? `Giới tính: ${GENDER_LABELS[filters.gender]}` : 'Giới tính'}
-            title="Giới tính"
+            label={filters.gender ? t('Giới tính: {0}', [GENDER_LABELS[filters.gender]]) : t('Giới tính')}
+            title={t('Giới tính')}
             active={Boolean(filters.gender)}
             open={openPopover === 'gender'}
             onToggle={() => togglePopover('gender')}
@@ -205,8 +203,8 @@ export default function RoommateBrowse() {
           </FilterPopover>
 
           <FilterPopover
-            label={hasBudget ? budgetText : 'Ngân sách'}
-            title="Ngân sách mỗi tháng"
+            label={hasBudget ? budgetText : t('Ngân sách')}
+            title={t('Ngân sách mỗi tháng')}
             active={hasBudget}
             open={openPopover === 'budget'}
             onToggle={() => {
@@ -223,21 +221,19 @@ export default function RoommateBrowse() {
                 onSelect={(band) => setBudgetDraft({ minBudget: band.min, maxBudget: band.max })}
               />
               <div>
-                <label htmlFor="pop-min-budget" className="field-label">
-                  Hoặc nhập ngân sách mỗi tháng
-                </label>
+                <label htmlFor="pop-min-budget" className="field-label">{t('Hoặc nhập ngân sách mỗi tháng')}</label>
                 <div className="flex items-center gap-2">
                   <CurrencyInput
                     id="pop-min-budget"
-                    placeholder="Từ"
+                    placeholder={t('Từ')}
                     value={budgetDraft.minBudget}
                     onChange={(e) => setBudgetDraft({ ...budgetDraft, minBudget: e.target.value })}
                     className="field-input min-w-0"
                   />
                   <span className="text-gray-400">-</span>
                   <CurrencyInput
-                    aria-label="Ngân sách tối đa"
-                    placeholder="Đến"
+                    aria-label={t('Ngân sách tối đa')}
+                    placeholder={t('Đến')}
                     value={budgetDraft.maxBudget}
                     onChange={(e) => setBudgetDraft({ ...budgetDraft, maxBudget: e.target.value })}
                     className="field-input min-w-0"
@@ -249,22 +245,18 @@ export default function RoommateBrowse() {
                   type="button"
                   className="btn-secondary"
                   onClick={() => updateParams({ minBudget: '', maxBudget: '' })}
-                >
-                  Xóa
-                </button>
-                <button type="button" className="btn-primary flex-1" onClick={() => updateParams(budgetDraft)}>
-                  Áp dụng
-                </button>
+                >{t('Xóa')}</button>
+                <button type="button" className="btn-primary flex-1" onClick={() => updateParams(budgetDraft)}>{t('Áp dụng')}</button>
               </div>
             </div>
           </FilterPopover>
 
           <label className="flex flex-shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-gray-300 bg-white py-2 pl-4 pr-3 text-sm text-gray-600 sm:ml-auto">
-            <span className="hidden sm:inline">Sắp xếp</span>
+            <span className="hidden sm:inline">{t('Sắp xếp')}</span>
             <select
               value={sort}
               onChange={(e) => updateParams({ sort: e.target.value })}
-              aria-label="Sắp xếp"
+              aria-label={t('Sắp xếp')}
               className="cursor-pointer bg-transparent font-medium text-gray-900 focus:outline-none"
             >
               {sortOptions.map((opt) => (
@@ -276,7 +268,6 @@ export default function RoommateBrowse() {
           </label>
         </div>
       </div>
-
       {activeChips.length > 0 && (
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 pt-4 sm:px-6">
           {activeChips.map((chip) => (
@@ -284,25 +275,20 @@ export default function RoommateBrowse() {
               key={chip.key}
               type="button"
               onClick={() => updateParams(chip.clear)}
-              aria-label={`Bỏ lọc ${chip.label}`}
+              aria-label={t('Bỏ lọc {0}', [chip.label])}
               className="flex items-center gap-1.5 rounded-full bg-gray-100 py-1.5 pl-3.5 pr-2.5 text-sm text-gray-800 transition-colors hover:bg-gray-200"
             >
               {chip.label} <X size={14} className="text-gray-500" />
             </button>
           ))}
-          <button type="button" onClick={clearAll} className="ml-1 text-sm link-accent">
-            Xóa tất cả
-          </button>
+          <button type="button" onClick={clearAll} className="ml-1 text-sm link-accent">{t('Xóa tất cả')}</button>
         </div>
       )}
-
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         {error && (
           <div className="mb-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
             {error}{' '}
-            <Link to="/roommates/profile" className="font-semibold underline">
-              Tạo hồ sơ ngay
-            </Link>
+            <Link to="/roommates/profile" className="font-semibold underline">{t('Tạo hồ sơ ngay')}</Link>
           </div>
         )}
 
@@ -321,12 +307,10 @@ export default function RoommateBrowse() {
 
         {!loading && !error && otherCount === 0 && (
           <div className="mb-8 rounded-2xl border border-dashed border-gray-300 px-6 py-14 text-center">
-            <p className="font-semibold text-gray-900">Chưa có hồ sơ nào khớp bộ lọc này</p>
-            <p className="mt-1 text-sm text-gray-600">Thử bỏ bớt điều kiện hoặc mở rộng ngân sách.</p>
+            <p className="font-semibold text-gray-900">{t('Chưa có hồ sơ nào khớp bộ lọc này')}</p>
+            <p className="mt-1 text-sm text-gray-600">{t('Thử bỏ bớt điều kiện hoặc mở rộng ngân sách.')}</p>
             {activeChips.length > 0 && (
-              <button type="button" onClick={clearAll} className="btn-secondary mt-5">
-                Xóa bộ lọc
-              </button>
+              <button type="button" onClick={clearAll} className="btn-secondary mt-5">{t('Xóa bộ lọc')}</button>
             )}
           </div>
         )}

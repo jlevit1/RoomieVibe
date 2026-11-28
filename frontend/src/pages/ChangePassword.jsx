@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import PasswordCodeFlow from '../components/PasswordCodeFlow';
+import { t } from '../i18n';
 
 export default function ChangePassword() {
   const { user } = useAuth();
@@ -14,18 +15,19 @@ export default function ChangePassword() {
         {done ? (
           <div className="text-center">
             <CheckCircle2 size={40} className="mx-auto text-emerald-600" />
-            <h1 className="page-title mt-4">Đã đổi mật khẩu</h1>
-            <p className="mt-2 text-gray-600">
-              Lần đăng nhập sau, hãy dùng mật khẩu mới. Chúng tôi cũng đã gửi email xác nhận tới {user?.email}.
+            <h1 className="page-title mt-4">{t('Đã đổi mật khẩu')}</h1>
+            <p className="mt-2 text-gray-600">{t(
+              'Lần đăng nhập sau, hãy dùng mật khẩu mới. Chúng tôi cũng đã gửi email xác nhận tới '
+            )}{user?.email}.
             </p>
-            <Link to="/" className="btn-primary mt-7 w-full py-3">
-              Về trang chủ
-            </Link>
+            <Link to="/" className="btn-primary mt-7 w-full py-3">{t('Về trang chủ')}</Link>
           </div>
         ) : (
           <PasswordCodeFlow
-            title="Đổi mật khẩu"
-            intro="Để bảo vệ tài khoản, chúng tôi sẽ gửi một mã xác nhận gồm 6 chữ số tới email của bạn."
+            title={t('Đổi mật khẩu')}
+            intro={t(
+              'Để bảo vệ tài khoản, chúng tôi sẽ gửi một mã xác nhận gồm 6 chữ số tới email của bạn.'
+            )}
             initialEmail={user?.email || ''}
             emailLocked
             onDone={() => setDone(true)}

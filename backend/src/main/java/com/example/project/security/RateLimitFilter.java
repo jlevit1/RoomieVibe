@@ -13,6 +13,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.example.project.exception.MessageTranslator;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.servlet.FilterChain;
@@ -88,7 +89,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if (isPost && ("/api/auth/verify-email".equals(path) || "/api/auth/verify-email/resend".equals(path))) {
             // Each code allows 5 guesses and resends wait 60 s; this caps abuse across many accounts from one IP.
             if (!rateLimiter.tryConsume("verify-email:" + clientIp(request), 30, Duration.ofMinutes(15))) {
-                reject(response, "Bạn đã thử quá nhiều lần, vui lòng thử lại sau 15 phút.");
+                reject(request, response, "Bạn đã thử quá nhiều lần, vui lòng thử lại sau 15 phút.");
                 return;
             }
             filterChain.doFilter(request, response);
@@ -97,7 +98,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if (isPost && "/api/auth/reset-password/verify".equals(path)) {
             // Each code already allows only 5 guesses; this caps guessing across many codes from one IP.
             if (!rateLimiter.tryConsume("reset-verify:" + clientIp(request), 20, Duration.ofMinutes(15))) {
-                reject(response, "Bạn đã thử quá nhiều lần, vui lòng thử lại sau 15 phút.");
+                reject(request, response, "Bạn đã thử quá nhiều lần, vui lòng thử lại sau 15 phút.");
                 return;
             }
             filterChain.doFilter(request, response);
@@ -116,7 +117,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         // Each call can send an email: cap it per IP so the form can't be used to flood someone's inbox.
         String key = "forgot-password:" + clientIp(request);
         if (!rateLimiter.tryConsume(key, forgotPasswordMax, Duration.ofMinutes(forgotPasswordWindowMinutes))) {
-            reject(response, "Bạn đã yêu cầu quá nhiều lần, vui lòng thử lại sau " + forgotPasswordWindowMinutes + " phút.");
+            reject(request, response, "Bạn đã yêu cầu quá nhiều lần, vui lòng thử lại sau " + forgotPasswordWindowMinutes + " phút.");
             return;
         }
         chain.doFilter(request, response);
@@ -129,7 +130,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         // per IP the same way registration is.
         String key = "ai-search:" + clientIp(request);
         if (!rateLimiter.tryConsume(key, aiSearchMax, Duration.ofMinutes(aiSearchWindowMinutes))) {
-            reject(response, "Ban da dung tro ly AI qua nhieu lan, vui long thu lai sau it phut.");
+            reject(request, response, "Ban da dung tro ly AI qua nhieu lan, vui long thu lai sau it phut.");
             return;
         }
         chain.doFilter(request, response);
@@ -139,7 +140,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String key = "register:" + clientIp(request);
         if (!rateLimiter.tryConsume(key, registerMax, Duration.ofMinutes(registerWindowMinutes))) {
-            reject(response, "Ban da dang ky qua nhieu lan, vui long thu lai sau it phut.");
+            reject(request, response, "Ban da dang ky qua nhieu lan, vui long thu lai sau it phut.");
             return;
         }
         chain.doFilter(request, response);
@@ -155,7 +156,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         }
         String key = "listing:" + auth.getName();
         if (!rateLimiter.tryConsume(key, listingMax, Duration.ofHours(listingWindowHours))) {
-            reject(response, "Ban da dang qua nhieu tin trong ngay, vui long thu lai vao ngay mai.");
+            reject(request, response, "Ban da dang qua nhieu tin trong ngay, vui long thu lai vao ngay mai.");
             return;
         }
         chain.doFilter(request, response);
@@ -167,7 +168,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         Duration window = Duration.ofMinutes(loginWindowMinutes);
 
         if (rateLimiter.isBlocked(key, loginMaxFailed, window)) {
-            reject(response, "Qua nhieu lan dang nhap sai, vui long thu lai sau " + loginWindowMinutes + " phut.");
+            reject(request, response, "Qua nhieu lan dang nhap sai, vui long thu lai sau " + loginWindowMinutes + " phut.");
             return;
         }
 
@@ -191,13 +192,13 @@ public class RateLimitFilter extends OncePerRequestFilter {
         return request.getRemoteAddr();
     }
 
-    private void reject(HttpServletResponse response, String message) throws IOException {
+    private void reject(HttpServletRequest request, HttpServletResponse response, String message) throws IOException {
         response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
         response.setContentType("application/json;charset=UTF-8");
         Map<String, Object> body = Map.of(
                 "timestamp", LocalDateTime.now().toString(),
                 "status", HttpStatus.TOO_MANY_REQUESTS.value(),
-                "message", message);
+                "message", MessageTranslator.translate(message, request));
         response.getWriter().write(objectMapper.writeValueAsString(body));
     }
 }

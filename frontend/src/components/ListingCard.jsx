@@ -5,6 +5,7 @@ import { AMENITY_LABELS } from '../constants/amenities';
 import StarRating from './StarRating';
 import FavoriteButton from './FavoriteButton';
 import { formatArea } from '../data/adminUnits';
+import { t } from '../i18n';
 
 function formatPrice(price) {
   return new Intl.NumberFormat('vi-VN').format(price);
@@ -45,21 +46,19 @@ export default function ListingCard({ listing, favorited, onToggleFavorite }) {
         <div className="absolute left-3 top-3 z-10 flex gap-1.5">
           {listing.promoted && (
             <span className="flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-semibold text-amber-950">
-              <Zap size={11} fill="currentColor" /> Nổi bật
-            </span>
+              <Zap size={11} fill="currentColor" />{t(' Nổi bật')}</span>
           )}
           {isNew(listing.createdAt) && (
-            <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-gray-900">Mới</span>
+            <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-gray-900">{t('Mới')}</span>
           )}
           {listing.landlordVerified && (
             <span className="flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold text-white">
-              <ShieldCheck size={11} /> Đã xác minh
-            </span>
+              <ShieldCheck size={11} />{t(' Đã xác minh')}</span>
           )}
         </div>
         {listing.status === 'DA_CHO_THUE' && (
           <div className="absolute inset-0 z-[5] flex items-center justify-center bg-gray-900/45">
-            <span className="rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-gray-800">Đã cho thuê</span>
+            <span className="rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-gray-800">{t('Đã cho thuê')}</span>
           </div>
         )}
         <FavoriteButton className="absolute right-3 top-3 z-10" favorited={favorited} onToggle={onToggleFavorite} />
@@ -71,14 +70,14 @@ export default function ListingCard({ listing, favorited, onToggleFavorite }) {
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-gray-400">Chưa có ảnh</div>
+          <div className="flex h-full items-center justify-center text-sm text-gray-400">{t('Chưa có ảnh')}</div>
         )}
         {images.length > 1 && (
           <>
             <button
               type="button"
               onClick={(e) => stepImage(e, -1)}
-              aria-label="Ảnh trước"
+              aria-label={t('Ảnh trước')}
               className="absolute left-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-gray-800 opacity-0 shadow transition-opacity group-hover:opacity-100"
             >
               <ChevronLeft size={16} />
@@ -86,7 +85,7 @@ export default function ListingCard({ listing, favorited, onToggleFavorite }) {
             <button
               type="button"
               onClick={(e) => stepImage(e, 1)}
-              aria-label="Ảnh sau"
+              aria-label={t('Ảnh sau')}
               className="absolute right-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-gray-800 opacity-0 shadow transition-opacity group-hover:opacity-100"
             >
               <ChevronRight size={16} />
@@ -97,7 +96,7 @@ export default function ListingCard({ listing, favorited, onToggleFavorite }) {
                   key={img}
                   type="button"
                   onClick={(e) => selectImage(e, idx)}
-                  aria-label={`Ảnh ${idx + 1}`}
+                  aria-label={t('Ảnh {0}', [idx + 1])}
                   className={`h-1.5 rounded-full transition-all ${
                     idx === activeImage ? 'w-4 bg-white' : 'w-1.5 bg-white/60 hover:bg-white/80'
                   }`}
@@ -107,7 +106,6 @@ export default function ListingCard({ listing, favorited, onToggleFavorite }) {
           </>
         )}
       </div>
-
       <div className="flex flex-1 flex-col p-4">
         <h3 className="line-clamp-2 font-semibold leading-snug text-gray-900 group-hover:text-blue-700">
           {listing.title}
@@ -121,8 +119,7 @@ export default function ListingCard({ listing, favorited, onToggleFavorite }) {
 
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           {listing.distanceKm != null && (
-            <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-800">
-              Cách {formatDistance(listing.distanceKm)}
+            <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-800">{t('Cách ')}{formatDistance(listing.distanceKm)}
             </span>
           )}
           {listing.area != null && (
@@ -138,8 +135,8 @@ export default function ListingCard({ listing, favorited, onToggleFavorite }) {
         <div className="mt-auto pt-4">
           <div className="flex items-end justify-between gap-2 border-t border-gray-100 pt-3">
             <p className="text-orange-600">
-              <span className="text-lg font-bold">{formatPrice(listing.price)}đ</span>
-              <span className="text-sm font-medium text-orange-500">/tháng</span>
+              <span className="text-lg font-bold">{formatPrice(listing.price)}{t('đ')}</span>
+              <span className="text-sm font-medium text-orange-500">{t('/tháng')}</span>
             </p>
             {listing.reviewCount > 0 && <StarRating rating={listing.averageRating} count={listing.reviewCount} />}
           </div>

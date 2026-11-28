@@ -1,12 +1,13 @@
 import api from './api';
+import { t } from '../i18n';
 
 export const REPORT_REASONS = [
-  { value: 'SCAM', label: 'Có dấu hiệu lừa đảo', hint: 'Đòi chuyển cọc trước khi xem phòng, giá rẻ bất thường...' },
-  { value: 'FAKE_PHOTOS', label: 'Ảnh không đúng thực tế', hint: 'Ảnh mạng, ảnh phòng khác' },
-  { value: 'WRONG_INFO', label: 'Sai giá hoặc thông tin', hint: 'Giá, địa chỉ, diện tích, chi phí khác với mô tả' },
-  { value: 'ALREADY_RENTED', label: 'Phòng đã cho thuê', hint: 'Chủ nhà nói đã hết phòng nhưng tin vẫn hiện' },
-  { value: 'DUPLICATE', label: 'Tin trùng lặp', hint: 'Cùng một phòng đăng nhiều tin' },
-  { value: 'OTHER', label: 'Lý do khác', hint: 'Mô tả ngắn vấn đề bạn gặp' },
+  { value: 'SCAM', label: t('Có dấu hiệu lừa đảo'), hint: t('Đòi chuyển cọc trước khi xem phòng, giá rẻ bất thường...') },
+  { value: 'FAKE_PHOTOS', label: t('Ảnh không đúng thực tế'), hint: t('Ảnh mạng, ảnh phòng khác') },
+  { value: 'WRONG_INFO', label: t('Sai giá hoặc thông tin'), hint: t('Giá, địa chỉ, diện tích, chi phí khác với mô tả') },
+  { value: 'ALREADY_RENTED', label: t('Phòng đã cho thuê'), hint: t('Chủ nhà nói đã hết phòng nhưng tin vẫn hiện') },
+  { value: 'DUPLICATE', label: t('Tin trùng lặp'), hint: t('Cùng một phòng đăng nhiều tin') },
+  { value: 'OTHER', label: t('Lý do khác'), hint: t('Mô tả ngắn vấn đề bạn gặp') },
 ];
 
 export const REPORT_REASON_LABELS = Object.fromEntries(REPORT_REASONS.map((r) => [r.value, r.label]));

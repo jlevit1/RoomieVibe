@@ -4,6 +4,7 @@ import { AMENITY_LABELS } from '../constants/amenities';
 import StarRating from './StarRating';
 import FavoriteButton from './FavoriteButton';
 import { formatArea } from '../data/adminUnits';
+import { t } from '../i18n';
 
 function formatPrice(price) {
   return new Intl.NumberFormat('vi-VN').format(price);
@@ -18,8 +19,7 @@ export default function ListingListItem({ listing, featured = false, favorited, 
       <div className="relative aspect-[4/3] w-full flex-shrink-0 overflow-hidden rounded-xl bg-gray-100 sm:aspect-auto sm:h-40 sm:w-56">
         {featured && (
           <span className="absolute left-2.5 top-2.5 z-10 flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-semibold text-amber-950">
-            <Zap size={11} fill="currentColor" /> Nổi bật
-          </span>
+            <Zap size={11} fill="currentColor" />{t(' Nổi bật')}</span>
         )}
         {listing.imageUrls?.[0] ? (
           <img
@@ -29,10 +29,9 @@ export default function ListingListItem({ listing, featured = false, favorited, 
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-xs text-gray-400">Chưa có ảnh</div>
+          <div className="flex h-full items-center justify-center text-xs text-gray-400">{t('Chưa có ảnh')}</div>
         )}
       </div>
-
       <div className="flex min-w-0 flex-1 flex-col py-1 sm:pr-2">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -62,8 +61,8 @@ export default function ListingListItem({ listing, featured = false, favorited, 
 
         <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-3">
           <p>
-            <span className="text-lg font-bold text-orange-600">{formatPrice(listing.price)}đ</span>
-            <span className="text-sm font-medium text-orange-500">/tháng</span>
+            <span className="text-lg font-bold text-orange-600">{formatPrice(listing.price)}{t('đ')}</span>
+            <span className="text-sm font-medium text-orange-500">{t('/tháng')}</span>
             {listing.area != null && <span className="ml-2 text-sm text-gray-500">{listing.area} m²</span>}
           </p>
           {listing.reviewCount > 0 && <StarRating rating={listing.averageRating} count={listing.reviewCount} />}

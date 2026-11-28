@@ -8,15 +8,16 @@ import ConfirmModal from '../components/ConfirmModal';
 import { useHistoryState } from '../hooks/useHistoryState';
 import { formatArea } from '../data/adminUnits';
 import { getMyIdentityVerification } from '../services/identityService';
+import { t } from '../i18n';
 
 const STATUS_META = {
-  HIEN_THI: { text: 'Đang hiển thị', className: 'bg-emerald-50 text-emerald-800' },
-  CHO_DUYET: { text: 'Chờ duyệt', className: 'bg-amber-50 text-amber-800' },
-  DA_CHO_THUE: { text: 'Đã cho thuê', className: 'bg-gray-100 text-gray-700' },
-  TU_CHOI: { text: 'Bị từ chối', className: 'bg-red-50 text-red-700' },
+  HIEN_THI: { text: t('Đang hiển thị'), className: 'bg-emerald-50 text-emerald-800' },
+  CHO_DUYET: { text: t('Chờ duyệt'), className: 'bg-amber-50 text-amber-800' },
+  DA_CHO_THUE: { text: t('Đã cho thuê'), className: 'bg-gray-100 text-gray-700' },
+  TU_CHOI: { text: t('Bị từ chối'), className: 'bg-red-50 text-red-700' },
 };
 
-const TABS = [{ value: 'ALL', label: 'Tất cả' }, ...Object.entries(STATUS_META).map(([value, meta]) => ({ value, label: meta.text }))];
+const TABS = [{ value: 'ALL', label: t('Tất cả') }, ...Object.entries(STATUS_META).map(([value, meta]) => ({ value, label: meta.text }))];
 
 const SMALL_SECONDARY = 'btn-secondary px-3 py-1.5';
 
@@ -27,7 +28,12 @@ function formatPrice(price) {
 function formatDateTime(iso) {
   const d = new Date(iso);
   const pad = (n) => String(n).padStart(2, '0');
-  return `${pad(d.getHours())}:${pad(d.getMinutes())} ngày ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+  return t('{0}:{1} ngày {2}/{3}', [
+    pad(d.getHours()),
+    pad(d.getMinutes()),
+    pad(d.getDate()),
+    pad(d.getMonth() + 1)
+  ]);
 }
 
 function formatDate(iso) {
@@ -71,7 +77,7 @@ export default function MyListings() {
       await deleteListing(target.id);
       setListings((prev) => prev.filter((l) => l.id !== target.id));
     } catch (err) {
-      setActionError(err.response?.data?.message || 'Không xóa được tin đăng, thử lại sau.');
+      setActionError(err.response?.data?.message || t('Không xóa được tin đăng, thử lại sau.'));
     }
   }
 
@@ -80,7 +86,7 @@ export default function MyListings() {
     try {
       replaceListing(await markListingAvailable(id));
     } catch (err) {
-      setActionError(err.response?.data?.message || 'Không mở lại được tin đăng, thử lại sau.');
+      setActionError(err.response?.data?.message || t('Không mở lại được tin đăng, thử lại sau.'));
     }
   }
 
@@ -92,39 +98,33 @@ export default function MyListings() {
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="page-title">Tin đăng của tôi</h1>
+          <h1 className="page-title">{t('Tin đăng của tôi')}</h1>
           {!loading && listings.length > 0 && (
             <p className="mt-1 text-gray-600">
-              {listings.length} tin, {counts.HIEN_THI || 0} đang hiển thị, tổng {totalViews.toLocaleString('vi-VN')} lượt xem
-            </p>
+              {listings.length} tin, {counts.HIEN_THI || 0}{t(' đang hiển thị, tổng ')}{totalViews.toLocaleString('vi-VN')}{t(' lượt xem')}</p>
           )}
         </div>
-        <Link to="/listings/new" className="btn-primary">
-          Đăng tin mới
-        </Link>
+        <Link to="/listings/new" className="btn-primary">{t('Đăng tin mới')}</Link>
       </div>
-
       {identity !== undefined && identity?.status !== 'APPROVED' && (
         <div className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 sm:p-5">
           <ShieldCheck size={26} className="flex-shrink-0 text-emerald-700" />
           {/* min width so the button drops below the text on phones instead of squeezing it into a narrow column */}
           <div className="min-w-[13rem] flex-1">
-            <p className="font-semibold text-gray-900">Xác minh danh tính để tin đăng đáng tin hơn</p>
-            <p className="mt-0.5 text-sm text-gray-700">
-              Chụp CCCD và một ảnh chân dung, có kết quả sau vài giây. Tin của bạn sẽ có huy hiệu “Đã xác minh”.
-            </p>
+            <p className="font-semibold text-gray-900">{t('Xác minh danh tính để tin đăng đáng tin hơn')}</p>
+            <p className="mt-0.5 text-sm text-gray-700">{t(
+              'Chụp CCCD và một ảnh chân dung, có kết quả sau vài giây. Tin của bạn sẽ có huy hiệu “Đã xác minh”.'
+            )}</p>
           </div>
           <Link to="/account/verify" className="btn-primary flex-shrink-0">
-            {identity?.status === 'REJECTED' ? 'Gửi lại' : 'Xác minh ngay'}
+            {identity?.status === 'REJECTED' ? t('Gửi lại') : t('Xác minh ngay')}
           </Link>
         </div>
       )}
       {identity?.status === 'APPROVED' && (
         <p className="mt-3 flex items-center gap-1.5 text-sm font-medium text-emerald-700">
-          <ShieldCheck size={16} /> Bạn đã xác minh danh tính, tin đăng hiện huy hiệu “Đã xác minh”.
-        </p>
+          <ShieldCheck size={16} />{t(' Bạn đã xác minh danh tính, tin đăng hiện huy hiệu “Đã xác minh”.')}</p>
       )}
-
       {!loading && listings.length > 0 && (
         <div className="scrollbar-hide mt-6 flex gap-6 overflow-x-auto border-b border-gray-200" role="tablist">
           {TABS.map((t) => {
@@ -147,9 +147,7 @@ export default function MyListings() {
           })}
         </div>
       )}
-
       {actionError && <p className="mt-4 rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-700">{actionError}</p>}
-
       {loading && (
         <div className="mt-6 divide-y divide-gray-100">
           {[0, 1, 2].map((i) => (
@@ -163,23 +161,18 @@ export default function MyListings() {
           ))}
         </div>
       )}
-
       {!loading && listings.length === 0 && (
         <div className="mt-8 rounded-2xl border border-dashed border-gray-300 px-6 py-16 text-center">
-          <p className="font-semibold text-gray-900">Bạn chưa đăng tin nào</p>
-          <p className="mx-auto mt-1 max-w-md text-sm text-gray-600">
-            Tin đăng được duyệt trong ngày. Có ảnh thật và địa chỉ rõ ràng giúp tin được nhiều người xem hơn.
-          </p>
-          <Link to="/listings/new" className="btn-primary mt-5">
-            Đăng tin đầu tiên
-          </Link>
+          <p className="font-semibold text-gray-900">{t('Bạn chưa đăng tin nào')}</p>
+          <p className="mx-auto mt-1 max-w-md text-sm text-gray-600">{t(
+            'Tin đăng được duyệt trong ngày. Có ảnh thật và địa chỉ rõ ràng giúp tin được nhiều người xem hơn.'
+          )}</p>
+          <Link to="/listings/new" className="btn-primary mt-5">{t('Đăng tin đầu tiên')}</Link>
         </div>
       )}
-
       {!loading && listings.length > 0 && visible.length === 0 && (
-        <p className="py-12 text-center text-sm text-gray-600">Không có tin nào ở mục này.</p>
+        <p className="py-12 text-center text-sm text-gray-600">{t('Không có tin nào ở mục này.')}</p>
       )}
-
       {!loading && visible.length > 0 && (
         <ul className="divide-y divide-gray-200">
           {visible.map((listing) => {
@@ -202,7 +195,7 @@ export default function MyListings() {
                       </span>
                       {listing.promoted && listing.status === 'HIEN_THI' && (
                         <span className="flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-                          <Zap size={12} fill="currentColor" /> Đẩy tin đến {formatDateTime(listing.promotedUntil)}
+                          <Zap size={12} fill="currentColor" />{t(' Đẩy tin đến ')}{formatDateTime(listing.promotedUntil)}
                         </span>
                       )}
                     </div>
@@ -213,59 +206,45 @@ export default function MyListings() {
                       {listing.title}
                     </Link>
                     <p className="mt-0.5 text-sm text-gray-600">
-                      <span className="font-semibold text-orange-600">{formatPrice(listing.price)}đ</span>/tháng ·{' '}
+                      <span className="font-semibold text-orange-600">{formatPrice(listing.price)}{t('đ')}</span>{t('/tháng ·')}{' '}
                       {formatArea(listing)}
                     </p>
                     <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-gray-500">
                       <span className="flex items-center gap-1">
-                        <Eye size={13} /> {(listing.viewCount || 0).toLocaleString('vi-VN')} lượt xem
-                      </span>
-                      {listing.createdAt && <span>Đăng ngày {formatDate(listing.createdAt)}</span>}
+                        <Eye size={13} /> {(listing.viewCount || 0).toLocaleString('vi-VN')}{t(' lượt xem')}</span>
+                      {listing.createdAt && <span>{t('Đăng ngày ')}{formatDate(listing.createdAt)}</span>}
                       {listing.promoted && listing.status !== 'HIEN_THI' && (
-                        <span>Gói đẩy tin còn hạn đến {formatDateTime(listing.promotedUntil)} (tin đang ẩn)</span>
+                        <span>{t('Gói đẩy tin còn hạn đến ')}{formatDateTime(listing.promotedUntil)}{t(' (tin đang ẩn)')}</span>
                       )}
                     </p>
                     {listing.status === 'TU_CHOI' && listing.rejectReason && (
-                      <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-                        Lý do từ chối: {listing.rejectReason}. Sửa tin để gửi duyệt lại.
-                      </p>
+                      <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{t('Lý do từ chối: ')}{listing.rejectReason}{t('. Sửa tin để gửi duyệt lại.')}</p>
                     )}
                   </div>
                 </div>
-
                 <div className="mt-3 flex flex-wrap items-center gap-2 sm:ml-44">
                   {listing.status === 'HIEN_THI' && (
                     <>
                       <button type="button" onClick={() => setBoosting(listing)} className={SMALL_SECONDARY}>
-                        <Zap size={14} className="text-amber-600" /> Đẩy tin
-                      </button>
-                      <button type="button" onClick={() => setMarkingRented(listing)} className={SMALL_SECONDARY}>
-                        Đánh dấu đã cho thuê
-                      </button>
+                        <Zap size={14} className="text-amber-600" />{t(' Đẩy tin')}</button>
+                      <button type="button" onClick={() => setMarkingRented(listing)} className={SMALL_SECONDARY}>{t('Đánh dấu đã cho thuê')}</button>
                     </>
                   )}
                   {listing.status === 'DA_CHO_THUE' && (
-                    <button type="button" onClick={() => handleReopen(listing.id)} className={SMALL_SECONDARY}>
-                      Mở cho thuê lại
-                    </button>
+                    <button type="button" onClick={() => handleReopen(listing.id)} className={SMALL_SECONDARY}>{t('Mở cho thuê lại')}</button>
                   )}
-                  <Link to={`/listings/${listing.id}/edit`} className={SMALL_SECONDARY}>
-                    Sửa tin
-                  </Link>
+                  <Link to={`/listings/${listing.id}/edit`} className={SMALL_SECONDARY}>{t('Sửa tin')}</Link>
                   <button
                     type="button"
                     onClick={() => setDeleting(listing)}
                     className="ml-auto rounded-lg px-2 py-1.5 text-sm font-semibold text-red-700 transition-colors hover:bg-red-50"
-                  >
-                    Xóa
-                  </button>
+                  >{t('Xóa')}</button>
                 </div>
               </li>
             );
           })}
         </ul>
       )}
-
       {boosting && (
         <BoostListingModal
           listing={boosting}
@@ -288,9 +267,9 @@ export default function MyListings() {
       )}
       <ConfirmModal
         open={Boolean(deleting)}
-        title="Xóa tin đăng này?"
-        message={deleting ? `"${deleting.title}" sẽ bị xóa và không khôi phục được.` : ''}
-        confirmLabel="Xóa tin"
+        title={t('Xóa tin đăng này?')}
+        message={deleting ? t('"{0}" sẽ bị xóa và không khôi phục được.', [deleting.title]) : ''}
+        confirmLabel={t('Xóa tin')}
         danger
         onConfirm={confirmDelete}
         onCancel={() => setDeleting(null)}

@@ -3,18 +3,19 @@ import { Search } from 'lucide-react';
 import { getAllUsers, lockUser, unlockUser } from '../../services/adminService';
 import ConfirmModal from '../../components/ConfirmModal';
 import Avatar from '../../components/Avatar';
+import { t } from '../../i18n';
 
 const ROLE_LABELS = {
-  USER: 'Người thuê',
-  LANDLORD: 'Chủ nhà',
-  ADMIN: 'Quản trị',
+  USER: t('Người thuê'),
+  LANDLORD: t('Chủ nhà'),
+  ADMIN: t('Quản trị'),
 };
 
 const TABS = [
-  { value: 'ALL', label: 'Tất cả', match: () => true },
-  { value: 'USER', label: 'Người thuê', match: (u) => u.role === 'USER' },
-  { value: 'LANDLORD', label: 'Chủ nhà', match: (u) => u.role === 'LANDLORD' },
-  { value: 'LOCKED', label: 'Đã khóa', match: (u) => !u.enabled },
+  { value: 'ALL', label: t('Tất cả'), match: () => true },
+  { value: 'USER', label: t('Người thuê'), match: (u) => u.role === 'USER' },
+  { value: 'LANDLORD', label: t('Chủ nhà'), match: (u) => u.role === 'LANDLORD' },
+  { value: 'LOCKED', label: t('Đã khóa'), match: (u) => !u.enabled },
 ];
 
 function formatDate(iso) {
@@ -50,7 +51,7 @@ export default function AdminUsers() {
       const updated = user.enabled ? await lockUser(user.id) : await unlockUser(user.id);
       setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, ...updated } : u)));
     } catch (err) {
-      setError(err.response?.data?.message || 'Không cập nhật được tài khoản, thử lại sau.');
+      setError(err.response?.data?.message || t('Không cập nhật được tài khoản, thử lại sau.'));
     }
   }
 
@@ -68,9 +69,8 @@ export default function AdminUsers() {
 
   return (
     <div>
-      <h1 className="page-title">Người dùng</h1>
-      <p className="mt-1 text-gray-600">{loading ? 'Đang tải...' : `${users.length} tài khoản, mới nhất ở trên cùng.`}</p>
-
+      <h1 className="page-title">{t('Người dùng')}</h1>
+      <p className="mt-1 text-gray-600">{loading ? t('Đang tải...') : t('{0} tài khoản, mới nhất ở trên cùng.', [users.length])}</p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="scrollbar-hide flex gap-6 overflow-x-auto border-b border-gray-200 sm:border-0" role="tablist">
           {TABS.map((t) => {
@@ -98,15 +98,13 @@ export default function AdminUsers() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Tìm theo tên, email, SĐT"
-            aria-label="Tìm người dùng"
+            placeholder={t('Tìm theo tên, email, SĐT')}
+            aria-label={t('Tìm người dùng')}
             className="field-input pl-10"
           />
         </div>
       </div>
-
       {error && <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
-
       <div className="surface mt-4 overflow-hidden">
         {loading ? (
           <div className="divide-y divide-gray-100">
@@ -122,20 +120,12 @@ export default function AdminUsers() {
             <table className="w-full min-w-[44rem] text-left text-sm">
               <thead className="border-b border-gray-200 text-gray-500">
                 <tr>
-                  <th scope="col" className="px-5 py-3 font-medium">
-                    Tài khoản
-                  </th>
-                  <th scope="col" className="px-5 py-3 font-medium">
-                    Vai trò
-                  </th>
-                  <th scope="col" className="px-5 py-3 font-medium">
-                    Ngày tham gia
-                  </th>
-                  <th scope="col" className="px-5 py-3 font-medium">
-                    Trạng thái
-                  </th>
+                  <th scope="col" className="px-5 py-3 font-medium">{t('Tài khoản')}</th>
+                  <th scope="col" className="px-5 py-3 font-medium">{t('Vai trò')}</th>
+                  <th scope="col" className="px-5 py-3 font-medium">{t('Ngày tham gia')}</th>
+                  <th scope="col" className="px-5 py-3 font-medium">{t('Trạng thái')}</th>
                   <th scope="col" className="px-5 py-3">
-                    <span className="sr-only">Thao tác</span>
+                    <span className="sr-only">{t('Thao tác')}</span>
                   </th>
                 </tr>
               </thead>
@@ -159,19 +149,15 @@ export default function AdminUsers() {
                     <td className="px-5 py-3">
                       <span className="flex items-center gap-1.5 text-gray-700">
                         <span className={`h-2 w-2 rounded-full ${user.enabled ? 'bg-emerald-500' : 'bg-red-500'}`} />
-                        {user.enabled ? 'Hoạt động' : 'Đã khóa'}
+                        {user.enabled ? t('Hoạt động') : t('Đã khóa')}
                       </span>
                     </td>
                     <td className="px-5 py-3 text-right">
                       {user.role !== 'ADMIN' &&
                         (user.enabled ? (
-                          <button type="button" onClick={() => setLocking(user)} className="btn-secondary px-3 py-1.5">
-                            Khóa
-                          </button>
+                          <button type="button" onClick={() => setLocking(user)} className="btn-secondary px-3 py-1.5">{t('Khóa')}</button>
                         ) : (
-                          <button type="button" onClick={() => applyLock(user)} className="btn-secondary px-3 py-1.5">
-                            Mở khóa
-                          </button>
+                          <button type="button" onClick={() => applyLock(user)} className="btn-secondary px-3 py-1.5">{t('Mở khóa')}</button>
                         ))}
                     </td>
                   </tr>
@@ -179,19 +165,21 @@ export default function AdminUsers() {
               </tbody>
             </table>
             {visible.length === 0 && (
-              <p className="px-5 py-12 text-center text-sm text-gray-500">Không có tài khoản nào khớp.</p>
+              <p className="px-5 py-12 text-center text-sm text-gray-500">{t('Không có tài khoản nào khớp.')}</p>
             )}
           </div>
         )}
       </div>
-
       <ConfirmModal
         open={Boolean(locking)}
-        title="Khóa tài khoản này?"
+        title={t('Khóa tài khoản này?')}
         message={
-          locking ? `${locking.fullName} sẽ không dùng được tài khoản cho tới khi bạn mở khóa.` : ''
+          locking ? t(
+            '{0} sẽ không dùng được tài khoản cho tới khi bạn mở khóa.',
+            [locking.fullName]
+          ) : ''
         }
-        confirmLabel="Khóa tài khoản"
+        confirmLabel={t('Khóa tài khoản')}
         danger
         onConfirm={confirmLock}
         onCancel={() => setLocking(null)}

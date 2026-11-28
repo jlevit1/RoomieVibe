@@ -251,7 +251,8 @@ public class ChatServiceImpl implements ChatService {
         boolean isListing = conversation.getListing() != null;
         String contextType = isListing ? "LISTING" : "ROOMMATE";
         Long contextId = isListing ? conversation.getListing().getId() : conversation.getRoommateProfile().getId();
-        String contextTitle = isListing ? conversation.getListing().getTitle() : "Hồ sơ tìm bạn ở ghép";
+        String contextTitle = isListing ? conversation.getListing().getTitle()
+                : com.example.project.exception.MessageTranslator.translate("Hồ sơ tìm bạn ở ghép");
         String contextThumbnail = isListing
                 ? conversation.getListing().getImageUrls().stream().findFirst().orElse(null)
                 : conversation.getRoommateProfile().getImageUrls().stream().findFirst().orElse(null);

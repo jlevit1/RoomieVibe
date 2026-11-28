@@ -30,94 +30,99 @@ import { useFavorites } from '../hooks/useFavorites';
 import ListingsMapPreview from '../components/ListingsMapPreview';
 import { useHistoryState } from '../hooks/useHistoryState';
 import Reveal from '../components/Reveal';
+import { t } from '../i18n';
 
 // City photos: Unsplash (free license), self-hosted under public/images/home.
 const CITY_TILES = [
   {
-    city: 'Hà Nội',
+    city: t('Hà Nội'),
     image: '/images/home/city-hanoi.webp',
-    alt: 'Phố cổ Hà Nội đông xe máy qua lại',
+    alt: t('Phố cổ Hà Nội đông xe máy qua lại'),
     className: 'col-span-2 lg:row-span-2',
     large: true,
   },
   {
-    city: 'TP. Hồ Chí Minh',
+    city: t('TP. Hồ Chí Minh'),
     image: '/images/home/city-hcm.webp',
-    alt: 'Tòa nhà Bitexco bên sông Sài Gòn',
+    alt: t('Tòa nhà Bitexco bên sông Sài Gòn'),
     className: 'lg:col-span-2',
   },
   {
-    city: 'Đà Nẵng',
+    city: t('Đà Nẵng'),
     image: '/images/home/city-danang.webp',
-    alt: 'Cầu Rồng bắc qua sông Hàn',
+    alt: t('Cầu Rồng bắc qua sông Hàn'),
     className: 'lg:col-span-2',
   },
-  { city: 'Cần Thơ', image: '/images/home/city-cantho.webp', alt: 'Bến sông ở Cần Thơ', className: '' },
+  { city: t('Cần Thơ'), image: '/images/home/city-cantho.webp', alt: t('Bến sông ở Cần Thơ'), className: '' },
   {
-    city: 'Hải Phòng',
+    city: t('Hải Phòng'),
     image: '/images/home/city-haiphong.webp',
-    alt: 'Phố xá Hải Phòng nhìn từ trên cao',
+    alt: t('Phố xá Hải Phòng nhìn từ trên cao'),
     className: '',
   },
   {
     // Part of TP. Hồ Chí Minh since 01/07/2025; the search still finds it by the old province name.
-    city: 'Bình Dương',
-    note: 'Nay thuộc TP. Hồ Chí Minh',
+    city: t('Bình Dương'),
+    note: t('Nay thuộc TP. Hồ Chí Minh'),
     legacy: true,
     image: '/images/home/city-binhduong.webp',
-    alt: 'Hồ nước giữa cây xanh ở Bình Dương',
+    alt: t('Hồ nước giữa cây xanh ở Bình Dương'),
     className: 'col-span-2',
   },
 ];
 
 const DEPOSIT_STEPS = [
-  { title: 'Nhắn tin với chủ nhà', desc: 'Hỏi thêm về phòng ngay trong app, chưa cần cho số điện thoại.' },
-  { title: 'Đặt cọc qua ví RoomieVibe', desc: 'Tiền cọc được giữ hộ, chủ nhà chưa nhận ngay.' },
+  { title: t('Nhắn tin với chủ nhà'), desc: t('Hỏi thêm về phòng ngay trong app, chưa cần cho số điện thoại.') },
+  { title: t('Đặt cọc qua ví RoomieVibe'), desc: t('Tiền cọc được giữ hộ, chủ nhà chưa nhận ngay.') },
   {
-    title: 'Xem phòng rồi mới xác nhận',
-    desc: 'Phòng đúng như tin đăng thì bạn bấm xác nhận, lúc đó tiền mới chuyển cho chủ nhà.',
+    title: t('Xem phòng rồi mới xác nhận'),
+    desc: t(
+      'Phòng đúng như tin đăng thì bạn bấm xác nhận, lúc đó tiền mới chuyển cho chủ nhà.'
+    ),
   },
   {
-    title: 'Không như mô tả thì báo tranh chấp',
-    desc: 'Admin xem xét từng trường hợp và có thể hoàn lại tiền cọc cho bạn.',
+    title: t('Không như mô tả thì báo tranh chấp'),
+    desc: t('Admin xem xét từng trường hợp và có thể hoàn lại tiền cọc cho bạn.'),
   },
 ];
 
 const TRUST_POINTS = [
   {
-    title: 'Đánh giá từ người thuê thật',
-    desc: 'Chỉ người đã thuê hoặc đã đặt cọc xem phòng mới được để lại đánh giá.',
+    title: t('Đánh giá từ người thuê thật'),
+    desc: t('Chỉ người đã thuê hoặc đã đặt cọc xem phòng mới được để lại đánh giá.'),
     Icon: BadgeCheck,
   },
   {
-    title: 'Tìm bằng một câu nói',
-    desc: 'Gõ “phòng gần Lăng Bác dưới 5 triệu”, Trợ lý AI tự lọc khu vực và mức giá cho bạn.',
+    title: t('Tìm bằng một câu nói'),
+    desc: t(
+      'Gõ “phòng gần Lăng Bác dưới 5 triệu”, Trợ lý AI tự lọc khu vực và mức giá cho bạn.'
+    ),
     Icon: Sparkles,
-    link: { to: '/ai-search', label: 'Thử Trợ lý AI' },
+    link: { to: '/ai-search', label: t('Thử Trợ lý AI') },
   },
   {
-    title: 'Nhắn tin mà không lộ số',
-    desc: 'Trò chuyện với chủ nhà trong app trước khi quyết định gọi điện.',
+    title: t('Nhắn tin mà không lộ số'),
+    desc: t('Trò chuyện với chủ nhà trong app trước khi quyết định gọi điện.'),
     Icon: MessageCircle,
   },
   {
-    title: 'Tin đăng có người duyệt',
-    desc: 'Mỗi tin đều được admin kiểm tra trước khi hiển thị cho người thuê.',
+    title: t('Tin đăng có người duyệt'),
+    desc: t('Mỗi tin đều được admin kiểm tra trước khi hiển thị cho người thuê.'),
     Icon: ShieldCheck,
   },
 ];
 
 const LANDLORD_POINTS = [
-  'Đăng tin miễn phí, tối đa 6 ảnh cho mỗi phòng',
-  'Nhận đặt cọc xem phòng qua ví, tiền về khi khách xác nhận',
-  'Muốn nhiều người thấy hơn thì đẩy tin lên đầu, từ 15.000đ',
+  t('Đăng tin miễn phí, tối đa 6 ảnh cho mỗi phòng'),
+  t('Nhận đặt cọc xem phòng qua ví, tiền về khi khách xác nhận'),
+  t('Muốn nhiều người thấy hơn thì đẩy tin lên đầu, từ 15.000đ'),
 ];
 
-const PREVIEW_CITIES = ['Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Cần Thơ', 'Hải Phòng'];
+const PREVIEW_CITIES = [t('Hà Nội'), t('TP. Hồ Chí Minh'), t('Đà Nẵng'), t('Cần Thơ'), t('Hải Phòng')];
 
 const HERO_TABS = [
-  { value: 'room', label: 'Phòng trọ', Icon: HomeIcon },
-  { value: 'roommate', label: 'Bạn ở ghép', Icon: Users },
+  { value: 'room', label: t('Phòng trọ'), Icon: HomeIcon },
+  { value: 'roommate', label: t('Bạn ở ghép'), Icon: Users },
 ];
 
 const HERO_INPUT_CLASS = 'w-full bg-transparent text-sm text-gray-900 placeholder:text-gray-500 focus:outline-none';
@@ -165,7 +170,7 @@ function CityChips({ value, onChange }) {
               : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
           }`}
         >
-          {cityName || 'Tất cả'}
+          {cityName || t('Tất cả')}
         </button>
       ))}
     </div>
@@ -180,7 +185,7 @@ function RailArrows({ onScroll }) {
           key={direction}
           type="button"
           onClick={() => onScroll(direction)}
-          aria-label={direction < 0 ? 'Cuộn sang trái' : 'Cuộn sang phải'}
+          aria-label={direction < 0 ? t('Cuộn sang trái') : t('Cuộn sang phải')}
           className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-600 transition-colors hover:border-gray-400 hover:text-gray-900"
         >
           {direction < 0 ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
@@ -265,8 +270,13 @@ export default function Home() {
   const cityCount = Object.keys(cityCounts).length;
   const heroSubtitle =
     totalListings != null && cityCount > 0
-      ? `${totalListings} phòng đã qua kiểm duyệt tại ${cityCount} tỉnh thành. Tiền cọc xem phòng được giữ hộ cho tới khi bạn đã xem tận nơi.`
-      : 'Phòng đã qua kiểm duyệt. Tiền cọc xem phòng được giữ hộ cho tới khi bạn đã xem tận nơi.';
+      ? t(
+      '{0} phòng đã qua kiểm duyệt tại {1} tỉnh thành. Tiền cọc xem phòng được giữ hộ cho tới khi bạn đã xem tận nơi.',
+      [totalListings, cityCount]
+    )
+      : t(
+      'Phòng đã qua kiểm duyệt. Tiền cọc xem phòng được giữ hộ cho tới khi bạn đã xem tận nơi.'
+    );
 
   useEffect(() => {
     if (!user) {
@@ -326,15 +336,14 @@ export default function Home() {
       <section className="bg-white">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 pb-14 pt-8 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:pb-20 lg:pt-14">
           <div className="lg:col-span-6">
-            <h1 className="motion-safe:animate-fade-up text-[2rem] font-bold leading-[1.15] tracking-tight text-gray-900 sm:text-5xl lg:text-[3.4rem]">
-              Tìm phòng trọ ưng ý, <span className="block text-balance text-blue-700">ở cùng người hợp tính.</span>
+            <h1 className="motion-safe:animate-fade-up text-[2rem] font-bold leading-[1.15] tracking-tight text-gray-900 sm:text-5xl lg:text-[3.4rem]">{t('Tìm phòng trọ ưng ý, ')}<span className="block text-balance text-blue-700">{t('ở cùng người hợp tính.')}</span>
             </h1>
             <p className="motion-safe:animate-fade-up mt-5 max-w-[46ch] text-base leading-relaxed text-gray-600 sm:text-lg [animation-delay:80ms]">
               {heroSubtitle}
             </p>
 
             <div className="motion-safe:animate-fade-up mt-8 rounded-3xl border border-gray-200 bg-white p-2 shadow-[0_30px_60px_-30px_rgba(20,79,112,0.35)] [animation-delay:140ms]">
-              <div role="tablist" aria-label="Bạn đang tìm" className="flex gap-1 rounded-2xl bg-gray-100 p-1">
+              <div role="tablist" aria-label={t('Bạn đang tìm')} className="flex gap-1 rounded-2xl bg-gray-100 p-1">
                 {HERO_TABS.map(({ value, label, Icon }) => (
                   <button
                     key={value}
@@ -353,34 +362,34 @@ export default function Home() {
 
               {mode === 'room' ? (
                 <form onSubmit={handleSearch} className="grid gap-2 px-1 pb-1 pt-3 sm:grid-cols-2">
-                  <HeroField label="Tỉnh/thành phố" htmlFor="hero-city">
+                  <HeroField label={t('Tỉnh/thành phố')} htmlFor="hero-city">
                     <SearchableSelect
                       id="hero-city"
                       name="city"
-                      placeholder="Chọn tỉnh/thành"
+                      placeholder={t('Chọn tỉnh/thành')}
                       value={filters.city}
                       onChange={handleCityFilterChange}
                       options={PROVINCE_NAMES}
                       className={HERO_INPUT_CLASS}
                     />
                   </HeroField>
-                  <HeroField label="Phường/xã hoặc quận cũ" htmlFor="hero-area">
+                  <HeroField label={t('Phường/xã hoặc quận cũ')} htmlFor="hero-area">
                     <AreaSelect
                       id="hero-area"
                       city={filters.city}
                       ward={filters.ward}
                       district={filters.district}
                       onChange={(area) => setFilters({ ...filters, ...area })}
-                      placeholder="Tất cả khu vực"
+                      placeholder={t('Tất cả khu vực')}
                       className={`${HERO_INPUT_CLASS} disabled:cursor-not-allowed disabled:bg-transparent`}
                     />
                   </HeroField>
-                  <HeroField label="Giá thuê mỗi tháng" htmlFor="hero-min-price">
+                  <HeroField label={t('Giá thuê mỗi tháng')} htmlFor="hero-min-price">
                     <div className="flex items-center gap-2">
                       <CurrencyInput
                         id="hero-min-price"
                         name="minPrice"
-                        placeholder="Từ"
+                        placeholder={t('Từ')}
                         value={filters.minPrice}
                         onChange={handleFilterChange}
                         className={`${HERO_INPUT_CLASS} min-w-0`}
@@ -388,8 +397,8 @@ export default function Home() {
                       <span className="text-gray-400">-</span>
                       <CurrencyInput
                         name="maxPrice"
-                        aria-label="Giá thuê tối đa"
-                        placeholder="Đến"
+                        aria-label={t('Giá thuê tối đa')}
+                        placeholder={t('Đến')}
                         value={filters.maxPrice}
                         onChange={handleFilterChange}
                         className={`${HERO_INPUT_CLASS} min-w-0`}
@@ -400,8 +409,8 @@ export default function Home() {
                     <button
                       type="button"
                       onClick={() => setFilterOpen(true)}
-                      aria-label="Bộ lọc nâng cao"
-                      title="Bộ lọc nâng cao"
+                      aria-label={t('Bộ lọc nâng cao')}
+                      title={t('Bộ lọc nâng cao')}
                       className="flex min-h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl border border-gray-200 text-gray-600 transition-colors hover:border-blue-300 hover:text-blue-700"
                     >
                       <SlidersHorizontal size={18} />
@@ -410,29 +419,22 @@ export default function Home() {
                       type="submit"
                       className="flex min-h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-blue-700 text-base font-semibold text-white transition-all hover:bg-blue-800 active:scale-[0.98]"
                     >
-                      <Search size={18} /> Tìm phòng
-                    </button>
+                      <Search size={18} />{t(' Tìm phòng')}</button>
                   </div>
                 </form>
               ) : (
                 <div className="px-3 pb-2 pt-5">
-                  <p className="font-semibold text-gray-900">Tìm người ở ghép hợp lối sống</p>
-                  <p className="mt-1 text-sm leading-relaxed text-gray-600">
-                    Hồ sơ được xếp theo mức độ hợp nhau về giờ giấc, thói quen và ngân sách.
-                  </p>
+                  <p className="font-semibold text-gray-900">{t('Tìm người ở ghép hợp lối sống')}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-gray-600">{t('Hồ sơ được xếp theo mức độ hợp nhau về giờ giấc, thói quen và ngân sách.')}</p>
                   <div className="mt-4 flex gap-2">
                     <Link
                       to="/roommates"
                       className="flex min-h-14 flex-1 items-center justify-center rounded-2xl bg-blue-700 text-base font-semibold text-white transition-all hover:bg-blue-800 active:scale-[0.98]"
-                    >
-                      Xem tất cả hồ sơ
-                    </Link>
+                    >{t('Xem tất cả hồ sơ')}</Link>
                     <Link
                       to={user ? '/roommates/profile' : '/login'}
                       className="flex min-h-14 flex-1 items-center justify-center rounded-2xl border border-gray-200 text-base font-semibold text-gray-800 transition-colors hover:border-blue-300 hover:text-blue-700"
-                    >
-                      Tạo hồ sơ của bạn
-                    </Link>
+                    >{t('Tạo hồ sơ của bạn')}</Link>
                   </div>
                 </div>
               )}
@@ -443,9 +445,7 @@ export default function Home() {
                   className="mt-1 flex items-center justify-between gap-3 rounded-2xl px-3 py-3 text-sm text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
                 >
                   <span className="flex items-center gap-2">
-                    <Sparkles size={15} className="flex-shrink-0 text-blue-700" />
-                    Hoặc tìm bằng Trợ lý AI
-                  </span>
+                    <Sparkles size={15} className="flex-shrink-0 text-blue-700" />{t('Hoặc tìm bằng Trợ lý AI')}</span>
                   <ArrowRight size={15} className="flex-shrink-0" />
                 </Link>
               )}
@@ -460,7 +460,7 @@ export default function Home() {
               />
               <img
                 src="/images/home/hero-room.webp"
-                alt="Phòng ngủ có bàn làm việc, nắng chiều chiếu qua rèm cửa"
+                alt={t('Phòng ngủ có bàn làm việc, nắng chiều chiếu qua rèm cửa')}
                 width={1100}
                 height={1464}
                 fetchPriority="high"
@@ -468,7 +468,7 @@ export default function Home() {
               />
               <img
                 src="/images/home/hero-balcony.webp"
-                alt="Ban công khu tập thể cũ ở Hà Nội với giàn hoa giấy"
+                alt={t('Ban công khu tập thể cũ ở Hà Nội với giàn hoa giấy')}
                 width={720}
                 height={440}
                 loading="lazy"
@@ -485,13 +485,12 @@ export default function Home() {
           onApply={handleApplyAdvancedFilters}
         />
       </section>
-
       {/* Cities */}
       <section className="px-4 py-16 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-7xl">
           <Reveal className="mb-8">
-            <h2 className={SECTION_TITLE_CLASS}>Phòng trọ ở các thành phố</h2>
-            <p className="mt-2 text-gray-600">Chọn nơi bạn sắp chuyển tới để xem phòng đang cho thuê.</p>
+            <h2 className={SECTION_TITLE_CLASS}>{t('Phòng trọ ở các thành phố')}</h2>
+            <p className="mt-2 text-gray-600">{t('Chọn nơi bạn sắp chuyển tới để xem phòng đang cho thuê.')}</p>
           </Reveal>
 
           <Reveal
@@ -501,43 +500,45 @@ export default function Home() {
             {CITY_TILES.map(({ city, note, legacy, image, alt, className, large }) => {
               const count = legacy ? legacyCityCounts[city] : cityCounts[city];
               return (
-              <Link
-                key={city}
-                to={`/search?city=${encodeURIComponent(city)}`}
-                className={`group relative overflow-hidden rounded-2xl bg-gray-200 ${className}`}
-              >
-                <img
-                  src={image}
-                  alt={alt}
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-gray-950/75 via-gray-950/25 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                  <p className={`font-semibold text-white ${large ? 'text-2xl sm:text-3xl' : 'text-lg'}`}>{city}</p>
-                  {(count > 0 || note) && (
-                    <p className="mt-0.5 text-sm text-white/85">
-                      {[count > 0 && `${count} phòng`, note].filter(Boolean).join(' · ')}
-                    </p>
-                  )}
-                </div>
-              </Link>
+                <Link
+                  key={city}
+                  to={`/search?city=${encodeURIComponent(city)}`}
+                  className={`group relative overflow-hidden rounded-2xl bg-gray-200 ${className}`}
+                >
+                  <img
+                    src={image}
+                    alt={alt}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-gray-950/75 via-gray-950/25 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                    <p className={`font-semibold text-white ${large ? 'text-2xl sm:text-3xl' : 'text-lg'}`}>{city}</p>
+                    {(count > 0 || note) && (
+                      <p className="mt-0.5 text-sm text-white/85">
+                        {[count > 0 && t('{0} phòng', [count]), note].filter(Boolean).join(' · ')}
+                      </p>
+                    )}
+                  </div>
+                </Link>
               );
             })}
           </Reveal>
         </div>
       </section>
-
       {/* Latest listings - grid or every listing pinned on a map */}
       <section className="px-4 pb-16 sm:px-6 sm:pb-20">
         <div className="mx-auto max-w-7xl">
           <Reveal className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className={SECTION_TITLE_CLASS}>Phòng mới đăng</h2>
+              <h2 className={SECTION_TITLE_CLASS}>{t('Phòng mới đăng')}</h2>
               <p className="mt-2 text-gray-600">
                 {showMap
-                  ? `Bản đồ hiện tất cả ${mapPoints.length} phòng đang cho thuê${previewCity ? ` ở ${previewCity}` : ''}. Bấm vào giá để xem nhanh phòng.`
-                  : 'Tin mới nhất đã qua kiểm duyệt.'}
+                  ? t(
+                  'Bản đồ hiện tất cả {0} phòng đang cho thuê{1}. Bấm vào giá để xem nhanh phòng.',
+                  [mapPoints.length, previewCity ? t(' ở {0}', [previewCity]) : '']
+                )
+                  : t('Tin mới nhất đã qua kiểm duyệt.')}
               </p>
             </div>
             <div className="flex items-center gap-4">
@@ -545,23 +546,22 @@ export default function Home() {
                 <SegmentedButton
                   active={listingsView === 'list'}
                   onClick={() => setListingsView('list')}
-                  label="Xem dạng lưới"
+                  label={t('Xem dạng lưới')}
                 >
-                  <List size={15} /> <span className="hidden sm:inline">Danh sách</span>
+                  <List size={15} /> <span className="hidden sm:inline">{t('Danh sách')}</span>
                 </SegmentedButton>
                 <SegmentedButton
                   active={listingsView === 'map'}
                   onClick={() => setListingsView('map')}
-                  label="Xem trên bản đồ"
+                  label={t('Xem trên bản đồ')}
                 >
-                  <MapPin size={15} /> <span className="hidden sm:inline">Bản đồ</span>
+                  <MapPin size={15} /> <span className="hidden sm:inline">{t('Bản đồ')}</span>
                 </SegmentedButton>
               </div>
               <Link
                 to={previewCity ? `/search?city=${encodeURIComponent(previewCity)}` : '/search'}
                 className="flex items-center gap-1 text-sm font-semibold text-blue-700 hover:text-blue-800"
-              >
-                Xem tất cả phòng <ArrowRight size={15} />
+              >{t('Xem tất cả phòng ')}<ArrowRight size={15} />
               </Link>
             </div>
           </Reveal>
@@ -572,12 +572,12 @@ export default function Home() {
 
           {!loading && latest.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-gray-300 px-6 py-14 text-center">
-              <p className="font-medium text-gray-900">Chưa có phòng nào{previewCity ? ` ở ${previewCity}` : ''}.</p>
-              <p className="mt-1 text-sm text-gray-600">Thử chọn thành phố khác hoặc quay lại sau nhé.</p>
+              <p className="font-medium text-gray-900">{t('Chưa có phòng nào')}{previewCity ? t(' ở {0}', [previewCity]) : ''}.</p>
+              <p className="mt-1 text-sm text-gray-600">{t('Thử chọn thành phố khác hoặc quay lại sau nhé.')}</p>
             </div>
           ) : (
             // Same layout as the map mode on /search: newest cards on the left, every listing with coordinates on the map.
-            <div className={showMap ? 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]' : ''}>
+            (<div className={showMap ? 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]' : ''}>
               {showMap && (
                 <div className="lg:order-2">
                   <div className="lg:sticky lg:top-24">
@@ -589,7 +589,6 @@ export default function Home() {
                   </div>
                 </div>
               )}
-
               <div className="min-w-0 lg:order-1">
                 <div className={`grid grid-cols-1 gap-5 sm:grid-cols-2 ${showMap ? '' : 'lg:grid-cols-4'}`}>
                   {loading
@@ -606,19 +605,18 @@ export default function Home() {
                       ))}
                 </div>
               </div>
-            </div>
+            </div>)
           )}
         </div>
       </section>
-
       {/* Recommended for you - content-based filtering on the user's favorited listings */}
       {recommended.length > 0 && (
         <section className="px-4 pb-16 sm:px-6 sm:pb-20">
           <div className="mx-auto max-w-7xl">
             <Reveal className="mb-6 flex items-end justify-between gap-4">
               <div>
-                <h2 className={SECTION_TITLE_CLASS}>Có thể bạn quan tâm</h2>
-                <p className="mt-2 text-gray-600">Gợi ý dựa trên các phòng bạn đã lưu.</p>
+                <h2 className={SECTION_TITLE_CLASS}>{t('Có thể bạn quan tâm')}</h2>
+                <p className="mt-2 text-gray-600">{t('Gợi ý dựa trên các phòng bạn đã lưu.')}</p>
               </div>
               <RailArrows onScroll={scrollRecommended} />
             </Reveal>
@@ -639,14 +637,13 @@ export default function Home() {
           </div>
         </section>
       )}
-
       {/* Deposit escrow - the main reason to rent through RoomieVibe */}
       <section className="bg-gray-50 px-4 py-16 sm:px-6 sm:py-24">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
           <Reveal className="lg:col-span-5">
             <img
               src="/images/home/deposit-keys.webp"
-              alt="Bàn tay cầm chìa khóa nhà có móc khóa hình ngôi nhà"
+              alt={t('Bàn tay cầm chìa khóa nhà có móc khóa hình ngôi nhà')}
               width={1000}
               height={667}
               loading="lazy"
@@ -654,11 +651,10 @@ export default function Home() {
             />
           </Reveal>
           <Reveal delay={80} className="lg:col-span-7">
-            <h2 className={`${SECTION_TITLE_CLASS} max-w-[22ch]`}>Đặt cọc xem phòng mà không lo mất tiền oan</h2>
-            <p className="mt-3 max-w-[60ch] leading-relaxed text-gray-600">
-              Khi chủ nhà gửi yêu cầu đặt cọc trong khung chat, tiền của bạn được RoomieVibe giữ lại. Chủ nhà chỉ
-              nhận được sau khi bạn đã xem phòng.
-            </p>
+            <h2 className={`${SECTION_TITLE_CLASS} max-w-[22ch]`}>{t('Đặt cọc xem phòng mà không lo mất tiền oan')}</h2>
+            <p className="mt-3 max-w-[60ch] leading-relaxed text-gray-600">{t(
+              'Khi chủ nhà gửi yêu cầu đặt cọc trong khung chat, tiền của bạn được RoomieVibe giữ lại. Chủ nhà chỉ nhận được sau khi bạn đã xem phòng.'
+            )}</p>
             <ol className="mt-8">
               {DEPOSIT_STEPS.map((step, index) => (
                 <li key={step.title} className="relative flex gap-4 pb-7 last:pb-0">
@@ -678,12 +674,11 @@ export default function Home() {
           </Reveal>
         </div>
       </section>
-
       {/* Other trust features */}
       <section className="px-4 py-16 sm:px-6 sm:py-20">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
           <Reveal className="lg:col-span-4">
-            <h2 className={`${SECTION_TITLE_CLASS} max-w-[16ch]`}>Những thứ giúp bạn chọn đúng phòng</h2>
+            <h2 className={`${SECTION_TITLE_CLASS} max-w-[16ch]`}>{t('Những thứ giúp bạn chọn đúng phòng')}</h2>
           </Reveal>
           <Reveal delay={80} className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:col-span-8">
             {TRUST_POINTS.map(({ title, desc, Icon, link }) => (
@@ -704,15 +699,14 @@ export default function Home() {
           </Reveal>
         </div>
       </section>
-
       {/* Roommate profiles - intro column + horizontal rail */}
       <section className="bg-gray-50 px-4 py-16 sm:px-6 sm:py-20">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
           <Reveal className="lg:col-span-4">
-            <h2 className={SECTION_TITLE_CLASS}>Tìm người ở ghép hợp tính</h2>
-            <p className="mt-3 leading-relaxed text-gray-600">
-              Khi bạn đã có hồ sơ, danh sách được xếp theo mức độ hợp nhau về giờ giấc, thói quen và ngân sách.
-            </p>
+            <h2 className={SECTION_TITLE_CLASS}>{t('Tìm người ở ghép hợp tính')}</h2>
+            <p className="mt-3 leading-relaxed text-gray-600">{t(
+              'Khi bạn đã có hồ sơ, danh sách được xếp theo mức độ hợp nhau về giờ giấc, thói quen và ngân sách.'
+            )}</p>
             <div className="mt-6">
               <CityChips value={previewRoommateCity} onChange={setPreviewRoommateCity} />
             </div>
@@ -720,15 +714,11 @@ export default function Home() {
               <Link
                 to="/roommates"
                 className="rounded-2xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-blue-800 active:scale-[0.98]"
-              >
-                Xem tất cả hồ sơ
-              </Link>
+              >{t('Xem tất cả hồ sơ')}</Link>
               <Link
                 to={user ? '/roommates/profile' : '/login'}
                 className="rounded-2xl border border-gray-300 bg-white px-5 py-3 text-sm font-semibold text-gray-800 transition-colors hover:border-gray-400"
-              >
-                Tạo hồ sơ của bạn
-              </Link>
+              >{t('Tạo hồ sơ của bạn')}</Link>
             </div>
           </Reveal>
 
@@ -752,10 +742,7 @@ export default function Home() {
 
             {!loadingRoommates && roommateProfiles.length === 0 && (
               <div className="flex h-full min-h-48 items-center justify-center rounded-2xl border border-dashed border-gray-300 bg-white px-6 text-center">
-                <p className="text-gray-600">
-                  Chưa có hồ sơ nào{previewRoommateCity ? ` ở ${previewRoommateCity}` : ''}. Hãy là người đầu tiên tạo
-                  hồ sơ.
-                </p>
+                <p className="text-gray-600">{t('Chưa có hồ sơ nào')}{previewRoommateCity ? t(' ở {0}', [previewRoommateCity]) : ''}{t('. Hãy là người đầu tiên tạo hồ sơ.')}</p>
               </div>
             )}
 
@@ -783,24 +770,20 @@ export default function Home() {
           </div>
         </div>
       </section>
-
       {/* Landlord CTA */}
       <section className="px-4 py-16 sm:px-6 sm:py-20">
         <Reveal className="mx-auto grid max-w-7xl grid-cols-1 overflow-hidden rounded-3xl bg-blue-50 lg:grid-cols-2">
           <div className="relative h-64 sm:h-80 lg:h-auto">
             <img
               src="/images/home/landlord-balconies.webp"
-              alt="Dãy ban công của một khu chung cư nhiều tầng"
+              alt={t('Dãy ban công của một khu chung cư nhiều tầng')}
               loading="lazy"
               className="absolute inset-0 h-full w-full object-cover object-[75%_50%]"
             />
           </div>
           <div className="p-8 sm:p-12 lg:py-16">
-            <h2 className={`${SECTION_TITLE_CLASS} max-w-[18ch]`}>Có phòng trống? Đăng tin miễn phí.</h2>
-            <p className="mt-3 max-w-[50ch] leading-relaxed text-gray-600">
-              Tiếp cận người đang tìm phòng ở {cityCount || 6} thành phố, nhận tin nhắn và tiền cọc xem phòng ngay
-              trong app.
-            </p>
+            <h2 className={`${SECTION_TITLE_CLASS} max-w-[18ch]`}>{t('Có phòng trống? Đăng tin miễn phí.')}</h2>
+            <p className="mt-3 max-w-[50ch] leading-relaxed text-gray-600">{t('Tiếp cận người đang tìm phòng ở ')}{cityCount || 6}{t(' thành phố, nhận tin nhắn và tiền cọc xem phòng ngay trong app.')}</p>
             <ul className="mt-7 space-y-3.5">
               {LANDLORD_POINTS.map((point) => (
                 <li key={point} className="flex items-start gap-3 text-gray-800">
@@ -812,9 +795,7 @@ export default function Home() {
             <Link
               to={user?.role === 'LANDLORD' ? '/listings/new' : '/register'}
               className="mt-9 inline-flex rounded-2xl bg-blue-700 px-6 py-3.5 text-base font-semibold text-white transition-all hover:bg-blue-800 active:scale-[0.98]"
-            >
-              Đăng tin cho thuê
-            </Link>
+            >{t('Đăng tin cho thuê')}</Link>
           </div>
         </Reveal>
       </section>

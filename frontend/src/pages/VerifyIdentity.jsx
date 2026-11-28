@@ -5,19 +5,20 @@ import { useAuth } from '../context/AuthContext';
 import { getMyIdentityVerification, submitIdentityVerification } from '../services/identityService';
 import { resizeImage } from '../utils/resizeImage';
 import CameraCapture from '../components/CameraCapture';
+import { t } from '../i18n';
 
 const PHOTO_SLOTS = [
   {
     key: 'idFront',
     step: 1,
-    title: 'Mặt trước CCCD',
-    tips: ['Chụp thẳng, đủ 4 góc thẻ', 'Không lóa đèn, chữ rõ nét'],
+    title: t('Mặt trước CCCD'),
+    tips: [t('Chụp thẳng, đủ 4 góc thẻ'), t('Không lóa đèn, chữ rõ nét')],
   },
   {
     key: 'selfie',
     step: 2,
-    title: 'Ảnh chân dung',
-    tips: ['Nhìn thẳng, đủ sáng', 'Không đeo kính râm, khẩu trang'],
+    title: t('Ảnh chân dung'),
+    tips: [t('Nhìn thẳng, đủ sáng'), t('Không đeo kính râm, khẩu trang')],
   },
 ];
 
@@ -82,12 +83,11 @@ function PhotoSlot({ slot, preview, onPick, disabled }) {
           </li>
         ))}
       </ul>
-
       <button
         type="button"
         onClick={() => setCameraOpen(true)}
         disabled={disabled}
-        aria-label={done ? `Chụp lại ${slot.title}` : `Chụp ${slot.title}`}
+        aria-label={done ? t('Chụp lại {0}', [slot.title]) : t('Chụp {0}', [slot.title])}
         className={`group relative mt-3 flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl transition-colors disabled:opacity-60 ${
           done ? 'bg-gray-900' : 'border-2 border-dashed border-gray-300 bg-gray-50 hover:border-blue-400 hover:bg-blue-50/40'
         }`}
@@ -96,36 +96,29 @@ function PhotoSlot({ slot, preview, onPick, disabled }) {
           <>
             <img src={preview} alt={slot.title} className="h-full w-full object-cover" />
             <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white">
-              <Check size={12} strokeWidth={3} /> Đã chụp
-            </span>
-            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-gray-900/70 to-transparent px-3 pb-2.5 pt-8 text-left text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
-              Bấm để chụp lại
-            </span>
+              <Check size={12} strokeWidth={3} />{t(' Đã chụp')}</span>
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-gray-900/70 to-transparent px-3 pb-2.5 pt-8 text-left text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">{t('Bấm để chụp lại')}</span>
           </>
         ) : (
           <span className="flex flex-col items-center gap-4">
             {slot.key === 'selfie' ? <FaceIllustration /> : <CardIllustration />}
             <span className="flex items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm group-hover:bg-blue-800">
-              <Camera size={16} /> Mở camera
-            </span>
+              <Camera size={16} />{t(' Mở camera')}</span>
           </span>
         )}
       </button>
-
       <div className={`mt-2.5 flex items-center gap-2 text-sm ${done ? 'justify-between' : 'justify-center'}`}>
         {done ? (
-          <button type="button" onClick={() => setCameraOpen(true)} disabled={disabled} className="link-accent">
-            Chụp lại
-          </button>
+          <button type="button" onClick={() => setCameraOpen(true)} disabled={disabled} className="link-accent">{t('Chụp lại')}</button>
         ) : (
-          <span className="text-gray-500">hoặc</span>
+          <span className="text-gray-500">{t('hoặc')}</span>
         )}
         <label
           className={`flex cursor-pointer items-center gap-1.5 font-medium text-gray-700 hover:text-gray-900 ${
             disabled ? 'pointer-events-none opacity-60' : ''
           }`}
         >
-          <ImageUp size={15} /> {done ? 'Chọn ảnh khác' : 'Chọn ảnh có sẵn'}
+          <ImageUp size={15} /> {done ? t('Chọn ảnh khác') : t('Chọn ảnh có sẵn')}
           <input
             type="file"
             accept="image/jpeg,image/png"
@@ -138,7 +131,6 @@ function PhotoSlot({ slot, preview, onPick, disabled }) {
           />
         </label>
       </div>
-
       {cameraOpen && (
         <CameraCapture
           mode={slot.key === 'selfie' ? 'face' : 'card'}
@@ -188,32 +180,26 @@ function SideInfo() {
         <div className="relative aspect-[16/10] bg-gray-100">
           <img src="/images/home/hero-room.webp" alt="" className="h-full w-full object-cover" />
           <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold text-white shadow">
-            <ShieldCheck size={11} /> Đã xác minh
-          </span>
+            <ShieldCheck size={11} />{t(' Đã xác minh')}</span>
         </div>
         <div className="p-4">
-          <p className="font-semibold text-gray-900">Huy hiệu hiện trên mọi tin của bạn</p>
-          <p className="mt-1 text-sm text-gray-600">
-            Người thuê thấy ngay bạn là chủ nhà thật, nên yên tâm nhắn tin và đặt cọc hơn.
-          </p>
+          <p className="font-semibold text-gray-900">{t('Huy hiệu hiện trên mọi tin của bạn')}</p>
+          <p className="mt-1 text-sm text-gray-600">{t(
+            'Người thuê thấy ngay bạn là chủ nhà thật, nên yên tâm nhắn tin và đặt cọc hơn.'
+          )}</p>
         </div>
       </div>
-
       <div className="surface p-5">
-        <p className="font-semibold text-gray-900">Thông tin của bạn được bảo vệ</p>
+        <p className="font-semibold text-gray-900">{t('Thông tin của bạn được bảo vệ')}</p>
         <ul className="mt-3 space-y-3 text-sm text-gray-700">
           <li className="flex gap-3">
-            <ShieldCheck size={17} className="mt-0.5 flex-shrink-0 text-blue-700" />
-            Ảnh được kiểm tra tự động bằng dịch vụ định danh VNPT eKYC, có kết quả sau vài giây.
-          </li>
+            <ShieldCheck size={17} className="mt-0.5 flex-shrink-0 text-blue-700" />{t(
+            'Ảnh được kiểm tra tự động bằng dịch vụ định danh VNPT eKYC, có kết quả sau vài giây.'
+          )}</li>
           <li className="flex gap-3">
-            <Trash2 size={17} className="mt-0.5 flex-shrink-0 text-blue-700" />
-            RoomieVibe không lưu ảnh CCCD và ảnh chân dung của bạn.
-          </li>
+            <Trash2 size={17} className="mt-0.5 flex-shrink-0 text-blue-700" />{t('RoomieVibe không lưu ảnh CCCD và ảnh chân dung của bạn.')}</li>
           <li className="flex gap-3">
-            <Lock size={17} className="mt-0.5 flex-shrink-0 text-blue-700" />
-            Số CCCD chỉ lưu ở dạng mã hóa một chiều, không ai đọc ngược được.
-          </li>
+            <Lock size={17} className="mt-0.5 flex-shrink-0 text-blue-700" />{t('Số CCCD chỉ lưu ở dạng mã hóa một chiều, không ai đọc ngược được.')}</li>
         </ul>
       </div>
     </aside>
@@ -245,14 +231,14 @@ export default function VerifyIdentity() {
         return { ...p, [key]: URL.createObjectURL(blob) };
       });
     } catch {
-      setError('Không đọc được ảnh này, hãy chọn ảnh JPG hoặc PNG khác.');
+      setError(t('Không đọc được ảnh này, hãy chọn ảnh JPG hoặc PNG khác.'));
     }
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
     if (!photos.idFront || !photos.selfie) {
-      setError('Vui lòng thêm đủ 2 ảnh.');
+      setError(t('Vui lòng thêm đủ 2 ảnh.'));
       return;
     }
     setError('');
@@ -267,7 +253,7 @@ export default function VerifyIdentity() {
       setConsent(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
-      setError(err.response?.data?.message || 'Không gửi được, thử lại sau ít phút.');
+      setError(err.response?.data?.message || t('Không gửi được, thử lại sau ít phút.'));
     } finally {
       setSubmitting(false);
     }
@@ -282,16 +268,14 @@ export default function VerifyIdentity() {
     <div className="bg-gray-50">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-gray-500">
-          <Link to="/listings/mine" className="hover:text-gray-900">
-            Tin đăng của tôi
-          </Link>
+          <Link to="/listings/mine" className="hover:text-gray-900">{t('Tin đăng của tôi')}</Link>
           <span aria-hidden="true">/</span>
-          <span className="text-gray-900">Xác minh danh tính</span>
+          <span className="text-gray-900">{t('Xác minh danh tính')}</span>
         </nav>
-        <h1 className="page-title mt-3">Xác minh danh tính chủ nhà</h1>
-        <p className="mt-1 max-w-[62ch] text-gray-600">
-          Chụp mặt trước CCCD và một ảnh chân dung. Mất khoảng 1 phút, chỉ cần làm một lần.
-        </p>
+        <h1 className="page-title mt-3">{t('Xác minh danh tính chủ nhà')}</h1>
+        <p className="mt-1 max-w-[62ch] text-gray-600">{t(
+          'Chụp mặt trước CCCD và một ảnh chân dung. Mất khoảng 1 phút, chỉ cần làm một lần.'
+        )}</p>
 
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8">
           <div className="min-w-0">
@@ -302,24 +286,19 @@ export default function VerifyIdentity() {
                 <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50">
                   <ShieldCheck size={30} className="text-emerald-600" />
                 </span>
-                <h2 className="mt-4 text-xl font-bold tracking-tight text-gray-900">Bạn đã được xác minh danh tính</h2>
-                <p className="mt-1.5 text-gray-600">
-                  Xác minh lúc {formatDate(current.decidedAt)}. Huy hiệu <span className="font-semibold text-emerald-700">Đã xác minh</span>{' '}
-                  đang hiện trên tất cả tin đăng của bạn.
-                </p>
+                <h2 className="mt-4 text-xl font-bold tracking-tight text-gray-900">{t('Bạn đã được xác minh danh tính')}</h2>
+                <p className="mt-1.5 text-gray-600">{t('Xác minh lúc ')}{formatDate(current.decidedAt)}{t('. Huy hiệu ')}<span className="font-semibold text-emerald-700">{t('Đã xác minh')}</span>{' '}{t('đang hiện trên tất cả tin đăng của bạn.')}</p>
                 <Timeline
                   steps={[
-                    { label: 'Đã gửi ảnh', state: 'done', detail: formatDate(current.createdAt) },
-                    { label: current.decidedBy === 'ADMIN' ? 'Quản trị viên đã duyệt' : 'Hệ thống đã kiểm tra tự động', state: 'done' },
-                    { label: 'Ảnh không được lưu lại', state: 'done' },
+                    { label: t('Đã gửi ảnh'), state: 'done', detail: formatDate(current.createdAt) },
+                    { label: current.decidedBy === 'ADMIN' ? t('Quản trị viên đã duyệt') : t('Hệ thống đã kiểm tra tự động'), state: 'done' },
+                    { label: t('Ảnh không được lưu lại'), state: 'done' },
                   ]}
                 />
                 {current.reviewNotes?.length > 0 && (
                   <p className="mt-4 rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">{current.reviewNotes.join(' ')}</p>
                 )}
-                <Link to="/listings/mine" className="btn-primary mt-6">
-                  Về tin đăng của tôi
-                </Link>
+                <Link to="/listings/mine" className="btn-primary mt-6">{t('Về tin đăng của tôi')}</Link>
               </div>
             )}
 
@@ -327,9 +306,9 @@ export default function VerifyIdentity() {
               <div className="mb-5 flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 sm:p-5">
                 <XCircle size={22} className="mt-0.5 flex-shrink-0 text-red-600" />
                 <div>
-                  <p className="font-semibold text-red-900">Lần xác minh trước chưa thành công</p>
+                  <p className="font-semibold text-red-900">{t('Lần xác minh trước chưa thành công')}</p>
                   <p className="mt-0.5 text-sm text-red-800">{current.rejectReason}</p>
-                  <p className="mt-1 text-sm text-red-700">Chụp lại theo hướng dẫn bên dưới rồi gửi lần nữa.</p>
+                  <p className="mt-1 text-sm text-red-700">{t('Chụp lại theo hướng dẫn bên dưới rồi gửi lần nữa.')}</p>
                 </div>
               </div>
             )}
@@ -355,10 +334,9 @@ export default function VerifyIdentity() {
                       checked={consent}
                       onChange={(e) => setConsent(e.target.checked)}
                       className="mt-0.5 h-4 w-4 flex-shrink-0 accent-gray-900"
-                    />
-                    Tôi đồng ý cho RoomieVibe dùng ảnh CCCD và ảnh chân dung để xác minh danh tính. Ảnh chỉ được gửi tới
-                    VNPT eKYC để kiểm tra và không được lưu lại.
-                  </label>
+                    />{t(
+                    'Tôi đồng ý cho RoomieVibe dùng ảnh CCCD và ảnh chân dung để xác minh danh tính. Ảnh chỉ được gửi tới VNPT eKYC để kiểm tra và không được lưu lại.'
+                  )}</label>
 
                   {error && (
                     <div role="alert" className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -368,11 +346,10 @@ export default function VerifyIdentity() {
 
                   <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-sm text-gray-500">
-                      {photoCount < 2 ? `Đã có ${photoCount}/2 ảnh` : consent ? 'Sẵn sàng gửi' : 'Tick đồng ý để gửi'}
+                      {photoCount < 2 ? t('Đã có {0}/2 ảnh', [photoCount]) : consent ? t('Sẵn sàng gửi') : t('Tick đồng ý để gửi')}
                     </p>
                     <button type="submit" disabled={!canSubmit} className="btn-primary w-full py-3 sm:w-auto sm:min-w-48">
-                      <ShieldCheck size={17} /> Gửi xác minh
-                    </button>
+                      <ShieldCheck size={17} />{t(' Gửi xác minh')}</button>
                   </div>
                 </div>
 
@@ -380,8 +357,8 @@ export default function VerifyIdentity() {
                   <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-white/90 px-6 text-center backdrop-blur-[2px]">
                     <span className="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-700" />
                     <div>
-                      <p className="font-semibold text-gray-900">Đang kiểm tra CCCD và khuôn mặt</p>
-                      <p className="mt-1 text-sm text-gray-600">Thường mất 5–15 giây, đừng đóng trang này.</p>
+                      <p className="font-semibold text-gray-900">{t('Đang kiểm tra CCCD và khuôn mặt')}</p>
+                      <p className="mt-1 text-sm text-gray-600">{t('Thường mất 5–15 giây, đừng đóng trang này.')}</p>
                     </div>
                   </div>
                 )}

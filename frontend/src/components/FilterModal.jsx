@@ -6,6 +6,7 @@ import { AMENITY_LABELS, AMENITY_OPTIONS } from '../constants/amenities';
 import { PROVINCE_NAMES } from '../data/adminUnits';
 import AreaSelect from './AreaSelect';
 import { PRICE_BANDS, AREA_BANDS } from '../constants/filters';
+import { t } from '../i18n';
 
 const EMPTY_FILTERS = {
   city: '',
@@ -99,13 +100,11 @@ export default function FilterModal({ isOpen, onClose, initialFilters, onApply }
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-          <h2 id="filter-modal-title" className="text-lg font-semibold text-gray-900">
-            Bộ lọc
-          </h2>
+          <h2 id="filter-modal-title" className="text-lg font-semibold text-gray-900">{t('Bộ lọc')}</h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Đóng"
+            aria-label={t('Đóng')}
             className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
           >
             <X size={18} />
@@ -114,22 +113,20 @@ export default function FilterModal({ isOpen, onClose, initialFilters, onApply }
 
         <div className="flex-1 space-y-8 overflow-y-auto px-6 py-6">
           <div>
-            <SectionHeader title="Khu vực" />
+            <SectionHeader title={t('Khu vực')} />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
               <div>
-                <label className="field-label">Tỉnh thành</label>
+                <label className="field-label">{t('Tỉnh thành')}</label>
                 <SearchableSelect
                   value={draft.city}
                   onChange={(e) => setDraft({ ...draft, city: e.target.value, district: '', ward: '' })}
                   options={PROVINCE_NAMES}
-                  placeholder="Toàn quốc"
+                  placeholder={t('Toàn quốc')}
                   className="field-input"
                 />
               </div>
               <div>
-                <label htmlFor="modal-area" className="field-label">
-                  Phường/xã hoặc quận cũ
-                </label>
+                <label htmlFor="modal-area" className="field-label">{t('Phường/xã hoặc quận cũ')}</label>
                 <AreaSelect
                   id="modal-area"
                   city={draft.city}
@@ -143,7 +140,7 @@ export default function FilterModal({ isOpen, onClose, initialFilters, onApply }
           </div>
 
           <div>
-            <SectionHeader title="Mức giá" />
+            <SectionHeader title={t('Mức giá')} />
             <BandPills
               bands={PRICE_BANDS}
               isActive={(band) => draft.minPrice === band.min && draft.maxPrice === band.max}
@@ -152,7 +149,7 @@ export default function FilterModal({ isOpen, onClose, initialFilters, onApply }
           </div>
 
           <div>
-            <SectionHeader title="Diện tích" />
+            <SectionHeader title={t('Diện tích')} />
             <BandPills
               bands={AREA_BANDS}
               isActive={(band) => draft.minArea === band.min && draft.maxArea === band.max}
@@ -161,7 +158,7 @@ export default function FilterModal({ isOpen, onClose, initialFilters, onApply }
           </div>
 
           <div>
-            <SectionHeader title="Tiện ích" />
+            <SectionHeader title={t('Tiện ích')} />
             <div className="flex flex-wrap gap-2">
               {AMENITY_OPTIONS.map((amenity) => {
                 const selected = draft.amenities.includes(amenity);
@@ -187,11 +184,8 @@ export default function FilterModal({ isOpen, onClose, initialFilters, onApply }
         </div>
 
         <div className="flex items-center justify-between gap-3 border-t border-gray-200 px-6 py-4">
-          <button type="button" onClick={handleReset} className="btn-secondary">
-            Đặt lại
-          </button>
-          <button type="button" onClick={handleApply} className="btn-primary flex-1 py-3">
-            Áp dụng{activeCount > 0 ? ` (${activeCount})` : ''}
+          <button type="button" onClick={handleReset} className="btn-secondary">{t('Đặt lại')}</button>
+          <button type="button" onClick={handleApply} className="btn-primary flex-1 py-3">{t('Áp dụng')}{activeCount > 0 ? ` (${activeCount})` : ''}
           </button>
         </div>
       </div>

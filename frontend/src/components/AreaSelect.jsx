@@ -1,11 +1,12 @@
 import SearchableSelect from './SearchableSelect';
 import { areaOptions, areaValue, foldVietnamese, parseAreaValue, stripUnitPrefix, useAdminUnits } from '../data/adminUnits';
+import { t } from '../i18n';
 
 // Ward-or-old-district picker for search filters. Calls onChange({ ward, district }) with one of them set.
 export default function AreaSelect({ id, city, ward, district, onChange, className, placeholder }) {
   const units = useAdminUnits();
   const options = areaOptions(units, city);
-  const withAll = options.length > 0 ? [{ value: '', label: 'Tất cả khu vực' }, ...options] : options;
+  const withAll = options.length > 0 ? [{ value: '', label: t('Tất cả khu vực') }, ...options] : options;
 
   // Old links and the AI search pass bare names ("Cầu Giấy"); show them as the matching option.
   let value = areaValue({ ward, district });
@@ -27,7 +28,7 @@ export default function AreaSelect({ id, city, ward, district, onChange, classNa
       value={value}
       onChange={(e) => onChange(parseAreaValue(e.target.value))}
       options={withAll}
-      placeholder={city ? placeholder || 'Tất cả phường/xã' : 'Chọn tỉnh/thành trước'}
+      placeholder={city ? placeholder || t('Tất cả phường/xã') : t('Chọn tỉnh/thành trước')}
       disabled={!city}
       className={className}
     />

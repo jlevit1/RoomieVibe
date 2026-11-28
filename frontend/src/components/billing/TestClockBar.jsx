@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { FlaskConical } from 'lucide-react';
 import { advanceTestClock, resetTestClock } from '../../services/billingService';
 import { formatDay } from '../../constants/rentBills';
+import { t } from '../../i18n';
 
 const STEPS = [
-  { label: '+1 ngày', days: 1 },
-  { label: '+7 ngày', days: 7 },
-  { label: '+1 tháng', months: 1 },
+  { label: t('+1 ngày'), days: 1 },
+  { label: t('+7 ngày'), days: 7 },
+  { label: t('+1 tháng'), months: 1 },
 ];
 
 const buttonClass =
@@ -31,32 +32,35 @@ export default function TestClockBar({ clock, onChange, readOnly = false }) {
       if (next.remindersSent != null) {
         setMessage(
           next.remindersSent > 0
-            ? `Đã gửi ${next.remindersSent} nhắc nhở đến hạn vào ngày này (xem chuông thông báo).`
-            : 'Không có nhắc nhở nào đến hạn vào ngày này.'
+            ? t(
+            'Đã gửi {0} nhắc nhở đến hạn vào ngày này (xem chuông thông báo).',
+            [next.remindersSent]
+          )
+            : t('Không có nhắc nhở nào đến hạn vào ngày này.')
         );
       }
     } catch (err) {
-      setMessage(err.response?.data?.message || 'Không đổi được ngày, thử lại.');
+      setMessage(err.response?.data?.message || t('Không đổi được ngày, thử lại.'));
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <section aria-label="Đồng hồ test" className="mt-6 rounded-2xl border border-dashed border-amber-300 bg-amber-50 px-4 py-3">
+    <section aria-label={t('Đồng hồ test')} className="mt-6 rounded-2xl border border-dashed border-amber-300 bg-amber-50 px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-start gap-2 text-sm text-amber-900">
           <FlaskConical size={16} className="mt-0.5 flex-shrink-0" />
           <div>
             <p>
-              <span className="font-semibold">Chế độ test:</span> hệ thống đang coi hôm nay là{' '}
+              <span className="font-semibold">{t('Chế độ test:')}</span>{t(' hệ thống đang coi hôm nay là')}{' '}
               <span className="font-semibold tabular-nums">{formatDay(clock.today)}</span>
-              {clock.offsetDays > 0 && <span className="text-amber-700"> (+{clock.offsetDays} ngày)</span>}
+              {clock.offsetDays > 0 && <span className="text-amber-700"> (+{clock.offsetDays}{t(' ngày)')}</span>}
             </p>
             {!readOnly && (
-              <p className="mt-0.5 text-xs text-amber-700">
-                Chỉ bật trên máy dev. Restart backend thì về ngày thật; hóa đơn đã lập vẫn giữ.
-              </p>
+              <p className="mt-0.5 text-xs text-amber-700">{t(
+                'Chỉ bật trên máy dev. Restart backend thì về ngày thật; hóa đơn đã lập vẫn giữ.'
+              )}</p>
             )}
           </div>
         </div>
@@ -74,9 +78,7 @@ export default function TestClockBar({ clock, onChange, readOnly = false }) {
               </button>
             ))}
             {clock.offsetDays > 0 && (
-              <button type="button" disabled={busy} onClick={() => run(resetTestClock)} className={buttonClass}>
-                Về hôm nay
-              </button>
+              <button type="button" disabled={busy} onClick={() => run(resetTestClock)} className={buttonClass}>{t('Về hôm nay')}</button>
             )}
           </div>
         )}

@@ -8,6 +8,7 @@ import { requestUnreadRefresh } from '../hooks/useUnreadCount';
 import DepositMessageBubble from './DepositMessageBubble';
 import Avatar from './Avatar';
 import CurrencyInput from './CurrencyInput';
+import { t } from '../i18n';
 
 const ICON_BUTTON = 'flex-shrink-0 rounded-full p-1.5 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900';
 
@@ -20,8 +21,8 @@ function dayLabel(iso) {
   const today = new Date();
   const yesterday = new Date();
   yesterday.setDate(today.getDate() - 1);
-  if (date.toDateString() === today.toDateString()) return 'Hôm nay';
-  if (date.toDateString() === yesterday.toDateString()) return 'Hôm qua';
+  if (date.toDateString() === today.toDateString()) return t('Hôm nay');
+  if (date.toDateString() === yesterday.toDateString()) return t('Hôm qua');
   return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
@@ -52,7 +53,7 @@ export default function ChatConversation({ conversationId, compact = false, onBa
         requestUnreadRefresh();
       })
       .catch((err) => {
-        setError(err.response?.data?.message || 'Không tải được cuộc trò chuyện, thử lại sau');
+        setError(err.response?.data?.message || t('Không tải được cuộc trò chuyện, thử lại sau'));
       })
       .finally(() => setLoading(false));
   }, [conversationId]);
@@ -90,7 +91,7 @@ export default function ChatConversation({ conversationId, compact = false, onBa
       handleIncoming(sent);
     } catch (err) {
       setText(content);
-      setSendError(err.response?.data?.message || 'Không gửi được tin nhắn, thử lại sau');
+      setSendError(err.response?.data?.message || t('Không gửi được tin nhắn, thử lại sau'));
     }
   }
 
@@ -105,7 +106,7 @@ export default function ChatConversation({ conversationId, compact = false, onBa
       setDepositAmount('');
       setShowDepositForm(false);
     } catch (err) {
-      setSendError(err.response?.data?.message || 'Không gửi được yêu cầu, thử lại sau');
+      setSendError(err.response?.data?.message || t('Không gửi được yêu cầu, thử lại sau'));
     }
   }
 
@@ -116,12 +117,12 @@ export default function ChatConversation({ conversationId, compact = false, onBa
   const contextLink = isListing ? `/listings/${conversation?.contextId}` : `/roommates/${conversation?.contextId}`;
 
   const backButton = onBack && (
-    <button type="button" onClick={onBack} aria-label="Về danh sách tin nhắn" className={`-ml-1 ${ICON_BUTTON} ${compact ? '' : 'lg:hidden'}`}>
+    <button type="button" onClick={onBack} aria-label={t('Về danh sách tin nhắn')} className={`-ml-1 ${ICON_BUTTON} ${compact ? '' : 'lg:hidden'}`}>
       <ArrowLeft size={compact ? 18 : 20} />
     </button>
   );
   const closeButton = onClose && (
-    <button type="button" onClick={onClose} aria-label="Đóng hộp chat" className={ICON_BUTTON}>
+    <button type="button" onClick={onClose} aria-label={t('Đóng hộp chat')} className={ICON_BUTTON}>
       <X size={18} />
     </button>
   );
@@ -140,13 +141,11 @@ export default function ChatConversation({ conversationId, compact = false, onBa
             <>
               <p className="text-sm text-red-600">{error}</p>
               {!compact && (
-                <Link to="/messages" className="btn-secondary">
-                  Về danh sách tin nhắn
-                </Link>
+                <Link to="/messages" className="btn-secondary">{t('Về danh sách tin nhắn')}</Link>
               )}
             </>
           ) : (
-            <p className="text-sm text-gray-500">Đang tải cuộc trò chuyện...</p>
+            <p className="text-sm text-gray-500">{t('Đang tải cuộc trò chuyện...')}</p>
           )}
         </div>
       </div>
@@ -162,7 +161,7 @@ export default function ChatConversation({ conversationId, compact = false, onBa
         <div className="min-w-0 flex-1">
           <p className={`truncate font-semibold text-gray-900 ${compact ? 'text-sm' : ''}`}>{conversation.otherPartyName}</p>
           <p className={`truncate text-gray-500 ${compact ? 'text-xs' : 'text-sm'}`}>
-            {isRenter ? 'Chủ nhà' : 'Người thuê'} · {isListing ? 'Phòng trọ' : 'Ở ghép'}
+            {isRenter ? t('Chủ nhà') : t('Người thuê')} · {isListing ? t('Phòng trọ') : t('Ở ghép')}
           </p>
         </div>
         {isListing && !isRenter && (
@@ -173,23 +172,22 @@ export default function ChatConversation({ conversationId, compact = false, onBa
             className={`btn-secondary flex-shrink-0 ${compact ? 'px-2.5 py-1.5 text-xs' : 'px-3 py-2'}`}
           >
             {compact ? (
-              'Đặt cọc'
+              t('Đặt cọc')
             ) : (
               <>
-                <span className="sm:hidden">Đặt cọc</span>
-                <span className="hidden sm:inline">Yêu cầu đặt cọc</span>
+                <span className="sm:hidden">{t('Đặt cọc')}</span>
+                <span className="hidden sm:inline">{t('Yêu cầu đặt cọc')}</span>
               </>
             )}
           </button>
         )}
         {compact && (
-          <Link to={`/messages/${conversationId}`} aria-label="Mở rộng trong trang Tin nhắn" className={ICON_BUTTON}>
+          <Link to={`/messages/${conversationId}`} aria-label={t('Mở rộng trong trang Tin nhắn')} className={ICON_BUTTON}>
             <Maximize2 size={16} />
           </Link>
         )}
         {closeButton}
       </div>
-
       {/* What this conversation is about */}
       <Link
         to={contextLink}
@@ -206,15 +204,12 @@ export default function ChatConversation({ conversationId, compact = false, onBa
           {conversation.contextTitle}
         </span>
         <span className={`flex-shrink-0 font-semibold text-blue-700 ${compact ? 'text-xs' : 'text-sm'}`}>
-          {isListing ? 'Xem phòng' : 'Xem hồ sơ'}
+          {isListing ? t('Xem phòng') : t('Xem hồ sơ')}
         </span>
       </Link>
-
       {showDepositForm && (
         <form onSubmit={handleCreateDeposit} className={`border-b border-gray-200 bg-white py-3 ${pad}`}>
-          <label htmlFor={`deposit-amount-${conversationId}`} className="field-label">
-            Số tiền cọc giữ lịch xem phòng
-          </label>
+          <label htmlFor={`deposit-amount-${conversationId}`} className="field-label">{t('Số tiền cọc giữ lịch xem phòng')}</label>
           <div className="flex items-center gap-2">
             <CurrencyInput
               id={`deposit-amount-${conversationId}`}
@@ -224,25 +219,20 @@ export default function ChatConversation({ conversationId, compact = false, onBa
               placeholder="VD: 500.000"
               className="field-input min-w-0 flex-1"
             />
-            <button type="submit" className="btn-primary flex-shrink-0">
-              Gửi
-            </button>
-            <button type="button" onClick={() => setShowDepositForm(false)} aria-label="Đóng" className={ICON_BUTTON}>
+            <button type="submit" className="btn-primary flex-shrink-0">{t('Gửi')}</button>
+            <button type="button" onClick={() => setShowDepositForm(false)} aria-label={t('Đóng')} className={ICON_BUTTON}>
               <X size={18} />
             </button>
           </div>
-          <p className="mt-1.5 text-xs text-gray-500">
-            Người thuê trả từ ví, hệ thống giữ tiền tới khi họ xác nhận đã xem phòng.
-          </p>
+          <p className="mt-1.5 text-xs text-gray-500">{t(
+            'Người thuê trả từ ví, hệ thống giữ tiền tới khi họ xác nhận đã xem phòng.'
+          )}</p>
         </form>
       )}
-
       {/* Messages */}
       <div ref={scrollRef} className={`min-h-0 flex-1 overflow-y-auto bg-gray-50 ${compact ? 'px-3 py-3' : 'px-4 py-5 sm:px-6'}`}>
         {messages.length === 0 && (
-          <p className="py-10 text-center text-sm text-gray-500">
-            Gửi lời chào tới {conversation.otherPartyName} để bắt đầu trao đổi.
-          </p>
+          <p className="py-10 text-center text-sm text-gray-500">{t('Gửi lời chào tới ')}{conversation.otherPartyName}{t(' để bắt đầu trao đổi.')}</p>
         )}
         <div className="space-y-2">
           {messages.map((m, i) => {
@@ -273,7 +263,6 @@ export default function ChatConversation({ conversationId, compact = false, onBa
           })}
         </div>
       </div>
-
       {/* Composer */}
       <div className="border-t border-gray-200 bg-white">
         {sendError && <p className={`pt-2 text-sm text-red-600 ${pad}`}>{sendError}</p>}
@@ -283,14 +272,14 @@ export default function ChatConversation({ conversationId, compact = false, onBa
             type="text"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder={compact ? 'Aa' : `Nhắn cho ${conversation.otherPartyName}...`}
-            aria-label="Nội dung tin nhắn"
+            placeholder={compact ? 'Aa' : t('Nhắn cho {0}...', [conversation.otherPartyName])}
+            aria-label={t('Nội dung tin nhắn')}
             className={`field-input flex-1 ${compact ? 'rounded-full py-2' : ''}`}
           />
           <button
             type="submit"
             disabled={!text.trim()}
-            aria-label="Gửi"
+            aria-label={t('Gửi')}
             className={compact ? `${ICON_BUTTON} text-blue-700 disabled:opacity-40` : 'btn-primary flex-shrink-0 px-3'}
           >
             <Send size={18} />

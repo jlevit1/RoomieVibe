@@ -10,6 +10,7 @@ import {
   Tooltip,
 } from 'chart.js';
 import { Bar, Line, Doughnut } from 'react-chartjs-2';
+import { t } from '../../i18n';
 
 ChartJS.register(CategoryScale, LinearScale, LineElement, BarElement, ArcElement, PointElement, Filler, Tooltip);
 
@@ -110,7 +111,10 @@ export function TrendBarChart({ title, desc, data, valueLabel }) {
         ...tooltipBase,
         callbacks: {
           title: (items) => formatAxisDate(items[0].label),
-          label: (item) => `${valueLabel}: ${new Intl.NumberFormat('vi-VN').format(item.raw)} đ`,
+          label: (item) => t(
+            '{0}: {1} đ',
+            [valueLabel, new Intl.NumberFormat('vi-VN').format(item.raw)]
+          ),
         },
       },
     },
@@ -222,10 +226,10 @@ export function ListingStatusBreakdown({ approved, rented = 0, pending, rejected
   // Rented listings passed approval too - they just aren't visible any more.
   const approvedPct = total > 0 ? Math.round(((approved + rented) / total) * 100) : 0;
   const segments = [
-    { key: 'approved', label: 'Đang hiển thị', value: approved, color: STATUS_COLORS.approved },
-    { key: 'rented', label: 'Đã cho thuê', value: rented, color: STATUS_COLORS.rented },
-    { key: 'pending', label: 'Chờ duyệt', value: pending, color: STATUS_COLORS.pending },
-    { key: 'rejected', label: 'Bị từ chối', value: rejected, color: STATUS_COLORS.rejected },
+    { key: 'approved', label: t('Đang hiển thị'), value: approved, color: STATUS_COLORS.approved },
+    { key: 'rented', label: t('Đã cho thuê'), value: rented, color: STATUS_COLORS.rented },
+    { key: 'pending', label: t('Chờ duyệt'), value: pending, color: STATUS_COLORS.pending },
+    { key: 'rejected', label: t('Bị từ chối'), value: rejected, color: STATUS_COLORS.rejected },
   ];
 
   const chartData = {
@@ -257,19 +261,18 @@ export function ListingStatusBreakdown({ approved, rented = 0, pending, rejected
   return (
     <div className="surface min-w-0 p-5">
       <div className="mb-4">
-        <h3 className="font-semibold text-gray-900">Trạng thái tin đăng</h3>
-        <p className="truncate text-sm text-gray-500">{total} tin đăng tổng cộng</p>
+        <h3 className="font-semibold text-gray-900">{t('Trạng thái tin đăng')}</h3>
+        <p className="truncate text-sm text-gray-500">{total}{t(' tin đăng tổng cộng')}</p>
       </div>
-
       {total === 0 ? (
-        <p className="py-14 text-center text-sm text-gray-500">Chưa có tin đăng nào.</p>
+        <p className="py-14 text-center text-sm text-gray-500">{t('Chưa có tin đăng nào.')}</p>
       ) : (
         <div className="flex flex-col items-center gap-5 sm:flex-row sm:gap-10">
           <div className="relative h-36 w-36 flex-shrink-0">
             <Doughnut data={chartData} options={options} />
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
               <p className="text-2xl font-bold tabular-nums text-gray-900">{approvedPct}%</p>
-              <p className="text-[11px] text-gray-500">đã duyệt</p>
+              <p className="text-[11px] text-gray-500">{t('đã duyệt')}</p>
             </div>
           </div>
 

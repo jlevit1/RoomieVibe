@@ -95,7 +95,8 @@ public class AiSearchServiceImpl implements AiSearchService {
         if (apiKey == null || apiKey.isBlank()) {
             log.warn("AiSearchService: gemini.api-key chua duoc cau hinh");
             return AiSearchResponse.builder()
-                    .reply("Trợ lý AI chưa được cấu hình (thiếu Gemini API key). Vui lòng thử tìm kiếm thủ công.")
+                    .reply(say("Trợ lý AI chưa được cấu hình (thiếu Gemini API key). Vui lòng thử tìm kiếm thủ công.",
+                            "The AI assistant is not configured (missing Gemini API key). Please search manually."))
                     .listings(List.of())
                     .build();
         }
@@ -113,7 +114,8 @@ public class AiSearchServiceImpl implements AiSearchService {
             } catch (Exception second) {
                 log.warn("AiSearchService: goi Gemini lan 2 cung that bai", second);
                 return AiSearchResponse.builder()
-                        .reply("Xin lỗi, trợ lý AI hiện không phản hồi được, vui lòng thử lại sau.")
+                        .reply(say("Xin lỗi, trợ lý AI hiện không phản hồi được, vui lòng thử lại sau.",
+                                "Sorry, the AI assistant is not responding right now, please try again later."))
                         .listings(List.of())
                         .build();
             }
@@ -121,7 +123,8 @@ public class AiSearchServiceImpl implements AiSearchService {
 
         sanitize(filters);
 
-        String fallbackReply = filters.reply != null ? filters.reply : "Mình chỉ hỗ trợ tìm phòng trọ thôi nhé!";
+        String fallbackReply = filters.reply != null ? filters.reply
+                : say("Mình chỉ hỗ trợ tìm phòng trọ thôi nhé!", "I can only help you find rooms to rent.");
 
         // The model itself flags messages that aren't a room search at all (greetings, small
         // talk, unrelated questions) - honor that before ever touching the search, otherwise
@@ -144,9 +147,11 @@ public class AiSearchServiceImpl implements AiSearchService {
         String unsupportedLocation = filters.landmark == null ? findUnsupportedLocation(message) : null;
         if (unsupportedLocation != null) {
             return AiSearchResponse.builder()
-                    .reply("Hiện hệ thống chưa có dữ liệu phòng trọ ở khu vực " + unsupportedLocation
+                    .reply(say("Hiện hệ thống chưa có dữ liệu phòng trọ ở khu vực " + unsupportedLocation
                             + ". Bạn có thể tham khảo các thành phố đang hỗ trợ: "
-                            + String.join(", ", SUPPORTED_CITIES) + ".")
+                            + String.join(", ", SUPPORTED_CITIES) + ".",
+                            "There are no rooms in " + unsupportedLocation + " yet. Supported cities: "
+                            + String.join(", ", SUPPORTED_CITIES) + "."))
                     .listings(List.of())
                     .build();
         }
@@ -201,14 +206,16 @@ public class AiSearchServiceImpl implements AiSearchService {
         String reply = fallbackReply;
         if (results.isEmpty()) {
             StringBuilder where = new StringBuilder();
+            String in = say(" ở ", " in ");
             if (filters.district != null) {
-                where.append(" ở ").append(filters.district);
+                where.append(in).append(filters.district);
             }
             if (filters.city != null) {
-                where.append(where.isEmpty() ? " ở " : ", ").append(filters.city);
+                where.append(where.isEmpty() ? in : ", ").append(filters.city);
             }
-            reply = "Hiện chưa có phòng nào trên hệ thống khớp đúng với yêu cầu này" + where
-                    + ", bạn thử nới rộng mức giá hoặc khu vực xem sao nhé.";
+            reply = say("Hiện chưa có phòng nào trên hệ thống khớp đúng với yêu cầu này" + where
+                    + ", bạn thử nới rộng mức giá hoặc khu vực xem sao nhé.",
+                    "No rooms match this request" + where + " yet; try a wider price range or area.");
         }
 
         return AiSearchResponse.builder()
@@ -223,8 +230,10 @@ public class AiSearchServiceImpl implements AiSearchService {
         GeocodingService.GeoPlace place = geocodingService.geocode(filters.landmark).orElse(null);
         if (place == null) {
             return AiSearchResponse.builder()
-                    .reply("Mình chưa xác định được vị trí \"" + filters.landmark + "\" trên bản đồ. "
-                            + "Bạn thử ghi rõ tên địa điểm kèm quận hoặc thành phố nhé.")
+                    .reply(say("Mình chưa xác định được vị trí \"" + filters.landmark + "\" trên bản đồ. "
+                            + "Bạn thử ghi rõ tên địa điểm kèm quận hoặc thành phố nhé.",
+                            "I could not find \"" + filters.landmark + "\" on the map. "
+                            + "Try the full name of the place with its district or city."))
                     .listings(List.of())
                     .build();
         }
@@ -236,9 +245,11 @@ public class AiSearchServiceImpl implements AiSearchService {
                 place.latitude(), place.longitude(), radiusKm, minPrice, maxPrice, amenities, RESULT_LIMIT);
 
         String reply = results.isEmpty()
-                ? "Chưa có phòng nào trong bán kính " + formatKm(radiusKm) + " quanh " + filters.landmark
+                ? say("Chưa có phòng nào trong bán kính " + formatKm(radiusKm) + " quanh " + filters.landmark
                         + " khớp đúng yêu cầu này. Bạn thử nới rộng bán kính (ví dụ \"trong bán kính 5km\") "
-                        + "hoặc mức giá xem sao nhé."
+                        + "hoặc mức giá xem sao nhé.",
+                        "No rooms within " + formatKm(radiusKm) + " of " + filters.landmark
+                        + " match this request. Try a larger radius (for example \"within 5 km\") or price range.")
                 : fallbackReply;
 
         // Name = what the user meant (Goong's own name can be an acronym like "HUST"); address = what Goong matched.
@@ -273,7 +284,11 @@ public class AiSearchServiceImpl implements AiSearchService {
 
     private GeminiFilters extractFilters(String message) throws Exception {
         Map<String, Object> requestBody = Map.of(
-                "system_instruction", Map.of("parts", List.of(Map.of("text", buildSystemPrompt()))),
+                "system_instruction", Map.of("parts", List.of(Map.of("text", buildSystemPrompt() + (english()
+                        ? "\n\nQUAN TRONG: giao dien dang dung tieng Anh. Nguoi dung co the viet tieng Anh; hieu y nhu binh thuong. "
+                          + "Truong \"reply\" PHAI viet bang tieng Anh (1-2 cau than thien), khong viet tieng Viet; "
+                          + "giu nguyen ten dia danh."
+                        : "")))),
                 "contents", List.of(Map.of("parts", List.of(Map.of("text", message)))),
                 "generationConfig", Map.of(
                         "responseMimeType", "application/json",
@@ -302,10 +317,11 @@ public class AiSearchServiceImpl implements AiSearchService {
     private static final java.util.regex.Pattern VN_THOUSANDS_GROUPED =
             java.util.regex.Pattern.compile("^\\d{1,3}(\\.\\d{3})+$");
 
-    private static final java.util.regex.Pattern DUOI_KEYWORD =
-            java.util.regex.Pattern.compile("duoi\\D{0,5}(\\d+(?:[.,]\\d+)?)");
-    private static final java.util.regex.Pattern TREN_KEYWORD =
-            java.util.regex.Pattern.compile("tren\\D{0,5}(\\d+(?:[.,]\\d+)?)");
+    // Vietnamese "duoi"/"tren" and their English equivalents (the UI can be switched to English).
+    private static final java.util.regex.Pattern DUOI_KEYWORD = java.util.regex.Pattern.compile(
+            "(?:duoi|\\bunder|\\bbelow|less than|up to|at most|\\bmax(?:imum)?)\\D{0,5}(\\d+(?:[.,]\\d+)?)(?!\\d|\\s*(?:m2|m²|sqm|met|square))");
+    private static final java.util.regex.Pattern TREN_KEYWORD = java.util.regex.Pattern.compile(
+            "(?:tren|\\bover|\\babove|more than|at least)\\D{0,5}(\\d+(?:[.,]\\d+)?)(?!\\d|\\s*(?:m2|m²|sqm|met|square))");
 
     // Vietnamese compact price slang glues the "hundred-thousands" digit straight onto "tr"
     // instead of using a decimal point: "3tr7" means 3.7 trieu, not 3 - normalize that to
@@ -335,10 +351,18 @@ public class AiSearchServiceImpl implements AiSearchService {
         }
 
         java.util.regex.Matcher trenMatch = TREN_KEYWORD.matcher(normalized);
-        if (trenMatch.find()) {
+        boolean tren = trenMatch.find();
+        if (tren) {
             filters.minPriceMillion = trenMatch.group(1);
             filters.approxPriceMillion = null;
             matched = true;
+        }
+        // "under X" alone is open below and "over X" alone open above: drop the other bound if the model filled it
+        // (it sometimes copies the figure into both, which turns "under 4 million" into "exactly 4 million").
+        if (matched && !tren) {
+            filters.minPriceMillion = null;
+        } else if (tren && !duoiMatch.reset().find()) {
+            filters.maxPriceMillion = null;
         }
 
         return matched;
@@ -448,6 +472,18 @@ public class AiSearchServiceImpl implements AiSearchService {
             }
         }
         return amenities;
+    }
+
+    private static boolean english() {
+        return com.example.project.exception.MessageTranslator.english(
+                org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()
+                        instanceof org.springframework.web.context.request.ServletRequestAttributes attrs
+                        ? attrs.getRequest() : null);
+    }
+
+    /** Vietnamese or English reply depending on the UI language of the request. */
+    private static String say(String vi, String en) {
+        return english() ? en : vi;
     }
 
     private String buildSystemPrompt() {
