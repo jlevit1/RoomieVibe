@@ -11,6 +11,8 @@ public interface MailService {
 
     void sendPasswordResetCode(User user, String code, int validMinutes);
 
+    void sendEmailVerificationCode(User user, String code, int validMinutes);
+
     void sendPasswordChanged(User user);
 
     void sendAccountLocked(User user);

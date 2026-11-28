@@ -22,8 +22,15 @@ export function AuthProvider({ children }) {
     return data;
   }
 
+  /** Email sign-ups get no token until the emailed code is confirmed (data.emailVerificationRequired). */
   async function register(payload) {
     const data = await authService.register(payload);
+    if (data.token) saveSession(data);
+    return data;
+  }
+
+  async function verifyEmail(email, code) {
+    const data = await authService.verifyEmail(email, code);
     saveSession(data);
     return data;
   }
@@ -44,8 +51,18 @@ export function AuthProvider({ children }) {
     }
   }
 
+  /** Merges fields (e.g. a new fullName) into the stored user without logging in again. */
+  function updateUser(patch) {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, ...patch };
+      localStorage.setItem('user', JSON.stringify(next));
+      return next;
+    });
+  }
+
   return (
-    <AuthContext.Provider value={{ user, login, register, googleLogin, logout }}>
+    <AuthContext.Provider value={{ user, login, register, verifyEmail, googleLogin, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

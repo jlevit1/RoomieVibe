@@ -24,6 +24,11 @@ export default function Login() {
       await login(form);
       navigate('/');
     } catch (err) {
+      if (err.response?.data?.code === 'EMAIL_NOT_VERIFIED') {
+        // The backend has just emailed a fresh code; continue on the code screen.
+        navigate('/verify-email', { state: { email: err.response.data.email || form.email, fromLogin: true } });
+        return;
+      }
       setError(err.response?.data?.message || 'Đăng nhập thất bại');
     } finally {
       setLoading(false);

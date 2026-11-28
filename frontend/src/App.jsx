@@ -13,6 +13,7 @@ import AiSearch from './pages/AiSearch';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
+import VerifyEmail from './pages/VerifyEmail';
 import ChangePassword from './pages/ChangePassword';
 import VerifyIdentity from './pages/VerifyIdentity';
 import ListingDetail from './pages/ListingDetail';
@@ -33,13 +34,12 @@ import Dashboard from './pages/admin/Dashboard';
 import AdminPending from './pages/admin/AdminPending';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminDisputes from './pages/admin/AdminDisputes';
-import AdminIdentity from './pages/admin/AdminIdentity';
 import AdminReports from './pages/admin/AdminReports';
 
 function AppShell() {
   const location = useLocation();
   const isAdmin = location.pathname.startsWith('/admin');
-  const isAuthPage = ['/login', '/register', '/forgot-password', '/account/password'].includes(location.pathname);
+  const isAuthPage = ['/login', '/register', '/verify-email', '/forgot-password', '/account/password'].includes(location.pathname);
   const isMessages = location.pathname.startsWith('/messages');
   const hideFooter = isAdmin || isAuthPage || isMessages;
 
@@ -55,6 +55,7 @@ function AppShell() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
         <Route
           path="/account/verify"
           element={
@@ -188,7 +189,6 @@ function AppShell() {
           <Route path="pending" element={<AdminPending />} />
           <Route path="users" element={<AdminUsers />} />
           <Route path="disputes" element={<AdminDisputes />} />
-          <Route path="identity" element={<AdminIdentity />} />
           <Route path="reports" element={<AdminReports />} />
         </Route>
       </Routes>

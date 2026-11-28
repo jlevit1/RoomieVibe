@@ -10,7 +10,9 @@ import com.example.project.dto.request.ForgotPasswordRequest;
 import com.example.project.dto.request.GoogleLoginRequest;
 import com.example.project.dto.request.LoginRequest;
 import com.example.project.dto.request.RegisterRequest;
+import com.example.project.dto.request.ResendVerificationRequest;
 import com.example.project.dto.request.ResetPasswordRequest;
+import com.example.project.dto.request.VerifyEmailRequest;
 import com.example.project.dto.request.VerifyResetCodeRequest;
 import com.example.project.dto.response.AuthResponse;
 import com.example.project.dto.response.ResetCodeVerifiedResponse;
@@ -42,6 +44,18 @@ public class AuthController {
     @PostMapping("/google")
     public ResponseEntity<AuthResponse> googleLogin(@Valid @RequestBody GoogleLoginRequest request) {
         return ResponseEntity.ok(authService.googleLogin(request));
+    }
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<AuthResponse> verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
+        return ResponseEntity.ok(authService.verifyEmail(request));
+    }
+
+    // 204 whether or not the email exists or is already verified, so it can't be used to probe for users.
+    @PostMapping("/verify-email/resend")
+    public ResponseEntity<Void> resendVerification(@Valid @RequestBody ResendVerificationRequest request) {
+        authService.resendEmailVerification(request);
+        return ResponseEntity.noContent().build();
     }
 
     // Always 204, whether or not the email has an account, so the endpoint can't be used to probe for users.

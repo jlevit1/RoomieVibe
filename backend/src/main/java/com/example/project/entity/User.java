@@ -51,6 +51,12 @@ public class User {
     @Builder.Default
     private Boolean enabled = true;
 
+    // Email/password sign-ups confirm their address with an emailed code before they can log in. Google sign-ins,
+    // seeded accounts and every row that existed before this column was added count as verified (DB default).
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    @Builder.Default
+    private Boolean emailVerified = true;
+
     @Column(nullable = false)
     @Builder.Default
     private BigDecimal balance = BigDecimal.ZERO;

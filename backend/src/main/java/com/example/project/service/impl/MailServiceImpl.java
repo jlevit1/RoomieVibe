@@ -84,6 +84,18 @@ public class MailServiceImpl implements MailService {
 
     @Async
     @Override
+    public void sendEmailVerificationCode(User user, String code, int validMinutes) {
+        Email email = new Email("Mã xác nhận email RoomieVibe: " + code)
+                .paragraph("Chào " + user.getFullName() + ",")
+                .paragraph("Cảm ơn bạn đã đăng ký RoomieVibe. Nhập mã dưới đây để xác nhận địa chỉ email " + user.getEmail() + ":")
+                .code(code)
+                .note("Mã có hiệu lực trong " + validMinutes + " phút. Không chia sẻ mã này cho bất kỳ ai.")
+                .note("Nếu bạn không đăng ký tài khoản, hãy bỏ qua email này.");
+        send(user, email);
+    }
+
+    @Async
+    @Override
     public void sendPasswordChanged(User user) {
         Email email = new Email("Mật khẩu RoomieVibe của bạn vừa được thay đổi")
                 .paragraph("Chào " + user.getFullName() + ",")

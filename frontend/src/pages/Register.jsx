@@ -30,8 +30,12 @@ export default function Register() {
     setError('');
     setLoading(true);
     try {
-      await register(form);
-      navigate('/');
+      const result = await register(form);
+      if (result.emailVerificationRequired) {
+        navigate('/verify-email', { state: { email: result.email } });
+      } else {
+        navigate('/');
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'Đăng ký thất bại');
     } finally {
