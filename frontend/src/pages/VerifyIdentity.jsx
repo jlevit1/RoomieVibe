@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, Check, Clock, ImageUp, Lock, ShieldCheck, Trash2, UserRound, XCircle } from 'lucide-react';
+import { Camera, Check, ImageUp, Lock, ShieldCheck, Trash2, UserRound, XCircle } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { getMyIdentityVerification, submitIdentityVerification } from '../services/identityService';
 import { resizeImage } from '../utils/resizeImage';
 import CameraCapture from '../components/CameraCapture';
@@ -203,11 +204,11 @@ function SideInfo() {
         <ul className="mt-3 space-y-3 text-sm text-gray-700">
           <li className="flex gap-3">
             <ShieldCheck size={17} className="mt-0.5 flex-shrink-0 text-blue-700" />
-            Ảnh được kiểm tra bằng dịch vụ định danh VNPT eKYC, trường hợp chưa rõ do quản trị viên xem.
+            Ảnh được kiểm tra tự động bằng dịch vụ định danh VNPT eKYC, có kết quả sau vài giây.
           </li>
           <li className="flex gap-3">
             <Trash2 size={17} className="mt-0.5 flex-shrink-0 text-blue-700" />
-            Ảnh CCCD và ảnh chân dung bị xóa ngay khi có kết quả.
+            RoomieVibe không lưu ảnh CCCD và ảnh chân dung của bạn.
           </li>
           <li className="flex gap-3">
             <Lock size={17} className="mt-0.5 flex-shrink-0 text-blue-700" />
@@ -220,6 +221,7 @@ function SideInfo() {
 }
 
 export default function VerifyIdentity() {
+  const { updateUser } = useAuth();
   const [current, setCurrent] = useState(undefined);
   const [photos, setPhotos] = useState({ idFront: null, selfie: null });
   const [previews, setPreviews] = useState({ idFront: '', selfie: '' });
@@ -258,6 +260,8 @@ export default function VerifyIdentity() {
     try {
       const result = await submitIdentityVerification(photos.idFront, photos.selfie);
       setCurrent(result);
+      // The account name may have been corrected to the name printed on the CCCD.
+      if (result.status === 'APPROVED' && result.userName) updateUser({ fullName: result.userName });
       setPhotos({ idFront: null, selfie: null });
       setPreviews({ idFront: '', selfie: '' });
       setConsent(false);
@@ -270,7 +274,7 @@ export default function VerifyIdentity() {
   }
 
   const status = current?.status;
-  const showForm = current !== undefined && (status == null || status === 'REJECTED');
+  const showForm = current !== undefined && status !== 'APPROVED';
   const photoCount = [photos.idFront, photos.selfie].filter(Boolean).length;
   const canSubmit = photoCount === 2 && consent && !submitting;
 
@@ -307,31 +311,15 @@ export default function VerifyIdentity() {
                   steps={[
                     { label: 'Đã gửi ảnh', state: 'done', detail: formatDate(current.createdAt) },
                     { label: current.decidedBy === 'ADMIN' ? 'Quản trị viên đã duyệt' : 'Hệ thống đã kiểm tra tự động', state: 'done' },
-                    { label: 'Ảnh đã được xóa khỏi hệ thống', state: 'done' },
+                    { label: 'Ảnh không được lưu lại', state: 'done' },
                   ]}
                 />
+                {current.reviewNotes?.length > 0 && (
+                  <p className="mt-4 rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">{current.reviewNotes.join(' ')}</p>
+                )}
                 <Link to="/listings/mine" className="btn-primary mt-6">
                   Về tin đăng của tôi
                 </Link>
-              </div>
-            )}
-
-            {status === 'PENDING_REVIEW' && (
-              <div className="surface p-6 sm:p-8">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-amber-50">
-                  <Clock size={28} className="text-amber-600" />
-                </span>
-                <h2 className="mt-4 text-xl font-bold tracking-tight text-gray-900">Đang chờ quản trị viên duyệt</h2>
-                <p className="mt-1.5 text-gray-600">
-                  Ảnh của bạn cần được xem trực tiếp. Bạn sẽ nhận kết quả qua thông báo và email.
-                </p>
-                <Timeline
-                  steps={[
-                    { label: 'Đã gửi ảnh', state: 'done', detail: formatDate(current.createdAt) },
-                    { label: 'Quản trị viên đang xem', state: 'current', detail: 'Thường xong trong 24 giờ' },
-                    { label: 'Nhận kết quả và huy hiệu', state: 'todo' },
-                  ]}
-                />
               </div>
             )}
 
@@ -368,8 +356,8 @@ export default function VerifyIdentity() {
                       onChange={(e) => setConsent(e.target.checked)}
                       className="mt-0.5 h-4 w-4 flex-shrink-0 accent-gray-900"
                     />
-                    Tôi đồng ý cho RoomieVibe dùng ảnh CCCD và ảnh chân dung để xác minh danh tính, ảnh sẽ được xóa khi có
-                    kết quả.
+                    Tôi đồng ý cho RoomieVibe dùng ảnh CCCD và ảnh chân dung để xác minh danh tính. Ảnh chỉ được gửi tới
+                    VNPT eKYC để kiểm tra và không được lưu lại.
                   </label>
 
                   {error && (

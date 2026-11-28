@@ -13,11 +13,10 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
 import java.time.ZoneId;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
-import java.util.UUID;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -25,6 +24,8 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,10 +50,10 @@ import com.example.project.service.impl.VnptEkycClient.UnusablePhotoException;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Landlord identity check. With VNPT eKYC credentials the card is read and the selfie matched automatically: a clean
- * result is approved on the spot, anything doubtful (name differs, face below threshold, reused CCCD...) is
- * handed to an admin together with the reasons. Without credentials, or when VNPT is down or out of quota,
- * every request goes to an admin. Photos are deleted as soon as a decision is made.
+ * Landlord identity check, fully automatic through VNPT eKYC: the card is read, the selfie matched and checked
+ * for liveness, and the request is approved or rejected on the spot with a concrete reason - no admin review.
+ * When VNPT cannot be used (not configured, expired token, outage, no quota) nothing is recorded and the
+ * landlord is asked to try again later. Photos are never stored on our side.
  */
 @Slf4j
 @Service
@@ -62,9 +63,16 @@ public class IdentityVerificationServiceImpl implements IdentityVerificationServ
     private static final int MAX_IMAGE_BYTES = 6 * 1024 * 1024;
     private static final int MIN_AGE = 18;
     private static final String DECIDED_BY_AUTO = "VNPT_EKYC";
-    private static final String DECIDED_BY_ADMIN = "ADMIN";
+    private static final String DECIDED_BY_SYSTEM = "SYSTEM";
     private static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final Locale VI = Locale.forLanguageTag("vi-VN");
     private static final Pattern DATE = Pattern.compile("(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{4})");
+    private static final String UNAVAILABLE =
+            "Hệ thống xác minh danh tính đang tạm gián đoạn. Ảnh của bạn chưa được lưu, vui lòng thử lại sau ít phút.";
+    private static final String RETAKE_FRONT =
+            "Hãy chụp lại mặt trước CCCD rõ nét, đủ 4 góc, không bị lóa hoặc che chữ.";
+    private static final String RETAKE_SELFIE =
+            "Hãy chụp lại ảnh chân dung trực tiếp bằng camera, nơi đủ sáng, nhìn thẳng, không đeo kính râm hay khẩu trang.";
 
     private final IdentityVerificationRepository verificationRepository;
     private final UserRepository userRepository;
@@ -89,6 +97,14 @@ public class IdentityVerificationServiceImpl implements IdentityVerificationServ
         this.hashKey = (hashSecret.isBlank() ? jwtSecret : hashSecret).getBytes(StandardCharsets.UTF_8);
     }
 
+    /** What the automatic check decided: a rejection reason, or approval (optionally renaming the account). */
+    private record Outcome(String rejectReason, String nameOnCard) {
+        static Outcome reject(String reason) {
+            return new Outcome(reason, null);
+        }
+    }
+
+    // Not @Transactional on purpose: the VNPT calls can take tens of seconds and must not hold a DB connection.
     @Override
     public IdentityVerificationResponse submit(String email, byte[] idFront, byte[] selfie) {
         User user = findUser(email);
@@ -98,106 +114,96 @@ public class IdentityVerificationServiceImpl implements IdentityVerificationServ
         if (user.getIdentityVerifiedAt() != null) {
             throw new BadRequestException("Tài khoản của bạn đã được xác minh.");
         }
-        if (verificationRepository.existsByUserAndStatus(user, IdentityVerificationStatus.PENDING_REVIEW)) {
-            throw new BadRequestException("Yêu cầu trước của bạn đang chờ quản trị viên duyệt.");
-        }
         if (verificationRepository.countByUserAndCreatedAtAfter(user, Instant.now().minus(Duration.ofDays(1)))
                 >= MAX_SUBMISSIONS_PER_DAY) {
             throw new BadRequestException("Bạn đã gửi " + MAX_SUBMISSIONS_PER_DAY + " lần trong 24 giờ, vui lòng thử lại sau.");
         }
         requireImage(idFront, "ảnh mặt trước CCCD");
         requireImage(selfie, "ảnh chân dung");
-
-        IdentityVerification check = IdentityVerification.builder().user(user)
-                .status(IdentityVerificationStatus.PENDING_REVIEW).build();
-        List<String> notes = new ArrayList<>();
-
-        if (ekyc.isConfigured()) {
-            try {
-                String rejection = runAutomaticCheck(user, idFront, selfie, check, notes);
-                if (rejection != null) {
-                    return decide(check, IdentityVerificationStatus.REJECTED, DECIDED_BY_AUTO, rejection);
-                }
-                if (notes.isEmpty()) {
-                    return decide(check, IdentityVerificationStatus.APPROVED, DECIDED_BY_AUTO, null);
-                }
-            } catch (EkycUnavailableException e) {
-                log.warn("VNPT eKYC unavailable, sending identity check of {} to admins: {}", email, e.getMessage());
-                notes.add("Chưa kiểm tra tự động được (VNPT eKYC không phản hồi hoặc đã hết lượt), cần xem ảnh thủ công.");
-            }
-        } else {
-            notes.add("Hệ thống chưa bật kiểm tra tự động, cần xem ảnh thủ công.");
+        if (!ekyc.isUsable()) {
+            log.warn("Identity check of {} refused: VNPT eKYC not usable (configured={}, token expires {})",
+                    email, ekyc.isConfigured(), ekyc.accessTokenExpiresAt());
+            throw new BadRequestException(UNAVAILABLE);
         }
 
-        check.setReviewNotes(String.join("\n", notes));
-        check.setIdImagePath(store(idFront));
-        check.setSelfieImagePath(store(selfie));
-        verificationRepository.save(check);
-        notifyAdmins(user);
-        return toResponse(check, false);
+        IdentityVerification check = IdentityVerification.builder().user(user)
+                .status(IdentityVerificationStatus.REJECTED).build();
+        Outcome outcome;
+        try {
+            outcome = runAutomaticCheck(user, idFront, selfie, check);
+        } catch (EkycUnavailableException e) {
+            log.warn("VNPT eKYC unavailable for {}: {}", email, e.getMessage());
+            throw new BadRequestException(UNAVAILABLE);
+        }
+
+        if (outcome.rejectReason() != null) {
+            return decide(check, IdentityVerificationStatus.REJECTED, outcome.rejectReason(), null);
+        }
+        String renamedTo = null;
+        if (outcome.nameOnCard() != null && !normalizeName(outcome.nameOnCard()).equals(normalizeName(user.getFullName()))) {
+            renamedTo = titleCase(outcome.nameOnCard());
+            check.setReviewNotes("Tên tài khoản đã được cập nhật theo CCCD: " + renamedTo);
+            user.setFullName(renamedTo);
+        }
+        return decide(check, IdentityVerificationStatus.APPROVED, null, renamedTo);
     }
 
     /**
-     * Fills what VNPT eKYC read into {@code check} and collects anything that needs a human into {@code notes}.
-     * Returns a rejection reason when the photos themselves are unusable (the landlord should simply retake them).
+     * Reads the card, then (only if the card is fine) compares the faces and checks liveness, so a bad card photo
+     * costs as few VNPT calls as possible. Fills what VNPT read into {@code check}.
      */
-    private String runAutomaticCheck(User user, byte[] idFront, byte[] selfie, IdentityVerification check,
-                                     List<String> notes) throws EkycUnavailableException {
+    private Outcome runAutomaticCheck(User user, byte[] idFront, byte[] selfie, IdentityVerification check)
+            throws EkycUnavailableException {
         try {
             String frontHash = ekyc.upload(idFront, "id-front");
-            String selfieHash = ekyc.upload(selfie, "selfie");
-
             IdCardResult card = ekyc.readIdCardFront(frontHash);
             if (card.cardType() != null && card.cardType().toLowerCase().contains("back")) {
-                return "Ảnh bạn gửi là mặt sau CCCD. Hãy chụp mặt trước, mặt có ảnh chân dung.";
+                return Outcome.reject("Ảnh bạn gửi là mặt sau CCCD. Hãy chụp mặt trước, mặt có ảnh chân dung.");
             }
             check.setFullNameOnCard(card.fullName());
             check.setDobOnCard(card.dob());
-            if (card.tamperingWarning()) {
-                notes.add("VNPT cảnh báo CCCD có dấu hiệu bị chỉnh sửa hoặc không hợp lệ.");
-            }
-            if (card.expired()) {
-                notes.add("VNPT cảnh báo CCCD đã hết hạn.");
-            }
 
             String idNumber = card.idNumber() == null ? null : card.idNumber().replaceAll("\\s", "");
-            if (idNumber == null || !idNumber.matches("\\d{9}|\\d{12}")) {
-                notes.add("Không đọc rõ số CCCD trên ảnh.");
-            } else {
+            boolean idReadable = idNumber != null && idNumber.matches("\\d{9}|\\d{12}");
+            if (idReadable) {
                 check.setIdNumberMasked(mask(idNumber));
                 check.setIdNumberHash(hmac(idNumber));
-                if (verificationRepository.existsByIdNumberHashAndStatusAndUserNot(
-                        check.getIdNumberHash(), IdentityVerificationStatus.APPROVED, user)) {
-                    notes.add("Số CCCD này đã được dùng để xác minh một tài khoản chủ nhà khác.");
-                }
             }
-
-            if (card.fullName() == null) {
-                notes.add("Không đọc rõ họ tên trên CCCD.");
-            } else if (!normalizeName(card.fullName()).equals(normalizeName(user.getFullName()))) {
-                notes.add("Họ tên trên CCCD (" + card.fullName() + ") khác tên tài khoản (" + user.getFullName() + ").");
-            }
-
             LocalDate dob = parseDate(card.dob());
-            if (dob == null) {
-                notes.add("Không đọc rõ ngày sinh trên CCCD.");
-            } else if (Period.between(dob, LocalDate.now(VN_ZONE)).getYears() < MIN_AGE) {
-                notes.add("Theo ngày sinh trên CCCD, người này chưa đủ " + MIN_AGE + " tuổi.");
+            if (card.tamperingWarning()) {
+                return Outcome.reject("CCCD có dấu hiệu bị chỉnh sửa hoặc không hợp lệ. Hãy chụp trực tiếp CCCD gốc, "
+                        + "không dùng ảnh đã qua chỉnh sửa hay bản photo.");
+            }
+            if (card.expired()) {
+                return Outcome.reject("CCCD đã hết hạn sử dụng. Hãy xác minh bằng CCCD còn hạn.");
+            }
+            if (!idReadable || card.fullName() == null || dob == null) {
+                return Outcome.reject("Không đọc rõ số CCCD, họ tên hoặc ngày sinh trên ảnh. " + RETAKE_FRONT);
+            }
+            if (verificationRepository.existsByIdNumberHashAndStatusAndUserNot(
+                    check.getIdNumberHash(), IdentityVerificationStatus.APPROVED, user)) {
+                return Outcome.reject("Số CCCD này đã được dùng để xác minh một tài khoản chủ nhà khác.");
+            }
+            if (Period.between(dob, LocalDate.now(VN_ZONE)).getYears() < MIN_AGE) {
+                return Outcome.reject("Chủ nhà phải đủ " + MIN_AGE + " tuổi theo ngày sinh trên CCCD.");
             }
 
+            String selfieHash = ekyc.upload(selfie, "selfie");
             FaceMatchResult face = ekyc.compareFaces(frontHash, selfieHash);
             check.setFaceSimilarity(Math.round(face.similarity() * 10) / 10.0);
             if (!face.match()) {
-                notes.add("Khuôn mặt trong ảnh chân dung chưa khớp ảnh trên CCCD (độ giống " + check.getFaceSimilarity() + "%).");
+                return Outcome.reject("Khuôn mặt trong ảnh chân dung chưa khớp ảnh trên CCCD (độ giống "
+                        + check.getFaceSimilarity() + "%). Người chụp chân dung phải là chủ CCCD. " + RETAKE_SELFIE);
             }
             if (!ekyc.isLiveFace(selfieHash)) {
-                notes.add("Ảnh chân dung có thể là ảnh chụp lại từ màn hình hoặc ảnh in, không phải người thật.");
+                return Outcome.reject("Ảnh chân dung có vẻ được chụp lại từ màn hình hoặc ảnh in, không phải người thật. "
+                        + RETAKE_SELFIE);
             }
-            return null;
+            return new Outcome(null, card.fullName());
         } catch (UnusablePhotoException e) {
-            return e.isIdCard()
-                    ? "Không nhận ra CCCD trong ảnh (ảnh mờ, bị lóa hoặc thiếu góc). Hãy chụp lại mặt trước CCCD rõ nét, đủ 4 góc."
-                    : "Không thấy rõ khuôn mặt trong ảnh chân dung. Hãy chụp lại nơi đủ sáng, nhìn thẳng, không che mặt.";
+            return Outcome.reject(e.isIdCard()
+                    ? "Không nhận ra CCCD trong ảnh. " + RETAKE_FRONT
+                    : "Không thấy rõ khuôn mặt trong ảnh chân dung. " + RETAKE_SELFIE);
         }
     }
 
@@ -205,101 +211,61 @@ public class IdentityVerificationServiceImpl implements IdentityVerificationServ
     @Transactional(readOnly = true)
     public IdentityVerificationResponse getMine(String email) {
         return verificationRepository.findFirstByUserOrderByCreatedAtDesc(findUser(email))
-                .map(v -> toResponse(v, false))
+                .map(this::toResponse)
                 .orElse(null);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<IdentityVerificationResponse> listPending() {
-        return verificationRepository.findByStatusOrderByCreatedAtAsc(IdentityVerificationStatus.PENDING_REVIEW).stream()
-                .map(v -> toResponse(v, true))
-                .toList();
-    }
-
-    @Override
-    public long countPending() {
-        return verificationRepository.countByStatus(IdentityVerificationStatus.PENDING_REVIEW);
-    }
-
-    @Override
-    public byte[] getImage(Long id, String kind) {
-        IdentityVerification check = findCheck(id);
-        String path = "selfie".equals(kind) ? check.getSelfieImagePath() : check.getIdImagePath();
-        if (path == null) throw new ResourceNotFoundException("Ảnh đã được xóa sau khi xử lý");
-        try {
-            return Files.readAllBytes(storageDir.resolve(path));
-        } catch (IOException e) {
-            throw new ResourceNotFoundException("Không tìm thấy ảnh");
+    /**
+     * Requests queued for manual review before verification became fully automatic: close them, delete their
+     * photos and ask the landlord to submit again, so no ID photos stay on disk.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    @Transactional
+    public void closeLegacyManualReviews() {
+        List<IdentityVerification> pending =
+                verificationRepository.findByStatusOrderByCreatedAtAsc(IdentityVerificationStatus.PENDING_REVIEW);
+        for (IdentityVerification check : pending) {
+            check.setStatus(IdentityVerificationStatus.REJECTED);
+            check.setDecidedBy(DECIDED_BY_SYSTEM);
+            check.setDecidedAt(Instant.now());
+            check.setRejectReason("Hệ thống đã chuyển sang xác minh tự động. Hãy gửi lại ảnh để được xác minh ngay.");
+            deleteImages(check);
+            verificationRepository.save(check);
+            notificationService.notifyWithMail(check.getUser(), NotificationType.IDENTITY_REJECTED,
+                    "Hãy gửi lại ảnh xác minh danh tính, giờ kết quả có ngay sau vài giây.", "/account/verify",
+                    new Mail("Hãy gửi lại yêu cầu xác minh danh tính",
+                            List.of("RoomieVibe đã chuyển sang xác minh tự động, không cần chờ duyệt nữa.",
+                                    "Ảnh bạn gửi trước đây đã được xóa khỏi hệ thống."),
+                            "Gửi lại"));
+        }
+        if (!pending.isEmpty()) {
+            log.info("Closed {} identity check(s) left over from manual review", pending.size());
         }
     }
 
-    @Override
-    @Transactional
-    public IdentityVerificationResponse approve(Long id) {
-        IdentityVerification check = findPending(id);
-        return decide(check, IdentityVerificationStatus.APPROVED, DECIDED_BY_ADMIN, null);
-    }
-
-    @Override
-    @Transactional
-    public IdentityVerificationResponse reject(Long id, String reason) {
-        IdentityVerification check = findPending(id);
-        return decide(check, IdentityVerificationStatus.REJECTED, DECIDED_BY_ADMIN, reason.trim());
-    }
-
     private IdentityVerificationResponse decide(IdentityVerification check, IdentityVerificationStatus status,
-                                                String decidedBy, String rejectReason) {
+                                                String rejectReason, String renamedTo) {
         check.setStatus(status);
-        check.setDecidedBy(decidedBy);
+        check.setDecidedBy(DECIDED_BY_AUTO);
         check.setDecidedAt(Instant.now());
         check.setRejectReason(rejectReason);
-        deleteImages(check);
         verificationRepository.save(check);
 
         User user = check.getUser();
         if (status == IdentityVerificationStatus.APPROVED) {
             user.setIdentityVerifiedAt(Instant.now());
             userRepository.save(user);
+            List<String> lines = renamedTo == null
+                    ? List.of("Huy hiệu “Đã xác minh” hiện trên tất cả tin đăng của bạn.")
+                    : List.of("Huy hiệu “Đã xác minh” hiện trên tất cả tin đăng của bạn.",
+                              "Tên tài khoản đã được cập nhật theo CCCD: " + renamedTo + ".");
             notificationService.notifyWithMail(user, NotificationType.IDENTITY_APPROVED,
                     "Danh tính của bạn đã được xác minh. Tin đăng của bạn giờ có huy hiệu “Đã xác minh”.",
                     "/listings/mine",
-                    new Mail("Bạn đã được xác minh danh tính",
-                            List.of("Huy hiệu “Đã xác minh” hiện trên tất cả tin đăng của bạn.",
-                                    "Ảnh CCCD và ảnh chân dung đã được xóa khỏi hệ thống."),
-                            "Xem tin của tôi"));
-        } else {
-            notificationService.notifyWithMail(user, NotificationType.IDENTITY_REJECTED,
-                    "Xác minh danh tính chưa thành công: " + rejectReason, "/account/verify",
-                    new Mail("Xác minh danh tính chưa thành công",
-                            List.of("Lý do: " + rejectReason, "Bạn có thể gửi lại ảnh mới bất cứ lúc nào.",
-                                    "Ảnh bạn đã gửi đã được xóa khỏi hệ thống."),
-                            "Gửi lại"));
+                    new Mail("Bạn đã được xác minh danh tính", lines, "Xem tin của tôi"));
         }
-        return toResponse(check, false);
-    }
-
-    private void notifyAdmins(User landlord) {
-        for (User admin : userRepository.findByRoleAndEnabledTrue(Role.ADMIN)) {
-            notificationService.notifyWithMail(admin, NotificationType.IDENTITY_SUBMITTED,
-                    landlord.getFullName() + " gửi yêu cầu xác minh danh tính, cần duyệt", "/admin/identity",
-                    new Mail("Có yêu cầu xác minh chủ nhà cần duyệt",
-                            List.of("Chủ nhà: " + landlord.getFullName() + " (" + landlord.getEmail() + ")"),
-                            "Xem yêu cầu"));
-        }
-    }
-
-    private IdentityVerification findPending(Long id) {
-        IdentityVerification check = findCheck(id);
-        if (check.getStatus() != IdentityVerificationStatus.PENDING_REVIEW) {
-            throw new BadRequestException("Yêu cầu này đã được xử lý.");
-        }
-        return check;
-    }
-
-    private IdentityVerification findCheck(Long id) {
-        return verificationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy yêu cầu xác minh"));
+        // A rejection is shown on the page right away, so no notification or email is needed.
+        return toResponse(check);
     }
 
     private User findUser(String email) {
@@ -318,17 +284,6 @@ public class IdentityVerificationServiceImpl implements IdentityVerificationServ
         boolean png = bytes.length > 8 && Arrays.equals(Arrays.copyOf(bytes, 4), new byte[] {(byte) 0x89, 'P', 'N', 'G'});
         if (!jpeg && !png) {
             throw new BadRequestException("Chỉ nhận ảnh JPG hoặc PNG: " + label + ".");
-        }
-    }
-
-    private String store(byte[] image) {
-        try {
-            Files.createDirectories(storageDir);
-            String name = UUID.randomUUID() + ".jpg";
-            Files.write(storageDir.resolve(name), image);
-            return name;
-        } catch (IOException e) {
-            throw new IllegalStateException("Could not store identity photo", e);
         }
     }
 
@@ -365,6 +320,17 @@ public class IdentityVerificationServiceImpl implements IdentityVerificationServ
         return noMarks.replace('đ', 'd').replace('Đ', 'D').toUpperCase().replaceAll("\\s+", " ").trim();
     }
 
+    /** "NGUYỄN VĂN AN" -> "Nguyễn Văn An". */
+    static String titleCase(String name) {
+        StringBuilder out = new StringBuilder();
+        for (String word : name.trim().toLowerCase(VI).split("\\s+")) {
+            if (word.isEmpty()) continue;
+            if (!out.isEmpty()) out.append(' ');
+            out.append(word.substring(0, 1).toUpperCase(VI)).append(word.substring(1));
+        }
+        return out.toString();
+    }
+
     private static LocalDate parseDate(String text) {
         if (text == null) return null;
         Matcher m = DATE.matcher(text);
@@ -376,8 +342,8 @@ public class IdentityVerificationServiceImpl implements IdentityVerificationServ
         }
     }
 
-    private static IdentityVerificationResponse toResponse(IdentityVerification v, boolean forAdmin) {
-        IdentityVerificationResponse.IdentityVerificationResponseBuilder b = IdentityVerificationResponse.builder()
+    private IdentityVerificationResponse toResponse(IdentityVerification v) {
+        return IdentityVerificationResponse.builder()
                 .id(v.getId())
                 .status(v.getStatus())
                 .decidedBy(v.getDecidedBy())
@@ -388,12 +354,11 @@ public class IdentityVerificationServiceImpl implements IdentityVerificationServ
                 .reviewNotes(v.getReviewNotes() == null || v.getReviewNotes().isBlank()
                         ? List.of() : List.of(v.getReviewNotes().split("\n")))
                 .rejectReason(v.getRejectReason())
-                .hasImages(v.getIdImagePath() != null)
+                .hasImages(false)
                 .createdAt(v.getCreatedAt())
-                .decidedAt(v.getDecidedAt());
-        if (forAdmin) {
-            b.userId(v.getUser().getId()).userName(v.getUser().getFullName()).userEmail(v.getUser().getEmail());
-        }
-        return b.build();
+                .decidedAt(v.getDecidedAt())
+                .userId(v.getUser().getId())
+                .userName(v.getUser().getFullName())
+                .build();
     }
 }

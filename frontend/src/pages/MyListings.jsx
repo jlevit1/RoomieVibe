@@ -107,21 +107,16 @@ export default function MyListings() {
       {identity !== undefined && identity?.status !== 'APPROVED' && (
         <div className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 sm:p-5">
           <ShieldCheck size={26} className="flex-shrink-0 text-emerald-700" />
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold text-gray-900">
-              {identity?.status === 'PENDING_REVIEW' ? 'Yêu cầu xác minh đang chờ duyệt' : 'Xác minh danh tính để tin đăng đáng tin hơn'}
-            </p>
+          {/* min width so the button drops below the text on phones instead of squeezing it into a narrow column */}
+          <div className="min-w-[13rem] flex-1">
+            <p className="font-semibold text-gray-900">Xác minh danh tính để tin đăng đáng tin hơn</p>
             <p className="mt-0.5 text-sm text-gray-700">
-              {identity?.status === 'PENDING_REVIEW'
-                ? 'Bạn sẽ nhận kết quả qua thông báo và email.'
-                : 'Chụp CCCD và một ảnh chân dung, tin của bạn sẽ có huy hiệu “Đã xác minh”.'}
+              Chụp CCCD và một ảnh chân dung, có kết quả sau vài giây. Tin của bạn sẽ có huy hiệu “Đã xác minh”.
             </p>
           </div>
-          {identity?.status !== 'PENDING_REVIEW' && (
-            <Link to="/account/verify" className="btn-primary flex-shrink-0">
-              {identity?.status === 'REJECTED' ? 'Gửi lại' : 'Xác minh ngay'}
-            </Link>
-          )}
+          <Link to="/account/verify" className="btn-primary flex-shrink-0">
+            {identity?.status === 'REJECTED' ? 'Gửi lại' : 'Xác minh ngay'}
+          </Link>
         </div>
       )}
       {identity?.status === 'APPROVED' && (

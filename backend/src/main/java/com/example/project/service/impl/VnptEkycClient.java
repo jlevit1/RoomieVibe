@@ -8,6 +8,8 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -26,8 +28,11 @@ import lombok.extern.slf4j.Slf4j;
  * Credentials (Token-id, Token-key, Access token) come from the ekyc.vnpt.vn console.
  *
  * Photos VNPT cannot use (no ID card / no face found) raise {@link UnusablePhotoException} so the
- * landlord can retake them; anything else unusable raises {@link EkycUnavailableException} and the
- * request falls back to a manual admin review.
+ * landlord can retake them; anything else (network, quota, expired access token) raises
+ * {@link EkycUnavailableException} and the landlord is asked to try again later.
+ *
+ * The access token is a JWT whose "exp" we read so an expired token is reported clearly instead of
+ * failing every request with an opaque 401.
  */
 @Slf4j
 @Component
@@ -41,6 +46,7 @@ public class VnptEkycClient {
     private final String tokenId;
     private final String tokenKey;
     private final String accessToken;
+    private final Instant accessTokenExpiresAt;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final ObjectMapper json = new ObjectMapper();
 
@@ -51,10 +57,45 @@ public class VnptEkycClient {
         this.tokenKey = tokenKey.trim();
         String token = accessToken.trim();
         this.accessToken = token.toLowerCase().startsWith("bearer ") ? token.substring(7).trim() : token;
+        this.accessTokenExpiresAt = readExpiry(this.accessToken);
+
+        if (!isConfigured()) {
+            log.warn("VNPT eKYC is not configured: landlord identity verification is turned off");
+        } else if (accessTokenExpiresAt != null) {
+            Duration left = Duration.between(Instant.now(), accessTokenExpiresAt);
+            if (left.isNegative()) {
+                log.warn("VNPT eKYC access token EXPIRED at {} - identity verification will fail until it is replaced",
+                        accessTokenExpiresAt);
+            } else if (left.toHours() < 48) {
+                log.warn("VNPT eKYC access token expires at {} ({} h left)", accessTokenExpiresAt, left.toHours());
+            } else {
+                log.info("VNPT eKYC access token valid until {}", accessTokenExpiresAt);
+            }
+        }
     }
 
     public boolean isConfigured() {
         return !tokenId.isEmpty() && !tokenKey.isEmpty() && !accessToken.isEmpty();
+    }
+
+    /** Configured and the access token has not passed its "exp" (unknown expiry counts as usable). */
+    public boolean isUsable() {
+        return isConfigured() && (accessTokenExpiresAt == null || Instant.now().isBefore(accessTokenExpiresAt));
+    }
+
+    public Instant accessTokenExpiresAt() {
+        return accessTokenExpiresAt;
+    }
+
+    private Instant readExpiry(String jwt) {
+        String[] parts = jwt.split("\\.");
+        if (parts.length != 3) return null;
+        try {
+            JsonNode claims = json.readTree(Base64.getUrlDecoder().decode(parts[1]));
+            return claims.hasNonNull("exp") ? Instant.ofEpochSecond(claims.get("exp").asLong()) : null;
+        } catch (IOException | IllegalArgumentException e) {
+            return null;
+        }
     }
 
     public record IdCardResult(String idNumber, String fullName, String dob, String cardType,
@@ -173,6 +214,7 @@ public class VnptEkycClient {
     /** Sends, checks the VNPT envelope and returns its "object". {@code idCard} tells which photo a no-content error is about. */
     private JsonNode send(HttpRequest request, boolean idCard) throws EkycUnavailableException, UnusablePhotoException {
         if (!isConfigured()) throw new EkycUnavailableException("VNPT eKYC credentials are not set", null);
+        if (!isUsable()) throw new EkycUnavailableException("VNPT access token expired at " + accessTokenExpiresAt, null);
         HttpResponse<String> response;
         try {
             response = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
@@ -181,6 +223,18 @@ public class VnptEkycClient {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new EkycUnavailableException("Interrupted calling VNPT eKYC", e);
+        }
+        if (response.statusCode() == 401 || response.statusCode() == 403) {
+            // VNPT explains itself in "error", e.g. "Token id deactive" when the Token-id/Token-key pair was disabled.
+            String reason = "";
+            try {
+                reason = json.readTree(response.body()).path("error").asText("");
+            } catch (IOException | RuntimeException ignored) {
+                // keep the generic message
+            }
+            throw new EkycUnavailableException("VNPT " + request.uri().getPath() + " rejected the credentials (HTTP "
+                    + response.statusCode() + (reason.isBlank() ? "" : ", \"" + reason + "\"")
+                    + ") - check Token-id/Token-key and the access token on ekyc.vnpt.vn", null);
         }
 
         JsonNode payload;

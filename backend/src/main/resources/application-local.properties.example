@@ -20,7 +20,7 @@ goong.api-key=your-goong-rest-api-key
 app.seed.enabled=true
 
 # VNPT eKYC (ekyc.vnpt.vn > Quan ly token) - doc CCCD + so khop khuon mat cho xac minh chu nha.
-# De trong = moi yeu cau chuyen cho admin duyet tay.
+# De trong hoac token het han = tam tat xac minh (chu nha duoc bao thu lai sau). Access token VNPT chi song ~24h.
 vnpt.ekyc.token-id=
 vnpt.ekyc.token-key=
 vnpt.ekyc.access-token=
