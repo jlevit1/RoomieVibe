@@ -216,7 +216,7 @@ export default function ChatConversation({ conversationId, compact = false, onBa
               autoFocus
               value={depositAmount}
               onChange={(e) => setDepositAmount(e.target.value)}
-              placeholder="VD: 500.000"
+              placeholder={t('VD: 500.000')}
               className="field-input min-w-0 flex-1"
             />
             <button type="submit" className="btn-primary flex-shrink-0">{t('Gửi')}</button>

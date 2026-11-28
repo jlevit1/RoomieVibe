@@ -320,12 +320,12 @@ export default function CreateTenancyModal({ busyListingIds, onClose, onCreated 
               <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="elecStart" className="field-label">{t('Điện')}</label>
-                  <input id="elecStart" type="number" min="0" value={form.electricityStartReading} onChange={(e) => set('electricityStartReading')(e.target.value)} placeholder="VD: 1250" className="field-input" />
+                  <input id="elecStart" type="number" min="0" value={form.electricityStartReading} onChange={(e) => set('electricityStartReading')(e.target.value)} placeholder={t('VD: 1250')} className="field-input" />
                 </div>
                 {perM3 && (
                   <div>
                     <label htmlFor="waterStart" className="field-label">{t('Nước')}</label>
-                    <input id="waterStart" type="number" min="0" value={form.waterStartReading} onChange={(e) => set('waterStartReading')(e.target.value)} placeholder="VD: 320" className="field-input" />
+                    <input id="waterStart" type="number" min="0" value={form.waterStartReading} onChange={(e) => set('waterStartReading')(e.target.value)} placeholder={t('VD: 320')} className="field-input" />
                   </div>
                 )}
               </div>

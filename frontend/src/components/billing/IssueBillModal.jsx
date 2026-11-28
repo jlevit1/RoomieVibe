@@ -50,7 +50,7 @@ function MeterInput({ id, label, unit, from, mode, onMode, value, onChange, auto
           autoFocus={autoFocus}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={mode === 'reading' ? t('Từ {0} trở lên', [from]) : unit === 'kWh' ? 'VD: 85' : 'VD: 6'}
+          placeholder={mode === 'reading' ? t('Từ {0} trở lên', [from]) : unit === 'kWh' ? t('VD: 85') : t('VD: 6')}
           className="field-input pr-14"
         />
         <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-500">

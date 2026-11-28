@@ -1104,5 +1104,10 @@
  "Không xử lý được ảnh": "Could not process the image",
  "Nam": "Male",
  "Duyệt tin này": "Approve",
- "Từ chối tin này": "Reject"
+ "Từ chối tin này": "Reject",
+ "VD: 85": "E.g. 85",
+ "VD: 6": "E.g. 6",
+ "VD: 500.000": "E.g. 500,000",
+ "VD: 1250": "E.g. 1250",
+ "VD: 320": "E.g. 320"
 }
