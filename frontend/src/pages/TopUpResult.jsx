@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { getWallet } from '../services/walletService';
+import { savedReturn } from '../utils/topUpReturn';
 import { t } from '../i18n';
 
 function formatCurrency(value) {
@@ -12,6 +13,7 @@ export default function TopUpResult() {
   const [searchParams] = useSearchParams();
   const success = searchParams.get('vnp_ResponseCode') === '00';
   const [balance, setBalance] = useState(null);
+  const [back] = useState(savedReturn);
 
   useEffect(() => {
     getWallet()
@@ -39,7 +41,14 @@ export default function TopUpResult() {
           <p className="mt-6 rounded-xl bg-gray-50 px-4 py-3 text-gray-700">{t('Số dư hiện tại ')}<span className="font-bold text-gray-900">{formatCurrency(balance)}</span>
           </p>
         )}
-        <Link to="/wallet" className="btn-primary mt-6 w-full py-3">{t('Về ví của tôi')}</Link>
+        {back ? (
+          <>
+            <Link to={back.to} className="btn-primary mt-6 w-full py-3">{back.label}</Link>
+            <Link to="/wallet" className="btn-secondary mt-3 w-full py-3">{t('Về ví của tôi')}</Link>
+          </>
+        ) : (
+          <Link to="/wallet" className="btn-primary mt-6 w-full py-3">{t('Về ví của tôi')}</Link>
+        )}
       </div>
     </div>
   );

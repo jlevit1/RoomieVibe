@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { getWallet, topUp } from '../services/walletService';
 import CurrencyInput from '../components/CurrencyInput';
+import { readReturn, rememberReturn } from '../utils/topUpReturn';
 import { t } from '../i18n';
 
 const QUICK_AMOUNTS = [50000, 100000, 200000, 500000];
@@ -19,10 +22,18 @@ function formatCurrency(value) {
   return new Intl.NumberFormat('vi-VN').format(value) + t('đ');
 }
 
+// The amount still missing, rounded up to the next 10.000đ and never below the 10.000đ minimum.
+function suggestedAmount(missing) {
+  const n = Number(missing);
+  return n > 0 ? Math.max(10000, Math.ceil(n / 10000) * 10000) : 100000;
+}
+
 export default function Wallet() {
+  const location = useLocation();
+  const back = readReturn(location.state);
   const [wallet, setWallet] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [amount, setAmount] = useState(100000);
+  const [amount, setAmount] = useState(() => suggestedAmount(location.state?.missingAmount));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -47,6 +58,7 @@ export default function Wallet() {
     setSubmitting(true);
     try {
       const { paymentUrl } = await topUp(amount);
+      rememberReturn(back);
       window.location.href = paymentUrl;
     } catch (err) {
       setError(err.response?.data?.message || t('Không tạo được giao dịch, thử lại sau'));
@@ -56,6 +68,12 @@ export default function Wallet() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      {back && (
+        <Link to={back.to} className="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:underline">
+          <ArrowLeft size={16} />
+          {back.label}
+        </Link>
+      )}
       <h1 className="page-title">{t('Ví của tôi')}</h1>
       <p className="mt-1 text-gray-600">{t('Dùng để đặt cọc xem phòng hoặc đẩy tin đăng lên đầu.')}</p>
       <div className="mt-8 grid gap-8 lg:grid-cols-12">

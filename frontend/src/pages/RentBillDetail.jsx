@@ -13,6 +13,7 @@ import {
   reportBillTransfer,
 } from '../services/billingService';
 import { getWallet } from '../services/walletService';
+import { walletState } from '../utils/topUpReturn';
 import { findBank } from '../constants/banks';
 import { formatMoney } from '../constants/utilityCosts';
 import { PAYMENT_METHOD_LABELS, billLines, formatDay, periodLabel, vietQrImageUrl } from '../constants/rentBills';
@@ -110,7 +111,11 @@ function TenantPayment({ bill, onChanged }) {
           )}
         </p>
         {balance != null && !enough ? (
-          <Link to="/wallet" className="btn-secondary mt-3 w-full">{t('Nạp thêm ')}{formatMoney(Number(bill.total) - balance)}
+          <Link
+            to="/wallet"
+            state={walletState(`/bills/${bill.id}`, t('Quay lại hóa đơn'), Number(bill.total) - balance)}
+            className="btn-secondary mt-3 w-full"
+          >{t('Nạp thêm ')}{formatMoney(Number(bill.total) - balance)}
           </Link>
         ) : (
           <button type="button" disabled={busy || balance == null} onClick={() => setConfirmWallet(true)} className="btn-secondary mt-3 w-full">{t('Trả ')}{formatMoney(bill.total)}{t(' từ ví')}</button>

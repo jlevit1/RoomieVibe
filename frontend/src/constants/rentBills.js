@@ -77,6 +77,8 @@ export function billLines(bill) {
 export function meterValue(from, mode, input) {
   if (input === '' || input == null) return null;
   const value = Number(input);
+  // Meters count whole kWh / m³ (the backend takes integers); a decimal is not a valid entry yet.
+  if (!Number.isInteger(value)) return null;
   if (mode === 'usage') return { from, to: from == null ? null : from + value, usage: value };
   return { from, to: value, usage: value - from };
 }

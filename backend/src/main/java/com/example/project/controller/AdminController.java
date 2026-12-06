@@ -66,6 +66,16 @@ public class AdminController {
         return ResponseEntity.ok(depositService.listDisputed());
     }
 
+    @GetMapping("/deposits/resolved")
+    public ResponseEntity<List<DepositBookingResponse>> listResolvedDisputes() {
+        return ResponseEntity.ok(depositService.listResolvedDisputes());
+    }
+
+    @GetMapping("/deposits/{id}/messages")
+    public ResponseEntity<List<ChatMessageResponse>> disputeConversation(@PathVariable Long id) {
+        return ResponseEntity.ok(depositService.disputeConversation(id));
+    }
+
     @PatchMapping("/deposits/{id}/resolve")
     public ResponseEntity<ChatMessageResponse> resolveDispute(
             @PathVariable Long id, @Valid @RequestBody ResolveDisputeRequest request) {

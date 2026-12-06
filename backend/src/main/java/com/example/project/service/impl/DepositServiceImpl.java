@@ -195,6 +195,27 @@ public class DepositServiceImpl implements DepositService {
                 .toList();
     }
 
+    private static final List<DepositStatus> DISPUTE_OUTCOMES = List.of(DepositStatus.DA_HOAN_TIEN, DepositStatus.DA_CHUYEN_CHU_NHA);
+
+    @Override
+    public List<DepositBookingResponse> listResolvedDisputes() {
+        return depositBookingRepository.findByStatusInOrderByUpdatedAtDesc(DISPUTE_OUTCOMES).stream()
+                .map(chatMapper::toDepositResponse)
+                .toList();
+    }
+
+    @Override
+    public List<ChatMessageResponse> disputeConversation(Long depositId) {
+        DepositBooking deposit = findDeposit(depositId);
+        // Admins read a private chat only when it is evidence in a dispute.
+        if (deposit.getStatus() != DepositStatus.TRANH_CHAP && !DISPUTE_OUTCOMES.contains(deposit.getStatus())) {
+            throw new BadRequestException("Chi xem duoc tin nhan cua giao dich dang hoac da tranh chap");
+        }
+        return chatMessageRepository.findByConversationOrderByCreatedAtAsc(deposit.getConversation()).stream()
+                .map(chatMapper::toMessageResponse)
+                .toList();
+    }
+
     @Override
     public ChatMessageResponse resolveDispute(Long depositId, boolean releaseToLandlord, String note) {
         DepositBooking deposit = findDeposit(depositId);

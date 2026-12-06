@@ -56,8 +56,10 @@ public class RentBillingServiceImpl implements RentBillingService {
 
     static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    private static final int MAX_MONTHLY_KWH = 100_000;
-    private static final int MAX_MONTHLY_M3 = 10_000;
+    // Hard caps against typos (13450 instead of 1345): a rented room uses ~50-500 kWh and ~3-20 m³ a month.
+    // The bill form already warns above 1,000 kWh / 100 m³.
+    private static final int MAX_MONTHLY_KWH = 3_000;
+    private static final int MAX_MONTHLY_M3 = 300;
     private static final int MAX_BILLABLE_MONTHS = 12;
     private static final String BILL_NOT_FOUND = "Khong tim thay hoa don";
     private static final String TENANCY_NOT_FOUND = "Khong tim thay phong dang cho thue";

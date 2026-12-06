@@ -17,5 +17,11 @@ public interface DepositService {
 
     List<DepositBookingResponse> listDisputed();
 
+    /** Disputes an admin already decided, newest decision first. */
+    List<DepositBookingResponse> listResolvedDisputes();
+
+    /** The chat behind a disputed (or already decided) deposit, for the admin to read as evidence. */
+    List<ChatMessageResponse> disputeConversation(Long depositId);
+
     ChatMessageResponse resolveDispute(Long depositId, boolean releaseToLandlord, String note);
 }

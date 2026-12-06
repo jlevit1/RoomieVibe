@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Clock, ShieldCheck, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
 import { payDeposit, cancelDeposit, completeDeposit, disputeDeposit } from '../services/depositService';
 import ConfirmModal from './ConfirmModal';
+import { walletState } from '../utils/topUpReturn';
 import { t } from '../i18n';
 
 function formatCurrency(value) {
@@ -25,6 +26,7 @@ const SMALL_DANGER = 'inline-flex items-center rounded-xl border border-red-200 
 
 export default function DepositMessageBubble({ message, isRenter, onUpdated }) {
   const deposit = message.deposit;
+  const location = useLocation();
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [pendingAction, setPendingAction] = useState(null);
@@ -170,7 +172,11 @@ export default function DepositMessageBubble({ message, isRenter, onUpdated }) {
           <p className="mt-3 text-sm text-red-600">
             {error}{' '}
             {error.includes(t('nạp')) && (
-              <Link to="/wallet" className="font-medium underline">{t('Nạp tiền ngay')}</Link>
+              <Link
+                to="/wallet"
+                state={walletState(location.pathname + location.search, t('Quay lại đặt cọc'), deposit.amount)}
+                className="font-medium underline"
+              >{t('Nạp tiền ngay')}</Link>
             )}
           </p>
         )}

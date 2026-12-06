@@ -16,6 +16,8 @@ public interface DepositBookingRepository extends JpaRepository<DepositBooking, 
 
     List<DepositBooking> findByStatusOrderByCreatedAtDesc(DepositStatus status);
 
+    List<DepositBooking> findByStatusInOrderByUpdatedAtDesc(Collection<DepositStatus> statuses);
+
     @Query("SELECT d.conversation.renter.id FROM DepositBooking d "
             + "WHERE d.conversation.listing = :listing AND d.status IN :statuses")
     Set<Long> findRenterIdsByListingAndStatusIn(@Param("listing") RoomListing listing,

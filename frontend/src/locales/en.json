@@ -1109,5 +1109,21 @@
  "VD: 6": "E.g. 6",
  "VD: 500.000": "E.g. 500,000",
  "VD: 1250": "E.g. 1250",
- "VD: 320": "E.g. 320"
+ "VD: 320": "E.g. 320",
+ "Quay lại đẩy tin": "Back to boosting",
+ "Quay lại hóa đơn": "Back to the bill",
+ "Quay lại đặt cọc": "Back to the deposit",
+ "Đã hoàn cho người thuê": "Refunded to the tenant",
+ "Đã chuyển cho chủ nhà": "Released to the landlord",
+ "Không tải được tin nhắn, thử lại sau.": "Could not load the messages, please try again.",
+ "Ẩn lịch sử chat": "Hide chat history",
+ "Xem lịch sử chat giữa hai bên": "View the chat between both parties",
+ "Chưa có tin nhắn nào.": "No messages yet.",
+ "[Yêu cầu đặt cọc {0}]": "[Deposit request {0}]",
+ "Đã xử lý": "Resolved",
+ "Chưa xử lý tranh chấp nào": "No disputes resolved yet",
+ " · xử lý lúc ": " · resolved at ",
+ "Lý do xử lý của quản trị viên": "Admin's reason",
+ "Không ghi lý do": "No reason given",
+ "Lý do xử lý, gửi kèm cho hai bên (bắt buộc)": "Reason for the decision, sent to both parties (required)"
 }

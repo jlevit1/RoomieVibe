@@ -13,7 +13,6 @@ import ReportListingModal from '../components/ReportListingModal';
 import StarRating from '../components/StarRating';
 import { useFavorites } from '../hooks/useFavorites';
 import { useAuth } from '../context/AuthContext';
-import { DEFAULT_KWH_PER_PERSON, estimateMonthly, formatMoney, hasCostInfo } from '../constants/utilityCosts';
 import { formatAddress, formatLegacyArea } from '../data/adminUnits';
 import { t } from '../i18n';
 
@@ -84,14 +83,6 @@ export default function ListingDetail() {
     t('Mã tin #{0}', [listing.id]),
     t('{0} lượt xem', [listing.viewCount]),
   ].filter(Boolean);
-
-  const monthlyEstimate = hasCostInfo(listing)
-    ? estimateMonthly(listing, {
-        people: 1,
-        kwh: DEFAULT_KWH_PER_PERSON,
-        vehicles: 1,
-      }).total
-    : null;
 
   function handleReport() {
     if (!user) {
@@ -251,10 +242,6 @@ export default function ListingDetail() {
                 <span className="text-2xl font-bold">{formatPrice(listing.price)}{t('đ')}</span>
                 <span className="font-medium text-orange-500">{t('/tháng')}</span>
               </p>
-              {monthlyEstimate != null && (
-                <a href="#chi-phi" className="mt-1 block text-sm text-gray-600 hover:text-gray-900">{t('Gồm điện nước, dịch vụ ≈')}{' '}
-                  <span className="font-semibold text-gray-900">{formatMoney(monthlyEstimate)}</span>{t('/tháng cho 1 người')}</a>
-              )}
 
               <div className="mt-5 flex items-center gap-3 border-t border-gray-100 pt-5">
                 <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-blue-700 font-semibold text-white">

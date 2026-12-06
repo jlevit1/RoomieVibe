@@ -14,7 +14,7 @@
   },
   "Noi dung tim kiem toi da 500 ky tu": {
    "vi": "Nội dung tìm kiếm tối đa 500 ký tự",
-   "en": "The search text can be at most 500 characters"
+   "en": "The search text can be at most 255 characters"
   },
   "Khong the tu dang ky voi vai tro ADMIN": {
    "vi": "Không thể tự đăng ký với vai trò ADMIN",
@@ -370,7 +370,7 @@
   },
   "Ghi chu toi da 500 ky tu": {
    "vi": "Ghi chú tối đa 500 ký tự",
-   "en": "The note can be at most 500 characters"
+   "en": "The note can be at most 255 characters"
   },
   "Ban khong the bao cao tin dang cua chinh minh": {
    "vi": "Bạn không thể báo cáo tin đăng của chính mình",
@@ -735,6 +735,18 @@
   "Ban da dang qua nhieu tin trong ngay, vui long thu lai vao ngay mai.": {
    "vi": "Bạn đã đăng quá nhiều tin trong ngày, vui lòng thử lại vào ngày mai.",
    "en": "You have posted too many listings today; please try again tomorrow."
+  },
+  "Vui long ghi ly do xu ly tranh chap": {
+   "vi": "Vui lòng ghi lý do xử lý tranh chấp",
+   "en": "Please write the reason for this decision"
+  },
+  "Ly do xu ly toi da 255 ky tu": {
+   "vi": "Lý do xử lý tối đa 255 ký tự",
+   "en": "The reason can be at most 255 characters"
+  },
+  "Chi xem duoc tin nhan cua giao dich dang hoac da tranh chap": {
+   "vi": "Chỉ xem được tin nhắn của giao dịch đang hoặc đã tranh chấp",
+   "en": "Only the chat of a disputed deposit can be viewed"
   }
  },
  "patterns": [

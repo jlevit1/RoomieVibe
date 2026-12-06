@@ -107,7 +107,7 @@ export default function ListingCard({ listing, favorited, onToggleFavorite }) {
         )}
       </div>
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="line-clamp-2 font-semibold leading-snug text-gray-900 group-hover:text-blue-700">
+        <h3 className="line-clamp-2 min-h-[2.75rem] font-semibold leading-snug text-gray-900 group-hover:text-blue-700">
           {listing.title}
         </h3>
         <p className="mt-1.5 flex items-center gap-1 text-sm text-gray-500">

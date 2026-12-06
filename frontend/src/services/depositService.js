@@ -20,6 +20,14 @@ export function getDisputedDeposits() {
   return api.get('/admin/deposits/disputes').then((res) => res.data);
 }
 
+export function getResolvedDisputes() {
+  return api.get('/admin/deposits/resolved').then((res) => res.data);
+}
+
+export function getDisputeMessages(id) {
+  return api.get(`/admin/deposits/${id}/messages`).then((res) => res.data);
+}
+
 export function resolveDispute(id, releaseToLandlord, note) {
   return api.patch(`/admin/deposits/${id}/resolve`, { releaseToLandlord, note }).then((res) => res.data);
 }

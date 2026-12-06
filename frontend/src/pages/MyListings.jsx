@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Eye, ShieldCheck, Zap } from 'lucide-react';
 import { deleteListing, getMyListings, markListingAvailable } from '../services/listingService';
 import BoostListingModal from '../components/BoostListingModal';
@@ -41,6 +41,7 @@ function formatDate(iso) {
 }
 
 export default function MyListings() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useHistoryState('my-listings-tab', 'ALL');
@@ -57,6 +58,19 @@ export default function MyListings() {
       .then(setIdentity)
       .catch(() => setIdentity(undefined));
   }, []);
+
+  // Back from a wallet top-up started in the boost dialog (?boost=<id>): reopen that dialog once, then drop the param.
+  useEffect(() => {
+    const boostId = Number(searchParams.get('boost'));
+    if (!boostId || loading) return;
+    const target = listings.find((l) => l.id === boostId);
+    if (target) setBoosting(target);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('boost');
+      return next;
+    }, { replace: true });
+  }, [searchParams, setSearchParams, listings, loading]);
 
   function load() {
     setLoading(true);

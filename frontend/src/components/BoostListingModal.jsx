@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { boostListing, getBoostPackages } from '../services/listingService';
 import { getWallet } from '../services/walletService';
+import { walletState } from '../utils/topUpReturn';
 import { t } from '../i18n';
 
 function formatCurrency(value) {
@@ -129,7 +130,11 @@ export default function BoostListingModal({ listing, onClose, onBoosted }) {
         )}
         {insufficient && (
           <p className="mb-2 text-sm text-red-600">{t('Số dư không đủ.')}{' '}
-            <Link to="/wallet" className="font-medium underline">{t('Nạp thêm tiền')}</Link>
+            <Link
+              to="/wallet"
+              state={walletState(`/listings/mine?boost=${listing.id}`, t('Quay lại đẩy tin'), Number(chosen.price) - balance)}
+              className="font-medium underline"
+            >{t('Nạp thêm tiền')}</Link>
           </p>
         )}
         {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
